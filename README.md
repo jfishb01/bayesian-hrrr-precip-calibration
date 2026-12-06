@@ -32,15 +32,23 @@ python model_harness.py -m <model_version> --download
 
 # Viewing Performance Results
 
-Model performance outputs are all written to a `report_*` file in the corresponding `models/<version>` directory. The default behavior is to evaluate performance metrics against the validation period. If you would like to generate performance metrics against the prior predictive instead, use the command:
+Start at [results/README.md](results/README.md). It has a leaderboard per version group, links to each run's report, and pages that put the same figure from every version in a group side by side.
+
+Each run writes its report, figures and scores to `results/<model_version>/` and rebuilds the index pages and the Model Versions table below. By default a run scores the validation window (`validation.md`). To score the prior predictive instead (`prior.md`), use:
 
 ```bash
 python model_harness.py -m <model_version> --use-prior-predictive
 ```
 
+Descriptions and takeaways for each version live in [results/notes.yaml](results/notes.yaml). After editing it, rebuild the index without refitting:
+
+```bash
+python model_harness.py --index-only
+```
+
 # Project Architecture
 
-- `model_harness.py` is the application entrypoint. You provide it with a model version and it runs the model code and adds the performance results to a markdown file in the model directory.
+- `model_harness.py` is the application entrypoint. You provide it with a model version and it runs the model code and writes the performance results to `results/<model_version>/`.
 
 - `model_config.py` contains configuration parameters to provide to the modeling code. This is used to change the training and validation windows or study area.
 
@@ -48,16 +56,29 @@ python model_harness.py -m <model_version> --use-prior-predictive
 
 - `models/base_model.py` contains an abstract base class for an executable model. Much of the data loading and transformation logic is all contained within this file.
 
+- `results.py` builds the results index pages and the Model Versions table from each run's scores and `results/notes.yaml`.
+
+- `results/` holds every run's reports, figures and scores, plus the generated index pages.
+
 - `ingestion/` contains all of the logic for pulling HRRR and MRMS data, extracting the relevant geometries, and reshaping data to the same spatial and temporal resolutions
 
 # Model Versions
 
-Scores are domain-level validation scores (a lower score is better). Each group of versions is scored on its own set of cells and lead times, so only compare a version against its own group's HRRR baseline and siblings. Do not compare against versions in other groups.
+This table is generated from [results/notes.yaml](results/notes.yaml) and each run's scores, so edit those instead of the table. Scores are domain-level validation scores (a lower score is better). Each group of versions is scored on its own set of cells and lead times, so only compare a version against its own group's HRRR baseline and siblings. Do not compare against versions in other groups.
 
-| Version | Description | Brier | CRPS (mm) | Takeaways |
-| --- | --- | --- | --- | --- |
-| **v0** | **Single cell, 12 h lead time** | | | v0.1 is best performing |
-| *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* | |
-| v0.0 | Lognormal model of precipitation quantity | 0.0995 | 0.309 | Exceedance calibration is poor |
-| v0.1 | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | Reasonably well calibrated for a single cell and lead time|
-| v0.2 | Hurdle model without precipitable water as a predictor | 0.108 | 0.304 | Similar to v0.1 but slightly worse |
+Model versions are categorized as follows:
+
+- **v0.***: Models for a single cell at a single lead time (current stage)
+- **v1.***: Models for a single cell at all lead times (future work)
+- **v2.***: Models for all cells at all lead times (future work)
+- **v3+.***: Any significant model re-work for follow-up improvements (future work)
+
+<!-- results:start -->
+| Version | Description | Brier | CRPS (mm) | Takeaways | Reports |
+| --- | --- | --- | --- | --- | --- |
+| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.1 is currently the recommended model |  |
+| *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* |  |  |
+| [v0.0](results/v0.0/validation.md) | Lognormal model of precipitation quantity | 0.0995 | 0.309 | Precipitation forecasts are poorly calibrated (see exceedance calibration plots) | [validation](results/v0.0/validation.md) · [prior](results/v0.0/prior.md) |
+| [v0.1](results/v0.1/validation.md) | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude | [validation](results/v0.1/validation.md) · [prior](results/v0.1/prior.md) |
+| [v0.2](results/v0.2/validation.md) | Hurdle model without precipitable water as a predictor | 0.108 | 0.304 | Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature. | [validation](results/v0.2/validation.md) · [prior](results/v0.2/prior.md) |
+<!-- results:end -->

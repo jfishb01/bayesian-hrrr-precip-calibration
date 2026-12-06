@@ -22,6 +22,7 @@ dependencies = [
     "pyproj>=3.8.0",
     "zarr>=3.4.2",
     "scores",
+    "pyyaml>=6.0.4",
 ]
 
 [build-system]
