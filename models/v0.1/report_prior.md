@@ -1,0 +1,40 @@
+# v0.1 prior report
+
+Generated 2026-12-06 01:22, watershed ranch_brook. Fitted on 2024-06-01 to 2024-08-31; scores and plots on 2024-06-01 to 2024-08-31.
+
+## Fit diagnostics
+
+Across all 6512 quantities: max R-hat 1.0039, min ESS_bulk 1888, min ESS_tail 1686.
+
+| quantity | Mean | MCSE | StdDev | MAD | 5% | 50% | 95% | ESS_bulk | ESS_tail | ESS_bulk/s | R_hat |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lp__ | -4.961 | 0.04454 | 1.92 | 1.763 | -8.498 | -4.603 | -2.523 | 1888 | 2633 | 182.3 | 1.001 |
+| alpha_hurdle | -3.006 | 0.01298 | 1.003 | 1.028 | -4.65 | -3.005 | -1.352 | 5938 | 2324 | 573.4 | 1.001 |
+| beta_hurdle[1] | 2.987 | 0.03915 | 2.931 | 2.964 | -1.768 | 2.942 | 7.771 | 5701 | 2989 | 550.5 | 1.001 |
+| beta_hurdle[2] | 1.001 | 0.01277 | 0.9768 | 0.9552 | -0.5984 | 0.9931 | 2.594 | 5925 | 3069 | 572.1 | 1.001 |
+| alpha_amount | -1.019 | 0.01252 | 1.036 | 1.035 | -2.75 | -1.017 | 0.6594 | 7146 | 2961 | 690.1 | 1 |
+| beta_amount[1] | 0.9971 | 0.003441 | 0.2507 | 0.2496 | 0.5851 | 0.9964 | 1.411 | 5375 | 2870 | 519 | 1.003 |
+| beta_amount[2] | 0.2503 | 0.001242 | 0.09838 | 0.09848 | 0.09184 | 0.2488 | 0.4139 | 6398 | 2806 | 617.8 | 1.002 |
+| sigma | 0.6605 | 0.00895 | 0.6545 | 0.4702 | 0.03215 | 0.4637 | 1.986 | 3719 | 1686 | 359.1 | 1 |
+
+## Score comparison (baseline = raw HRRR)
+
+brier scores the chance of rain alone; crps_mm the full amount forecast, also split by observed wet and dry hours (n_wet wet hours of n).
+
+| scale | lead_time_h | brier_baseline | brier_model | crps_mm_baseline | crps_mm_model | crps_wet_mm_baseline | crps_wet_mm_model | crps_dry_mm_baseline | crps_dry_mm_model | n | n_wet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| focal | 12 | 0.1324 | 0.08999 | 0.3474 | 0.2238 | 1.991 | 1.498 | 0.1067 | 0.03716 | 2168 | 277 |
+| domain_by_lead | 12 | 0.1324 | 0.08999 | 0.3474 | 0.2238 | 1.991 | 1.498 | 0.1067 | 0.03716 | 2168 | 277 |
+| domain | <NA> | 0.1324 | 0.08999 | 0.3474 | 0.2238 | 1.991 | 1.498 | 0.1067 | 0.03716 | 2168 | 277 |
+
+## Focal cell predictions
+
+![Focal cell predictions](images/focal_cell_predictions_prior.png)
+
+## Reliability
+
+![Reliability](images/reliability_prior.png)
+
+## Exceedance calibration
+
+![Exceedance calibration](images/exceedance_calibration_prior.png)

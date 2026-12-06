@@ -1,0 +1,13 @@
+data/
+scratch/
+deliverables/
+__pycache__/
+*.py[cod]
+*.pdf
+
+# Compiled Stan executables: CmdStan names them after the .stan file with no extension
+# (models/v0.1/hurdle.stan -> models/v0.1/hurdle), so ignore extensionless files in model dirs.
+models/*/*
+!models/*/*.*
+!models/*/images/
+.DS_Store

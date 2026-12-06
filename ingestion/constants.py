@@ -1,0 +1,64 @@
+from pathlib import Path
+
+WATERSHED_SHAPEFILE = "data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp"
+# Human-readable watershed names (used for cache directories) -> USGS site numbers (used to
+# select the watershed polygon from the shapefile's site_no column).
+WATERSHED_SITE_NOS = {
+    "ranch_brook": "04288230",
+}
+
+# NOAA HRRR forecasts and NOAA MRMS, repackaged as Icechunk/Zarr by dynamical.org (CC-BY-4.0).
+HRRR_FORECAST_ID = "noaa-hrrr-forecast-18-hour-virtual"
+MRMS_ID = "noaa-mrms-conus-analysis-hourly"
+HRRR_MAX_LEAD_HOURS = 18
+
+HRRR_CELL_SIZE_M = 3000.0  # HRRR grid spacing
+
+
+def cache_dir(watershed: str) -> Path:
+    """One cache per watershed: <cache_dir>/hrrr_grid.zarr, forecast/<var>/<day>.zarr, mrms/<var>/<day>.zarr"""
+    return Path("data/hrrr") / watershed
+
+
+def gif_dir(watershed: str) -> Path:
+    return Path("data/gifs") / watershed
+
+
+# HRRR cells cached around the polygon; loads can use any buffer_cells up to this.
+# Changing it means a new cache directory (re-download).
+CACHE_BUFFER_CELLS = 40
+# Extra margin (degrees) of native MRMS pixels cached around the HRRR cache grid.
+MRMS_MARGIN_DEG = 0.05
+# Native MRMS pixels drawn around the HRRR cells when not regridding (lat, lon degrees).
+NATIVE_MRMS_PAD_DEG = (0.03, 0.04)
+
+# HRRR: total_precipitation_surface is the precipitation in the hour ending at the
+# valid time, kg m-2 (= mm); NaN at lead 0. precipitable_water_atmosphere is
+# instantaneous and is a real analysis at lead 0.
+HRRR_VARS = ["total_precipitation_surface", "precipitable_water_atmosphere"]
+
+# How to animate each HRRR variable. "analysis" is the lead-0 "truth" frame:
+# "mrms" (MRMS observed precipitation) or "hrrr" (the HRRR run's own lead-0 field,
+# only meaningful for instantaneous variables). zero_based=True starts the color
+# scale at 0; otherwise it spans the data's min-max.
+HRRR_VAR_SPECS = {
+    "total_precipitation_surface": dict(
+        short="precip",
+        label="Precipitation in previous hour (mm)",
+        cmap="Blues",
+        analysis="mrms",
+        zero_based=True,
+    ),
+    "precipitable_water_atmosphere": dict(
+        short="pwat",
+        label="Precipitable water (mm)",
+        cmap="YlGnBu",
+        analysis="hrrr",
+        zero_based=False,
+    ),
+}
+
+# MRMS: average precipitation rate over the hour ending at `time`, mm/s. Best available:
+# gauge-corrected pass 2, falling back to pass 1, then radar only. This is the observed
+# "truth" (lead 0).
+MRMS_VARS = ["precipitation_surface"]
