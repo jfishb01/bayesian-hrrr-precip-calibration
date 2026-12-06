@@ -70,15 +70,17 @@ Model versions are categorized as follows:
 
 - **v0.***: Models for a single cell at a single lead time (current stage)
 - **v1.***: Models for a single cell at all lead times (future work)
-- **v2.***: Models for all cells at all lead times (future work)
-- **v3+.***: Any significant model re-work for follow-up improvements (future work)
+- **v2.***: Models for all cells at a single lead time (future work)
+- **v3.***: Models for all cells at all lead times (future work)
+- **v4+.***: Any significant model re-work for follow-up improvements (future work)
 
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- |
-| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.1 is currently the recommended model |  |
+| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.3 is currently the recommended model |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* |  |  |
 | [v0.0](results/v0.0/validation.md) | Lognormal model of precipitation quantity | 0.0995 | 0.309 | Precipitation forecasts are poorly calibrated (see exceedance calibration plots) | [validation](results/v0.0/validation.md) · [prior](results/v0.0/prior.md) |
 | [v0.1](results/v0.1/validation.md) | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude | [validation](results/v0.1/validation.md) · [prior](results/v0.1/prior.md) |
 | [v0.2](results/v0.2/validation.md) | Hurdle model without precipitable water as a predictor | 0.108 | 0.304 | Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature. | [validation](results/v0.2/validation.md) · [prior](results/v0.2/prior.md) |
+| [v0.3](results/v0.3/validation.md) | Hurdle model with spread allowed to vary with the HRRR precipitation forecast | 0.0956 | 0.274 | Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events | [validation](results/v0.3/validation.md) · [prior](results/v0.3/prior.md) |
 <!-- results:end -->

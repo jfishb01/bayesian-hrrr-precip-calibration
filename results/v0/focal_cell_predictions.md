@@ -16,6 +16,10 @@
 
 ![v0.2 Focal cell predictions](../v0.2/images/focal_cell_predictions_validation.png)
 
+### [v0.3](../v0.3/validation.md)
+
+![v0.3 Focal cell predictions](../v0.3/images/focal_cell_predictions_validation.png)
+
 ## Prior
 
 ### [v0.0](../v0.0/prior.md)
@@ -29,3 +33,7 @@
 ### [v0.2](../v0.2/prior.md)
 
 ![v0.2 Focal cell predictions](../v0.2/images/focal_cell_predictions_prior.png)
+
+### [v0.3](../v0.3/prior.md)
+
+![v0.3 Focal cell predictions](../v0.3/images/focal_cell_predictions_prior.png)

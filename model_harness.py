@@ -352,7 +352,9 @@ def _wilson_bins(prob: np.ndarray, event: np.ndarray, edges: np.ndarray) -> np.n
         p_hat, z = event[in_bin].mean(), 1.96
         centre = (p_hat + z**2 / (2 * n)) / (1 + z**2 / n)
         half = z * np.sqrt(p_hat * (1 - p_hat) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
-        stats.append((prob[in_bin].mean(), p_hat, centre - half, centre + half, n))
+        # Clamp: at p_hat of 0 or 1, rounding can put a bound ~1e-17 past p_hat
+        lo, hi = min(centre - half, p_hat), max(centre + half, p_hat)
+        stats.append((prob[in_bin].mean(), p_hat, lo, hi, n))
     return np.array(stats).T
 
 
