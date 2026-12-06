@@ -9,5 +9,4 @@ __pycache__/
 # (models/v0.1/hurdle.stan -> models/v0.1/hurdle), so ignore extensionless files in model dirs.
 models/*/*
 !models/*/*.*
-!models/*/images/
 .DS_Store

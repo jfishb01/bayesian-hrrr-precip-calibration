@@ -1,0 +1,18 @@
+# Hand-written notes for the results tables. `python model_harness.py --index-only` rebuilds
+# results/README.md and the README's Model Versions table from this file and the scores.
+
+groups:
+  v0:
+    title: Single cell, 12 h lead time
+    takeaways: v0.1 is currently the recommended model
+
+versions:
+  v0.0:
+    description: Lognormal model of precipitation quantity
+    takeaways: Precipitation forecasts are poorly calibrated (see exceedance calibration plots)
+  v0.1:
+    description: "Hurdle model: will it rain and if so, how much?"
+    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude
+  v0.2:
+    description: Hurdle model without precipitable water as a predictor
+    takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.

@@ -33,3 +33,5 @@ SEED = 6300  # every random step in the harness (sampling, generated quantities,
 RAIN_THRESHOLD_MM = (
     0.1  # hourly accumulation at or above this counts as "rain" (a wet hour)
 )
+# Hourly accumulation above this counts as heavy rain: roughly the wettest 1% of training hours.
+HEAVY_RAIN_THRESHOLD_MM = 5.0
