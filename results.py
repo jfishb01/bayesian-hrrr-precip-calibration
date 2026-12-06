@@ -69,8 +69,7 @@ def write_scores(
 
 def _load_runs() -> list[dict]:
     return [
-        json.loads(p.read_text())
-        for p in sorted(RESULTS_DIR.glob("*/scores_*.json"))
+        json.loads(p.read_text()) for p in sorted(RESULTS_DIR.glob("*/scores_*.json"))
     ]
 
 
@@ -78,7 +77,10 @@ def _load_notes() -> dict:
     if not NOTES_FILE.exists():
         return {"groups": {}, "versions": {}}
     notes = yaml.safe_load(NOTES_FILE.read_text()) or {}
-    return {"groups": notes.get("groups") or {}, "versions": notes.get("versions") or {}}
+    return {
+        "groups": notes.get("groups") or {},
+        "versions": notes.get("versions") or {},
+    }
 
 
 def _fmt(v) -> str:
@@ -86,7 +88,10 @@ def _fmt(v) -> str:
 
 
 def _table(header: list[str], rows: list[list[str]]) -> str:
-    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    lines = [
+        "| " + " | ".join(header) + " |",
+        "| " + " | ".join("---" for _ in header) + " |",
+    ]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return "\n".join(lines)
 
@@ -168,7 +173,9 @@ def _write_comparison_pages(runs) -> list[Path]:
             sections = [
                 f"# {g}: {title}",
                 f"[← All results](../README.md) · "
-                + " · ".join(f"[{f.replace('_', ' ')}]({f}.md)" for f in figures if f != fig),
+                + " · ".join(
+                    f"[{f.replace('_', ' ')}]({f}.md)" for f in figures if f != fig
+                ),
             ]
             for kind in KINDS:
                 have = [v for v in members if fig in _figures(v, kind)]
@@ -250,4 +257,6 @@ def build_index():
     _write_results_readme(runs, notes, pages)
     _write_scores_csv(runs)
     _update_project_readme(runs, notes)
-    print(f"Rebuilt {RESULTS_DIR.relative_to(ROOT)}/README.md and the project README table")
+    print(
+        f"Rebuilt {RESULTS_DIR.relative_to(ROOT)}/README.md and the project README table"
+    )

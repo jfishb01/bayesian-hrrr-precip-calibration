@@ -24,7 +24,10 @@ class ModelV01(PrecipitationForecastModel):
             # Rain amount above the threshold, in rainy hours (log-mm scale)
             "prior_alpha_mu_amount": -1.0,  # HRRR dry, average moisture: median excess ~0.4 mm (e^-1)
             "prior_alpha_sigma_amount": 1.0,  # 1 sd of alpha has median excess between ~0.14-1 mm
-            "prior_beta_mu_amount": [1.0, 0.25],  # Median rain roughly proportional to 1 + forecast mm
+            "prior_beta_mu_amount": [
+                1.0,
+                0.25,
+            ],  # Median rain roughly proportional to 1 + forecast mm
             # 1 sd range: forecast coef 0.75-1.25 (a 1 mm forecast multiplies the median by 1.7-2.4), moisture coef 0.15-0.35 (1.2-1.4x per sd)
             "prior_beta_sigma_amount": [0.25, 0.1],
             "prior_sigma": 1.5,  # Exponential rate: median sigma ~0.5 (68% of hours within ~1.6x of the median), 5% chance sigma > 2 (7x)

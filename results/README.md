@@ -8,11 +8,12 @@ Domain-level validation scores; lower is better. Only compare versions within a 
 
 | Version | Description | Brier | CRPS (mm) | Heavy-rain CRPS (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- | --- |
-| [**v0**](v0/) | **Single cell, 12 h lead time** |  |  |  | v0.1 is currently the recommended model |  |
+| [**v0**](v0/) | **Single cell, 12 h lead time** |  |  |  | v0.3 is currently the recommended model |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* | *0.234* |  |  |
 | [v0.0](v0.0/validation.md) | Lognormal model of precipitation quantity | 0.0995 | 0.309 | 0.0712 | Precipitation forecasts are poorly calibrated (see exceedance calibration plots) | [validation](v0.0/validation.md) · [prior](v0.0/prior.md) |
 | [v0.1](v0.1/validation.md) | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | 0.0932 | Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude | [validation](v0.1/validation.md) · [prior](v0.1/prior.md) |
 | [v0.2](v0.2/validation.md) | Hurdle model without precipitable water as a predictor | 0.108 | 0.304 | 0.0934 | Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature. | [validation](v0.2/validation.md) · [prior](v0.2/prior.md) |
+| [v0.3](v0.3/validation.md) | Hurdle model with spread allowed to vary with the HRRR precipitation forecast | 0.0956 | 0.274 | 0.0776 | Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events | [validation](v0.3/validation.md) · [prior](v0.3/prior.md) |
 
 ## Compare figures across versions
 

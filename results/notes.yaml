@@ -4,7 +4,7 @@
 groups:
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.1 is currently the recommended model
+    takeaways: v0.3 is currently the recommended model
 
 versions:
   v0.0:
@@ -16,3 +16,6 @@ versions:
   v0.2:
     description: Hurdle model without precipitable water as a predictor
     takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.
+  v0.3:
+    description: Hurdle model with spread allowed to vary with the HRRR precipitation forecast
+    takeaways: Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events
