@@ -24,7 +24,10 @@ class ModelV03(PrecipitationForecastModel):
             # Rain amount above the threshold, in rainy hours (log-mm scale)
             "prior_alpha_mu_amount": -1.0,  # HRRR dry, average moisture: median excess ~0.4 mm (e^-1)
             "prior_alpha_sigma_amount": 1.0,  # 1 sd of alpha has median excess between ~0.14-1 mm
-            "prior_beta_mu_amount": [1.0, 0.25],  # Median rain roughly proportional to 1 + forecast mm
+            "prior_beta_mu_amount": [
+                1.0,
+                0.25,
+            ],  # Median rain roughly proportional to 1 + forecast mm
             "prior_beta_sigma_amount": [0.25, 0.1],
             # Spread of the amount (log sigma), linear in log1p(forecast precipitation)
             "prior_alpha_mu_spread": 0.0,  # HRRR dry: median sigma ~1

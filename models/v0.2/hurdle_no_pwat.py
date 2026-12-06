@@ -25,6 +25,7 @@ class ModelV02(PrecipitationForecastModel):
             "prior_beta_sigma_amount": [0.25],
             "prior_sigma": 1.5,
         }
+
     def select_forecasts(
         self, X: Dataset[ForecastVariables]
     ) -> Dataset[ForecastVariables]:

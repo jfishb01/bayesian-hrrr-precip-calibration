@@ -1,7 +1,8 @@
-// Hurdle model for hourly precipitation at one cell and lead time.
+// Hurdle model for hourly precipitation at one cell and lead time with sigma allowed to vary with HRRR forecasted precipitation.
 // Part 1 (hurdle): whether the hour had rainfall (Y >= rain_threshold), logistic regression on X.
 // Part 2 (amount): for hours with rainfall, the excess over the threshold, Y - rain_threshold, is lognormal
 // with a log-scale mean linear in X. Dry hours are predicted as exactly 0 mm.
+// Note that the HRRR precipitation forecast must be the first predictor in the X matrix
 data {
     int<lower=1> N; // number of rows
     int<lower=1> K; // number of predictors
@@ -24,12 +25,11 @@ data {
 
     // Changing spread with precipitation forecast amount
     // alpha params define spread when HRRR forecasts no precip
-    real prior_alpha_mu_spread; 
+    real prior_alpha_mu_spread;
     real<lower=0> prior_alpha_sigma_spread;
     // beta params define change in log sigma per log1p(HRRR precip forecast)
     real prior_beta_mu_spread;
     real<lower=0> prior_beta_sigma_spread;
-
 
     int<lower=0, upper=1> use_likelihood;
 }
