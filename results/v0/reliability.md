@@ -24,6 +24,10 @@
 
 ![v0.4 Reliability](../v0.4/images/reliability_validation.png)
 
+### [v0.5](../v0.5/validation.md)
+
+![v0.5 Reliability](../v0.5/images/reliability_validation.png)
+
 ## Prior
 
 ### [v0.0](../v0.0/prior.md)
@@ -45,3 +49,7 @@
 ### [v0.4](../v0.4/prior.md)
 
 ![v0.4 Reliability](../v0.4/images/reliability_prior.png)
+
+### [v0.5](../v0.5/prior.md)
+
+![v0.5 Reliability](../v0.5/images/reliability_prior.png)

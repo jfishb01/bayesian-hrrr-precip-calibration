@@ -4,7 +4,7 @@
 groups:
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.4 is currently the recommended model
+    takeaways: v0.5 is currently the recommended model
 
 versions:
   v0.0:
@@ -12,7 +12,7 @@ versions:
     takeaways: Precipitation forecasts are poorly calibrated (see exceedance calibration plots)
   v0.1:
     description: "Hurdle model: will it rain and if so, how much?"
-    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude
+    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude. v0.5 shows this came from fitting the amount above the rain threshold
   v0.2:
     description: Hurdle model without precipitable water as a predictor
     takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.
@@ -22,3 +22,6 @@ versions:
   v0.4:
     description: Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold
     takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed.
+  v0.5:
+    description: Modifies v0.1 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold (simplified version of v0.4 without the varying spread)
+    takeaways: Best scores so far, matching v0.4 with a simpler model. Still has some heavy-rain overprediction, but beats out HRRR

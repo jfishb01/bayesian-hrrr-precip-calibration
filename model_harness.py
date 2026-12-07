@@ -230,9 +230,9 @@ def plot_focal_cell_predictions(
             "Predictions don't include the focal cell and lead time; skipping focal cell plot."
         )
         return None
-    in_window = (pred_cell.valid_time >= np.datetime64(model_config.FOCAL_PLOT_START)) & (
-        pred_cell.valid_time < np.datetime64(model_config.FOCAL_PLOT_END)
-    )
+    in_window = (
+        pred_cell.valid_time >= np.datetime64(model_config.FOCAL_PLOT_START)
+    ) & (pred_cell.valid_time < np.datetime64(model_config.FOCAL_PLOT_END))
     if in_window.any():
         pred_cell = pred_cell.isel(init_time=in_window.values)
     obs_cell = _align_to_forecasts(
@@ -279,6 +279,7 @@ def plot_focal_cell_predictions(
             "right": 0.78,
         },
     )
+
     # Thin hourly steps. Values below the axis floor are clipped just under it, so the lines
     # drop off the bottom edge instead of being masked by the log scale.
     def floored(values):
@@ -317,7 +318,9 @@ def plot_focal_cell_predictions(
     ax.grid(axis="y", color="0.9", linewidth=0.8)
 
     # Bars, not fill_between(where=...), which gives a lone wet hour zero width.
-    hour_bar = dict(width=1 / 24, linewidth=0)  # one hour, in matplotlib date units (days)
+    hour_bar = dict(
+        width=1 / 24, linewidth=0
+    )  # one hour, in matplotlib date units (days)
     ax_p.bar(
         valid_time[obs_wet],
         1,
