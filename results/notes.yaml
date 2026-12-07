@@ -4,7 +4,7 @@
 groups:
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.3 is currently the recommended model
+    takeaways: v0.4 is currently the recommended model
 
 versions:
   v0.0:
@@ -18,4 +18,7 @@ versions:
     takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.
   v0.3:
     description: Hurdle model with spread allowed to vary with the HRRR precipitation forecast
-    takeaways: Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events
+    takeaways: Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events. v0.4 shows the gain was making up for the threshold subtraction
+  v0.4:
+    description: Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold
+    takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed.
