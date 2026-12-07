@@ -1,6 +1,6 @@
 # v0: Focal cell predictions
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [heavy rain counts](heavy_rain_counts.md) · [reliability](reliability.md)
+[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [reliability](reliability.md)
 
 ## Validation
 

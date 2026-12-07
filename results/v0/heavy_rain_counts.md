@@ -1,6 +1,6 @@
 # v0: Heavy rain counts
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [reliability](reliability.md)
+[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [parameter posteriors](parameter_posteriors.md) · [reliability](reliability.md)
 
 ## Validation
 

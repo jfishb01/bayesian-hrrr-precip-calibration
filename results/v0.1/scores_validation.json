@@ -1,7 +1,7 @@
 {
   "version": "v0.1",
   "kind": "validation",
-  "generated": "2026-12-06 11:40",
+  "generated": "2026-12-07 14:40",
   "watershed": "ranch_brook",
   "train_window": [
     "2024-06-01",
@@ -16,52 +16,52 @@
       "model": {
         "brier": 0.0957706134293003,
         "crps_mm": 0.289174201926471,
-        "heavy_crps_mm": 0.09320105752844794,
+        "heavy_crps_mm": 0.05745892913325646,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       },
       "hrrr": {
         "brier": 0.12099125364431487,
         "crps_mm": 0.54638631140651,
-        "heavy_crps_mm": 0.2336510694409251,
+        "heavy_crps_mm": 0.14776212202911823,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       },
       "climatology": {
         "brier": 0.14120577322037844,
         "crps_mm": 0.32741708991096835,
-        "heavy_crps_mm": 0.05977985992916892,
+        "heavy_crps_mm": 0.029851370555916672,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       }
     },
     "focal": {
       "model": {
         "brier": 0.0957706134293003,
         "crps_mm": 0.289174201926471,
-        "heavy_crps_mm": 0.09320105752844794,
+        "heavy_crps_mm": 0.05745892913325646,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       },
       "hrrr": {
         "brier": 0.12099125364431487,
         "crps_mm": 0.54638631140651,
-        "heavy_crps_mm": 0.2336510694409251,
+        "heavy_crps_mm": 0.14776212202911823,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       },
       "climatology": {
         "brier": 0.14120577322037844,
         "crps_mm": 0.32741708991096835,
-        "heavy_crps_mm": 0.05977985992916892,
+        "heavy_crps_mm": 0.029851370555916672,
         "n": 686,
         "n_wet": 115,
-        "n_heavy": 12
+        "n_heavy": 5
       }
     }
   }
