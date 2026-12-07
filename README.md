@@ -77,10 +77,11 @@ Model versions are categorized as follows:
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- |
-| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.3 is currently the recommended model |  |
+| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.4 is currently the recommended model |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* |  |  |
 | [v0.0](results/v0.0/validation.md) | Lognormal model of precipitation quantity | 0.0995 | 0.309 | Precipitation forecasts are poorly calibrated (see exceedance calibration plots) | [validation](results/v0.0/validation.md) · [prior](results/v0.0/prior.md) |
 | [v0.1](results/v0.1/validation.md) | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude | [validation](results/v0.1/validation.md) · [prior](results/v0.1/prior.md) |
 | [v0.2](results/v0.2/validation.md) | Hurdle model without precipitable water as a predictor | 0.108 | 0.304 | Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature. | [validation](results/v0.2/validation.md) · [prior](results/v0.2/prior.md) |
-| [v0.3](results/v0.3/validation.md) | Hurdle model with spread allowed to vary with the HRRR precipitation forecast | 0.0956 | 0.274 | Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events | [validation](results/v0.3/validation.md) · [prior](results/v0.3/prior.md) |
+| [v0.3](results/v0.3/validation.md) | Hurdle model with spread allowed to vary with the HRRR precipitation forecast | 0.0956 | 0.274 | Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events. v0.4 shows the gain was making up for the threshold subtraction | [validation](results/v0.3/validation.md) · [prior](results/v0.3/prior.md) |
+| [v0.4](results/v0.4/validation.md) | Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold | 0.096 | 0.268 | Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed. | [validation](results/v0.4/validation.md) · [prior](results/v0.4/prior.md) |
 <!-- results:end -->
