@@ -1,6 +1,6 @@
 # v0: Reliability
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md)
+[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md)
 
 ## Validation
 

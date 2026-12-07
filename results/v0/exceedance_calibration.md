@@ -1,6 +1,6 @@
 # v0: Exceedance calibration
 
-[← All results](../README.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [reliability](reliability.md)
+[← All results](../README.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [reliability](reliability.md)
 
 ## Validation
 

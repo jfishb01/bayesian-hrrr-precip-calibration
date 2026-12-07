@@ -190,19 +190,35 @@ def score_table(scores: dict, scale: str = "domain") -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def _format_lat_lon(lat: float, lon: float) -> str:
+    """e.g. 44.51°N, 72.81°W"""
+    return (
+        f"{abs(lat):.2f}°{'N' if lat >= 0 else 'S'}, "
+        f"{abs(lon):.2f}°{'E' if lon >= 0 else 'W'}"
+    )
+
+
 def plot_focal_cell_predictions(
     pred: Dataset[Predictions], X: Dataset[ForecastVariables], y: Dataset[Observations]
 ):
-    """Plot the 90% predictive interval and predictive median against observed precipitation, over
-    valid time, at model_config's focal cell and focal lead time only.
+    """Plot the predictive distribution against observed precipitation, over valid time, at
+    model_config's focal cell and focal lead time only.
+
+    Top panel: blue areas up to the predictive median (dark; of all draws, so mostly 0 mm) and
+    up to the 95th percentile (light), with the raw HRRR forecast and the MRMS observation as
+    hourly step lines on top. The y-axis is log and starts at the rain threshold, so values below
+    it, including dry hours, drop off the bottom; the bottom panel covers them. Lines break at
+    hours with no forecast.
+    Bottom panel: the predictive probability of rain (>= the rain threshold) over grey bands for
+    the hours observed wet, with a red strip along the top for the hours HRRR forecast wet.
+    Only valid times from model_config's FOCAL_PLOT_START to FOCAL_PLOT_END are shown, unless
+    none fall in that window, in which case everything is.
 
     pred is a model's predictive draws, with dims (draw, init_time, lead_time, y, x).
-    X is the untransformed HRRR forecasts; its precipitation at the same cell, lead time and runs
-    is plotted in red as the raw HRRR prediction.
+    X is the untransformed HRRR forecasts at the same cell, lead time and runs.
     y is the MRMS observations, with dims (time, y, x).
     Returns the figure, or None (with a message) if pred doesn't include the focal cell and
-    lead time. The y-axis is symmetric log: linear below the rain threshold, so dry hours at 0 mm
-    still plot, and logarithmic above it.
+    lead time.
     """
     try:
         pred_cell = PrecipitationForecastModel.filter_focal_lead_time(
@@ -214,6 +230,11 @@ def plot_focal_cell_predictions(
             "Predictions don't include the focal cell and lead time; skipping focal cell plot."
         )
         return None
+    in_window = (pred_cell.valid_time >= np.datetime64(model_config.FOCAL_PLOT_START)) & (
+        pred_cell.valid_time < np.datetime64(model_config.FOCAL_PLOT_END)
+    )
+    if in_window.any():
+        pred_cell = pred_cell.isel(init_time=in_window.values)
     obs_cell = _align_to_forecasts(
         PrecipitationForecastModel.filter_focal_cell(
             y, keep_dims=False
@@ -226,52 +247,130 @@ def plot_focal_cell_predictions(
     ).total_precipitation_surface.sel(init_time=pred_cell.init_time)
     # One forecast per init_time at a fixed lead time, so valid_time is increasing.
     valid_time = pred_cell.valid_time.values
-    lower, median, upper = pred_cell.quantile([0.05, 0.5, 0.95], dim="draw")
-    x0, y0 = model_config.FOCAL_CELL_XY
+    rain = model_config.RAIN_THRESHOLD_MM
+    p_rain = (pred_cell >= rain).mean("draw")
+    obs = obs_cell.values
+    obs_wet = obs >= rain
 
-    fig, ax = plt.subplots(figsize=(12, 5))
-    ax.fill_between(
-        valid_time,
-        lower,
-        upper,
+    # Reindex onto every hour so lines break (NaN) at missing forecasts instead of bridging them.
+    hours = pd.date_range(valid_time.min(), valid_time.max(), freq="h")
+
+    def hourly(values):
+        return pd.Series(values, index=valid_time).reindex(hours).to_numpy()
+
+    # Median of all draws, per hour. Mostly 0 mm, so mostly below the axis.
+    median = pred_cell.median("draw").values
+    p95 = pred_cell.quantile(0.95, dim="draw").values
+
+    # Margins in inches, so the title fits above the panels.
+    header_in, footer_in, panels_in = 0.5, 0.9, 5.6
+    height = header_in + panels_in + footer_in
+    fig, (ax, ax_p) = plt.subplots(
+        2,
+        1,
+        figsize=(14, height),
+        sharex=True,
+        gridspec_kw={
+            "height_ratios": [3, 1],
+            "hspace": 0.06,
+            "top": 1 - header_in / height,
+            "bottom": footer_in / height,
+            "left": 0.06,
+            "right": 0.78,
+        },
+    )
+    # Thin hourly steps. Values below the axis floor are clipped just under it, so the lines
+    # drop off the bottom edge instead of being masked by the log scale.
+    def floored(values):
+        return np.where(values < rain, rain / 10, values)
+
+    # Areas filled up from below the axis floor, so they read as "up to this amount".
+    for values, alpha, label in [
+        (p95, 0.2, "Predictive, up to 95th percentile"),
+        (median, 0.5, "Predictive, up to median"),
+    ]:
+        ax.fill_between(
+            hours,
+            rain / 10,
+            floored(hourly(values)),
+            step="mid",
+            color="tab:blue",
+            alpha=alpha,
+            linewidth=0,
+            label=label,
+        )
+    for values, color, label in [
+        (hrrr_cell.values, "tab:red", "HRRR forecast"),
+        (obs, "black", "Observed (MRMS)"),
+    ]:
+        ax.step(
+            hours,
+            floored(hourly(values)),
+            where="mid",
+            color=color,
+            linewidth=1.2,
+            label=label,
+        )
+    ax.set_yscale("log")
+    ax.set_ylim(bottom=rain)
+    ax.set_ylabel("Hourly precipitation (mm, log)")
+    ax.grid(axis="y", color="0.9", linewidth=0.8)
+
+    # Bars, not fill_between(where=...), which gives a lone wet hour zero width.
+    hour_bar = dict(width=1 / 24, linewidth=0)  # one hour, in matplotlib date units (days)
+    ax_p.bar(
+        valid_time[obs_wet],
+        1,
+        color="0.8",
+        label=f"Observed wet hour (≥ {rain:g} mm)",
+        **hour_bar,
+    )
+    ax_p.fill_between(
+        hours,
+        0,
+        hourly(p_rain.values),
+        step="mid",
         color="tab:blue",
-        alpha=0.25,
+        alpha=0.6,
         linewidth=0,
-        label="90% predictive interval",
+        label=f"P(rain ≥ {rain:g} mm)",
     )
-    ax.plot(
-        valid_time, median, color="tab:blue", linewidth=1.5, label="Predictive median"
-    )
-    ax.plot(
-        valid_time,
-        hrrr_cell.values,
+    # HRRR's wet hours as a strip in headroom above P = 1.
+    ax_p.bar(
+        valid_time[hrrr_cell.values >= rain],
+        0.08,
+        bottom=1.04,
         color="tab:red",
-        linewidth=1.2,
-        label="HRRR forecast",
+        label=f"HRRR wet hour (≥ {rain:g} mm)",
+        **hour_bar,
     )
-    ax.plot(
-        valid_time,
-        obs_cell.values,
-        color="black",
-        linewidth=1.2,
-        marker=".",
-        markersize=4,
-        label="Observed (MRMS)",
+    ax_p.set_ylim(0, 1.14)
+    ax_p.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax_p.set_ylabel("P(rain)")
+    ax_p.set_xlabel("Valid time (UTC)")
+    ax_p.grid(axis="y", color="0.9", linewidth=0.8)
+    for label in ax_p.get_xticklabels():
+        label.set_rotation(30)
+        label.set_horizontalalignment("right")
+
+    watershed = model_config.TARGET_WATERSHED.replace("_", " ").title()
+    where = ""
+    if "latitude" in hrrr_cell.coords and "longitude" in hrrr_cell.coords:
+        where = f" ({_format_lat_lon(float(hrrr_cell.latitude), float(hrrr_cell.longitude))})"
+    fig.suptitle(
+        f"{watershed} focal HRRR cell{where}, lead time {model_config.FOCAL_LEAD_TIME} h",
+        y=1 - 0.15 / height,
+        va="top",
     )
-    ax.set_yscale("symlog", linthresh=model_config.RAIN_THRESHOLD_MM)
-    ax.set_ylim(bottom=0)
-    ax.set_ylabel("Hourly precipitation (mm, symlog)")
-    ax.set_xlabel("Valid time (UTC)")
-    ax.set_title(f"Focal cell ({x0}, {y0}), lead time {model_config.FOCAL_LEAD_TIME} h")
-    ax.legend(loc="upper left")
-    fig.autofmt_xdate()
-    fig.tight_layout()
+    # Each panel's legend sits beside it.
+    for a in (ax, ax_p):
+        a.legend(loc="upper left", bbox_to_anchor=(1.01, 1), frameon=False, fontsize=9)
     return fig
 
 
-HEAVY_RAIN_COUNT_THRESHOLDS_MM = (1, 2, 5, 10, 20)
+HEAVY_RAIN_COUNT_THRESHOLDS_MM = (1, 2, 5, 7.6, 10, 20)
 # Bottom of the log count axis; smaller counts (including 0) only show as a label.
-COUNTS_AXIS_FLOOR = 0.01
+COUNTS_AXIS_FLOOR = 0.1
 FORECAST_COLORS = {
     "Model": "tab:blue",
     "Raw HRRR": "tab:red",
@@ -544,6 +643,38 @@ def plot_exceedance_calibration(
     return fig
 
 
+def plot_parameter_posteriors(fit, param_names, ncols: int = 4):
+    """Histogram of the posterior draws of each parameter, one panel per element of a vector
+    parameter, with dashed lines at the 2.5% and 97.5% quantiles."""
+    panels = []
+    for name in param_names:
+        draws = fit.stan_variable(name)
+        if draws.ndim == 1:
+            panels.append((name, draws))
+        else:
+            draws = draws.reshape(len(draws), -1)
+            panels += [(f"{name}[{i + 1}]", draws[:, i]) for i in range(draws.shape[1])]
+    nrows = -(-len(panels) // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(3.4 * ncols, 2.7 * nrows), squeeze=False
+    )
+    for ax, (label, d) in zip(axes.flat, panels):
+        ax.hist(d, bins=40, color="tab:blue", alpha=0.7, edgecolor="white")
+        lo, hi = np.quantile(d, [0.025, 0.975])
+        for q in (lo, hi):
+            ax.axvline(q, color="black", linestyle="--", linewidth=0.8)
+        ax.set_title(
+            f"{label}\nmean {d.mean():.3g}, sd {d.std():.2g}\n95% [{lo:.3g}, {hi:.3g}]",
+            fontsize=9,
+        )
+        ax.set_yticks([])
+    for ax in axes.flat[len(panels) :]:
+        ax.axis("off")
+    fig.suptitle("Posterior draws of each parameter (dashed: 95% interval)")
+    fig.tight_layout()
+    return fig
+
+
 def run_fit_diagnostics(fit):
     """Check the fit diagnostics of a CmdStanPy fit object.
 
@@ -752,6 +883,9 @@ def main(
         ),
         "heavy_rain_counts": plot_heavy_rain_counts(count_windows),
     }
+    if kind == "validation":
+        params = model.stan_model().src_info()["parameters"]
+        figures["parameter_posteriors"] = plot_parameter_posteriors(fit, params)
     save_report(model, fit_diagnostics, scores, figures, kind, scored_window)
     results.build_index()
 
