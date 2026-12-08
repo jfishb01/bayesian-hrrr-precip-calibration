@@ -14,7 +14,7 @@ While the full project seeks to answer this question over a broad spatial domain
 
 Flash flooding in mountainous VT watersheds is becoming increasingly prevalent and extreme. Convective summer storms are highly localized, so small differences in a storm's location, intensity, and timing can determine whether a flood occurs. Existing precipitation forecast products all come with their own set of limitations for predicting these conditions. This project uses Bayesian methods to extend the single-member HRRR forecast into an ensemble, so emergency managers can know the range of possible outcomes and prepare a flood response sooner.
 
-This approach follows earlier precedent for developing probabilistic precipitation forecasts, including time-lagged HRRR ensembles[^1], multi-model blending[^2], statistical post-processing[^3][^4], and radar nowcasting[^5].
+This approach follows earlier precedent for developing probabilistic precipitation forecasts, including time-lagged HRRR ensembles [[1]](#ref-1), multi-model blending [[2]](#ref-2), statistical post-processing [[3]](#ref-3)[[4]](#ref-4), and radar nowcasting [[5]](#ref-5).
 
 Among operational products, HRRR offers the best combination of resolution (3km), hourly updates, and archive length for small watersheds, but it is a single deterministic forecast. This is why it was chosen as the base product for this project (see Table A1 in the Appendix).
 
@@ -22,13 +22,13 @@ Among operational products, HRRR offers the best combination of resolution (3km)
 
 The observational unit is an hourly MRMS precipitation total (mm), regridded from 1km to match HRRR's 3km grid cells and indexed by (x, y, datetime), where datetime marks the end of the hour.
 
-**Observed dataset:** Observations are MRMS surface precipitation estimates (radar-based, with rain-gauge corrections where available) (measured in mm) at hourly intervals and 1km grid cells for a ~60k km² (240km x 240km) region near Stowe, VT centered around the Ranch Brook watershed. Radar readings are indexed by timestamp (`valid_time`) and (x, y) location. The observations are averaged onto the 3km grid cells to align to the same resolutions as HRRR datasets.
+**Observed dataset:** Observations are MRMS surface precipitation estimates (radar-based, with rain-gauge corrections where available) (measured in mm) at hourly intervals and 1km grid cells for a ~60k km² (240km x 240km) region near Stowe, VT centered around the Ranch Brook watershed. Radar readings are indexed by timestamp (`valid_time`) and (x, y) location. The observations are averaged onto the 3km grid cells to align to the same resolutions as HRRR datasets. To run this more limited experiment, the observed spatial domain was trimmed to just a single HRRR cell covering ~54% of the watershed (44.513°N, 72.796°W). Training observations were limited to the summer months of 2024 (June, July, August), with July 2023 used as a validation set.
 
-**Forecast variable dataset:** Forecast variables are HRRR `total_precipitation_surface` (mm) and `precipitable_water_atmosphere` (mm) which are at hourly resolution over 3km grid cells. The same spatial domain is used as for the observed dataset. Forecast variables are indexed by their initialization time (`init_time`), the hours ahead they forecast for (`lead_time`), and their (x, y) location. The forecast variables are aligned to observations such that each forecast (`init_time` + `lead_time`, x, y) maps to an observed (`valid_time`, x, y). Because multiple forecasts cover the same observed `valid_time`, this is a many-to-one mapping.
+**Forecast variable dataset:** Forecast variables are HRRR `total_precipitation_surface` (mm) and `precipitable_water_atmosphere` (mm) which are at hourly resolution over 3km grid cells. The same time and spatial domains are used as for the observed dataset. Forecast variables are indexed by their initialization time (`init_time`), the hours ahead they forecast for (`lead_time`), and their (x, y) location. The forecast variables are aligned to observations such that each forecast (`init_time` + `lead_time`, x, y) maps to an observed (`valid_time`, x, y). Because multiple forecasts cover the same observed `valid_time`, this is a many-to-one mapping. For this more limited experiment, the forecast dataset was subset to a single lead time of 12 hours.
 
 **Watershed geometries:** The study area was selected using watershed geometries obtained from USGS. These are not features of the model but were used to select the modeling spatial domain.
 
-This study uses one small watershed, Ranch Brook, located in a VT mountain setting that is prone to flash flooding; the model uses the single HRRR cell that covers most of it. The model is trained over the summer months (June, July, August) from 2024 to capture weather periods with similar dynamics and characteristics. A hold-out month from July 2023 is used as a validation dataset.
+Ranch Brook was chosen because it is a small watershed in a VT mountain setting that is prone to flash flooding. Summer months were used to capture weather periods with similar dynamics and characteristics.
 
 Data for HRRR forecasts and MRMS observations are from NOAA NWS NCEP, processed by [dynamical.org](https://dynamical.org) (CC-BY-4.0). Watershed boundaries are from USGS ([ScienceBase](https://www.sciencebase.gov/catalog/item/6a216abcb66b0118007399aa)).
 
@@ -192,11 +192,17 @@ To finish the current v0 phase, I would test sensitivity to the 0.1mm hurdle thr
 
 I used Claude much more heavily on this project than on earlier assignments because of its scale and complexity, but I directed the work throughout. Under my direction, Claude helped with planning and did much of the coding, including the data pipeline and the framework for comparing model versions; it also helped review this report and compute some summary statistics. I rewrote much of its Stan code, chose the priors and validation metrics with its help, and reviewed the outputs at each step. Using the plots and validation results, I found several issues in Claude's work, which led to bug fixes and a simpler model that performed better. I checked each change to the report against the code, results, and sources.
 
-[^1]: NOAA HRRR Time-Lagged Ensemble (HRRR-TLE), experimental. https://rapidrefresh.noaa.gov/hrrr/hrrrtle/Welcome.cgi
-[^2]: NOAA National Blend of Models (NBM). https://blend.mdl.nws.noaa.gov/nbm-documentation
-[^3]: Sloughter, J. M., Raftery, A. E., Gneiting, T., & Fraley, C. (2007). Probabilistic quantitative precipitation forecasting using Bayesian model averaging. *Monthly Weather Review*, 135, 3209–3220.
-[^4]: Scheuerer, M., & Hamill, T. M. (2015). Statistical postprocessing of ensemble precipitation forecasts by fitting censored, shifted gamma distributions. *Monthly Weather Review*, 143(11), 4578–4596.
-[^5]: Pulkkinen, S., et al. (2019). Pysteps: an open-source Python library for probabilistic precipitation nowcasting (v1.0). *Geoscientific Model Development*, 12, 4185–4219.
+## References
+
+<a id="ref-1"></a>[1] NOAA HRRR Time-Lagged Ensemble (HRRR-TLE), experimental. https://rapidrefresh.noaa.gov/hrrr/hrrrtle/Welcome.cgi
+
+<a id="ref-2"></a>[2] NOAA National Blend of Models (NBM). https://blend.mdl.nws.noaa.gov/nbm-documentation
+
+<a id="ref-3"></a>[3] Sloughter, J. M., Raftery, A. E., Gneiting, T., & Fraley, C. (2007). Probabilistic quantitative precipitation forecasting using Bayesian model averaging. *Monthly Weather Review*, 135, 3209–3220.
+
+<a id="ref-4"></a>[4] Scheuerer, M., & Hamill, T. M. (2015). Statistical postprocessing of ensemble precipitation forecasts by fitting censored, shifted gamma distributions. *Monthly Weather Review*, 143(11), 4578–4596.
+
+<a id="ref-5"></a>[5] Pulkkinen, S., et al. (2019). Pysteps: an open-source Python library for probabilistic precipitation nowcasting (v1.0). *Geoscientific Model Development*, 12, 4185–4219.
 
 ## Appendix
 
