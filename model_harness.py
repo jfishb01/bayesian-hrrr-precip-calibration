@@ -551,26 +551,35 @@ def plot_reliability(
     return fig
 
 
-def _randomized_pit(
-    fcst: xr.DataArray, y: Dataset[Observations], rng: np.random.Generator
-) -> np.ndarray:
-    """Randomized probability integral transform of every scored (forecast, observation) pair.
+def _pit_bounds(
+    fcst: xr.DataArray, y: Dataset[Observations]
+) -> Tuple[np.ndarray, np.ndarray]:
+    """F(obs-) and F(obs) for every scored (forecast, observation) pair, with F the forecast
+    members' empirical CDF.
 
-    PIT = F(obs-) + U * (F(obs) - F(obs-)), with F the forecast members' empirical CDF and
-    U ~ Uniform(0, 1). The random part spreads ties evenly; it matters for the point mass at 0 mm,
-    where a dry hour and dry draws are tied. For a calibrated forecast the PITs are Uniform(0, 1).
+    Each hour's PIT is taken as spread evenly between the two (the non-randomized PIT of Czado,
+    Gneiting & Held 2009). They differ on ties, mostly a dry hour with dry members, which is how
+    the point mass at 0 mm is handled fairly. For a calibrated forecast the PITs are Uniform(0, 1).
     """
     fcst, obs, valid = _pair_with_observations(fcst, y)
     below = (fcst < obs).mean(MEMBER_DIM).values[valid.values]
     at_or_below = (fcst <= obs).mean(MEMBER_DIM).values[valid.values]
-    return below + rng.uniform(size=below.size) * (at_or_below - below)
+    return below, at_or_below
+
+
+def _pit_cdf(u, below: np.ndarray, at_or_below: np.ndarray) -> np.ndarray:
+    """Fraction of hours with PIT <= u, each hour's PIT uniform on [below, at_or_below]."""
+    u = np.asarray(u, dtype=float)[:, None]
+    width = at_or_below - below
+    ramp = np.clip((u - below) / np.where(width > 0, width, 1), 0, 1)
+    point = (u >= below).astype(float)  # no tie: all the hour's mass sits at `below`
+    return np.where(width > 0, ramp, point).mean(axis=1)
 
 
 def plot_exceedance_calibration(
     pred: Dataset[Predictions],
     X: Dataset[ForecastVariables],
     y: Dataset[Observations],
-    seed: int = model_config.SEED,
 ):
     """Calibration of the full amount forecast, pooled over every scored cell and lead time.
 
@@ -579,9 +588,12 @@ def plot_exceedance_calibration(
 
     For each exceedance probability p, the forecast's (1 - p) quantile is an amount the forecast
     says is exceeded with probability p; the curve is the fraction of hours whose observed amount
-    actually exceeded it, so a calibrated forecast sits on the diagonal. Computed from randomized
-    PITs (see _randomized_pit) so the point mass at 0 mm is handled fairly: the fraction is
-    P(PIT > 1 - p). Raw HRRR (X, matched to pred) is shown in red as a one-member forecast.
+    actually exceeded it, so a calibrated forecast sits on the diagonal. Computed from
+    non-randomized PITs (see _pit_bounds): the fraction is P(PIT > 1 - p).
+
+    Raw HRRR (X, matched to pred) is one value with no spread, so it has no real exceedance
+    curve: it's drawn as its only two points, p = 0 (how often it rained more than forecast)
+    and p = 1 (how often it rained less).
 
     Above the diagonal: amounts are exceeded more often than forecast (too low / too narrow in the
     upper tail); below it, less often. The grey band is the 95% range for a calibrated forecast
@@ -589,16 +601,18 @@ def plot_exceedance_calibration(
     The lower panel is the model's PIT histogram: flat when calibrated, U-shaped when
     overconfident, hump-shaped when underconfident, sloped when biased.
     """
-    rng = np.random.default_rng(seed)
-    model_pit = _randomized_pit(
-        pred.precipitation_surface.rename(draw=MEMBER_DIM), y, rng
+    model_lo, model_hi = _pit_bounds(
+        pred.precipitation_surface.rename(draw=MEMBER_DIM), y
     )
-    hrrr_pit = _randomized_pit(
-        X.total_precipitation_surface.expand_dims({MEMBER_DIM: 1}), y, rng
+    hrrr_lo, hrrr_hi = _pit_bounds(
+        X.total_precipitation_surface.expand_dims({MEMBER_DIM: 1}), y
     )
+    rained_more = np.mean(hrrr_lo == 1)  # observed above HRRR
+    rained_less = np.mean(hrrr_hi == 0)  # observed below HRRR
+
     p = np.linspace(0, 1, 201)
-    exceeded = lambda pit: (pit[None, :] > 1 - p[:, None]).mean(axis=1)
-    n = len(model_pit)
+    exceeded = 1 - _pit_cdf(1 - p, model_lo, model_hi)
+    n = len(model_lo)
     band = 1.96 * np.sqrt(p * (1 - p) / n)
 
     fig, (ax, ax_h) = plt.subplots(
@@ -621,19 +635,35 @@ def plot_exceedance_calibration(
         linewidth=1,
         label="Perfectly calibrated",
     )
-    ax.plot(p, exceeded(model_pit), color="tab:blue", linewidth=1.8, label="Model")
-    ax.plot(p, exceeded(hrrr_pit), color="tab:red", linewidth=1.5, label="Raw HRRR")
+    ax.plot(p, exceeded, color="tab:blue", linewidth=1.8, label="Model")
+    # HRRR only says "exceeded with probability 0" (above its value) or "1" (below it).
+    hrrr_p = np.array([0.0, 1.0])
+    hrrr_y = np.array([rained_more, 1 - rained_less])
+    ax.scatter(
+        hrrr_p,
+        hrrr_y,
+        color="tab:red",
+        marker="s",
+        s=36,
+        zorder=3,
+        clip_on=False,
+        label=f"Raw HRRR, only defined at p = 0 and 1:\n"
+        f"{rained_more:.1%} rained more, {rained_less:.1%} rained less",
+    )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_xlabel("Forecast exceedance probability")
     ax.set_ylabel("Observed fraction of hours exceeding")
     ax.set_title(f"Calibration of the amount forecast, {n} forecasts")
     ax.legend(loc="upper left")
-    ax_h.hist(
-        model_pit,
-        bins=20,
-        range=(0, 1),
-        density=True,
+
+    bins = np.linspace(0, 1, 21)
+    density = np.diff(_pit_cdf(bins, model_lo, model_hi)) / np.diff(bins)
+    ax_h.bar(
+        bins[:-1],
+        density,
+        width=np.diff(bins),
+        align="edge",
         color="tab:blue",
         alpha=0.6,
         edgecolor="white",
