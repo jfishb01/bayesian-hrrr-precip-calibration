@@ -12,11 +12,11 @@ While the full project seeks to answer this question over a broad spatial domain
 
 ### Background and Motivation
 
-Flash flooding in mountainous VT watersheds is becoming increasingly prevalent and extreme. Convective summer storms are highly localized, so small differences in a storm's location, intensity, and timing can determine whether a flood occurs. Existing precipitation forecast products all come with their own set of limitations for predicting these conditions. This project uses Bayesian methods to extend the single-member HRRR forecast into an ensemble, so emergency managers can know the range of possible outcomes sooner and prepare a flood response.
+Flash flooding in mountainous VT watersheds is becoming increasingly prevalent and extreme. Convective summer storms are highly localized, so small differences in a storm's location, intensity, and timing can determine whether a flood occurs. Existing precipitation forecast products all come with their own set of limitations for predicting these conditions. This project uses Bayesian methods to extend the single-member HRRR forecast into an ensemble, so emergency managers can know the range of possible outcomes and prepare a flood response sooner.
 
-This approach follows earlier precedent for developing probabilistic precipitation forecasts, including time-lagged HRRR ensembles[^1], multi-model blending[^2], statistical post-processing[^3][^4], and radar nowcasting[^5], with Sloughter et al. (2007)[^3] using a similar two-part rain and amount structure.
+This approach follows earlier precedent for developing probabilistic precipitation forecasts, including time-lagged HRRR ensembles[^1], multi-model blending[^2], statistical post-processing[^3][^4], and radar nowcasting[^5].
 
-Among operational products, HRRR offers the best combination of resolution (3km), hourly updates, and archive length for small watersheds, but it is a single deterministic forecast. This is why it was chosen as the base product here (see Table A1 in the Appendix).
+Among operational products, HRRR offers the best combination of resolution (3km), hourly updates, and archive length for small watersheds, but it is a single deterministic forecast. This is why it was chosen as the base product for this project (see Table A1 in the Appendix).
 
 ### Data
 
@@ -92,7 +92,7 @@ The priors were chosen to be weakly informative and prior predictive checks were
 
 ### Estimation and computational verification
 
-The model was fit to a single Ranch Brook cell which covers ~54% of the watershed (44.513°N, 72.796°W) using observations from 2024-06-01 to 2024-08-31 and forecasts at a 12-hour lead time, with rows containing missing values dropped. The data were flattened to one row per (`init_time`, `lead_time`, y, x) before being passed to Stan. It was fit using Stan's default sampler settings (4 chains, 1000 warmup and 1000 sampling iterations per chain, for 4000 posterior draws) with a random seed of `6300`. Stan reported no divergences, ESS bulk and tail values were ~2000 or greater, and all $\hat{R}$ values were below 1.01. The only issues were warnings about invalid `lognormal_lpdf` scale values early in warmup, which are common while the sampler is still exploring and do not affect the results. The data download, every model version, and all figures and scores in this report can be reproduced from the accompanying code, using the fixed seed above.
+The model was fit to a single Ranch Brook cell which covers ~54% of the watershed (44.513°N, 72.796°W) using observations from 2024-06-01 to 2024-08-31 and forecasts at a 12-hour lead time, with rows containing missing values dropped. The data were flattened to one row per (`init_time`, `lead_time`, y, x) before being passed to Stan. It was fit using Stan's default sampler settings (4 chains, 1000 warmup and 1000 sampling iterations per chain, for 4000 posterior draws) with a random seed of `6300`. Stan reported no divergences, ESS bulk and tail values were ~2000 or greater, and all $\hat{R}$ values were below 1.01. The only issues were warnings about invalid `lognormal_lpdf` scale values early in warmup, which are common while the sampler is still exploring and do not affect the results. The data download, every model version, and all figures and scores in this report can be reproduced from the accompanying code.
 
 <p align="center">Table 1: Stan posterior summary</p>
 
@@ -113,13 +113,13 @@ After fitting on the three summer months of 2024, the model was scored against a
 
 <p align="center">Table 2: Validation scores</p>
 
-| Score | Climatology | Raw HRRR | Model | HRRR skill | Model skill |
-|---|---|---|---|---|---|
-| Brier | 0.141 | 0.121 | 0.0956 | 0.143 | 0.323 |
-| CRPS (mm) | 0.327 | 0.546 | 0.266 | -0.669 | 0.186 |
-| Heavy-rain CRPS, > 7.6mm (mm) | 0.0299 | 0.148 | 0.038 | -3.95 | -0.273 |
+| Score | Climatology | Raw HRRR | Model |
+|---|---|---|---|
+| Brier | 0.141 | 0.121 | 0.0956 |
+| CRPS (mm) | 0.327 | 0.546 | 0.266 |
+| Heavy-rain CRPS, > 7.6mm (mm) | 0.0299 | 0.148 | 0.038 |
 
-Lower scores are better. Climatology uses every observed hour in the training period as an ensemble member. Skill is relative to climatology, $\text{skill} = 1 - \text{score} / \text{score}_{\text{climatology}}$: 0 is no better than climatology, 1 is perfect, negative is worse. Scored on 686 hours: 115 wet hours (≥ 0.1mm) and 5 heavy-rain hours (> 7.6mm).
+For all scores, lower is better. Climatology uses every observed hour in the training period as an ensemble member. Scores are generated against 686 hours: 115 wet hours (≥ 0.1mm) and 5 heavy-rain hours (> 7.6mm).
 
 The Brier score is the mean squared difference between the forecast probability of rain (the fraction of ensemble members ≥ 0.1mm) and whether rain was observed (1 or 0), so it measures skill at predicting rain vs no rain. Our model (score=0.0956) outperformed HRRR (score=0.121) and climatology (score=0.141). The lower panel of Figure 1 shows that the model's probability of rain tends to rise when rain (≥ 0.1mm) was actually observed.
 
@@ -127,7 +127,7 @@ The Brier score is the mean squared difference between the forecast probability 
 
 <p align="center">Figure 1: Hourly precipitation at the focal cell (log scale) for the model's predictive distribution, HRRR and MRMS observations, with the model's probability of rain below</p>
 
-The CRPS score is a generalization of absolute error to a full forecast distribution, in mm. For a single-value forecast like HRRR, it reduces to the absolute error. Our model (score=0.266mm) outperformed HRRR (score=0.546mm) and climatology (score=0.327mm). This improvement is partly visible in the focal cell plot (Figure 1), but it is clearest in the exceedance calibration plot (Figure 2). The model's curve closely follows the diagonal (what a perfectly calibrated model would achieve), while HRRR (a single value with no spread) sits somewhat off the diagonal at both ends. In 12.2% of hours it rained more than HRRR forecast, and in 14.9% it rained less. The model's PIT histogram (Figure 2, lower panel) is close to flat, apart from a low final bin, which indicates that observations are rarely falling in the top 5% of the model's forecast distribution. This is consistent with the heavy-rain overprediction below.
+The CRPS score is a generalization of absolute error to a full forecast distribution, in mm. For a single-value forecast like HRRR, it reduces to the absolute error. Our model (score=0.266mm) outperformed HRRR (score=0.546mm) and climatology (score=0.327mm). This improvement is partly visible in the focal cell plot (Figure 1), but it is clearest in the exceedance calibration plot (Figure 2). The model's curve closely follows the diagonal (what a perfectly calibrated model would achieve), while HRRR (a single value with no spread) sits somewhat off the diagonal at both ends. In 12.2% of hours it rained more than HRRR forecast, and in 14.9% it rained less. The model's PIT histogram (Figure 2, lower panel) is close to flat, apart from a low final bin, which indicates that observations are rarely falling in the top 5% of the model's forecast distribution, and is consistent with the heavy-rain overprediction below (see Figure 3).
 
 ![Exceedance calibration](results/v0.5/images/exceedance_calibration_validation.png)
 
@@ -155,24 +155,24 @@ Figure 4 shows the posterior distributions of the parameters, which fall into tw
 
 For the hurdle, the intercept $\alpha_{\text{hurdle}}$ is $-2.41\pm0.082$ log-odds (95% credible interval [-2.58, -2.25]), which corresponds to a ~8.3% chance of rain when HRRR QPF=0mm and precipitable water is at its mean (standardized precipitable water is 0). The coefficient on the log1p HRRR QPF is $1.61\pm0.18$ ([1.26, 1.97]) and the coefficient on standardized precipitable water is $0.699\pm0.077$ ([0.545, 0.849]). All three intervals are narrow, and both coefficients are clearly positive which means that the model is confident that rain becomes more likely as either predictor increases.
 
-For the amount, the intercept $\alpha_{\text{amount}}$ is $-0.422\pm0.082$ on the log scale ([-0.584, -0.262]), which corresponds to a median of 0.66mm in hours with rain when HRRR QPF=0mm and precipitable water is at its mean (standardized precipitable water is 0). The coefficient on the log1p HRRR QPF is $0.559\pm0.087$ ([0.392, 0.728]) and the coefficient on standardized precipitable water is $0.23\pm0.053$ ([0.126, 0.335]). Both can be seen to have a clear positive association with observed precipitation amounts. The log-scale standard deviation $\sigma$ is $1.05\pm0.046$ ([0.964, 1.14]). All together, this means the model is highly certain of each parameter, but the forecast precipitation amount itself is highly uncertain because $\sigma$ is large on the log scale.
+For the amount, the intercept $\alpha_{\text{amount}}$ is $-0.422\pm0.082$ on the log scale ([-0.584, -0.262]), which corresponds to a median of 0.66mm in hours with rain when HRRR QPF=0mm and precipitable water is at its mean (standardized precipitable water is 0). The coefficient on the log1p HRRR QPF is $0.559\pm0.087$ ([0.392, 0.728]) and the coefficient on standardized precipitable water is $0.23\pm0.053$ ([0.126, 0.335]). Both can be seen to have a clear positive association with observed precipitation amounts. The log-scale standard deviation $\sigma$ is $1.05\pm0.046$ ([0.964, 1.14]). This means the model is highly certain of each parameter, but the forecast precipitation amount itself is highly uncertain because $\sigma$ is large on the log scale.
 
 ## Discussion
 
 ### Model performance
 
-The model partly answers the research question, though more work remains. For one cell at a 12-hour lead time, a Bayesian model turned HRRR's single forecast into a better-calibrated ensemble of hourly precipitation. This study did not test whether that improves flash flood prediction itself. That step is planned by feeding the ensemble into a streamflow simulation model once the model covers all lead times and cells.
+The model partly answers the research question, though more work remains. For one cell at a 12-hour lead time, a relatively simple Bayesian model with few parameters turned HRRR's single forecast into a better-calibrated ensemble of hourly precipitation. Flash flood prediction itself was not tested. This study still needs to expand the model across lead times and spatial domains as well as to integrate the ensemble with a streamflow simulation model in order to achieve the full research objective.
 
 The model improves on HRRR in three ways:
 1. It is better at predicting whether it will rain (Brier score 0.0956 vs 0.121).
 2. Its precipitation forecasts are much more accurate and better calibrated (CRPS 0.266mm vs 0.546mm).
 3. It is much more accurate for heavy rain (heavy-rain CRPS 0.038mm vs 0.148mm).
 
-While this use case is limited (one cell, one lead time, one validation month), it is a promising step toward calibrating HRRR which could eventually produce storm scenarios that emergency managers could use to anticipate flood risk. The main limitations are the model's broad uncertainty, which gives every hour some chance of substantial rain and produces some large or even unrealistic precipitation amounts, and the assumption that the hours are independent, which means individual draws are not yet coherent storm scenarios. Both of these would need to be resolved for any real-world use. The evidence is also limited by the data, since the model was trained on a single summer and validated on a single month, July 2023, which included one of the most significant storm periods on record for the region. Fitting and validating the model over a much longer period would be needed before its estimates can be considered reliable.
+While this use case is limited (one cell, one lead time, one validation month), it is a promising step toward calibrating HRRR and building an ensemble which could eventually produce storm scenarios that emergency managers could use to anticipate flood risk. The main limitations are the model's broad uncertainty, which gives every hour some chance of substantial rain and produces some large or even unrealistic precipitation amounts, and the assumption that the hours are independent, which means individual draws are not yet coherent storm scenarios. Both of these would need to be resolved for any real-world use. The evidence is also limited by the data, since the model was trained on a single summer and validated on a single month, July 2023, which included one of the most significant storm periods on record for the region. The large $\sigma$ value indicates that even with the highly certain parameter estimates, the model itself is still highly uncertain in its predictions.
 
 ### Parameter estimates
 
-When HRRR forecasts no rain, there is about an 8.3% chance of rain. That rises to about 22% when HRRR forecasts 1mm and about 62% when it forecasts 5mm, and more precipitable water roughly doubles the odds. In draws where the model predicts rain, the typical forecast amount is about 0.66mm if HRRR QPF=0mm and about 1.8mm if HRRR QPF=5mm, so the model scales back HRRR's larger forecasts. More precipitable water raises that typical amount by $e^{0.23} \approx 1.26$, a 26% increase. Around that typical value, forecast amounts often vary by a factor of 3 in either direction, which is why the forecast range is so wide (Figure 1).
+The $\beta$ coefficients are all positive, so a higher HRRR QPF or precipitable water raises the chance of rain and the precipitation amount (see Results and Table 1 for the estimates). All parameter estimates are highly certain given the narrow standard deviations, and log1p HRRR QPF has a larger coefficient than the standardized precipitable water, though the two are on different scales. When HRRR forecasts no rain, there is about an 8.3% chance of rain. That rises to about 22% when HRRR forecasts 1mm and about 62% when it forecasts 5mm, and more precipitable water roughly doubles the odds. In draws where the model predicts rain, the typical forecast amount is about 0.66mm if HRRR QPF=0mm and about 1.8mm if HRRR QPF=5mm, so the model scales back HRRR's larger forecasts. More precipitable water raises that typical amount by $e^{0.23} \approx 1.26$, a 26% increase. Around that typical value, forecast amounts often vary by a factor of 3 in either direction, which is why the forecast range is so wide (Figure 1).
 
 ## Self-assessment
 
@@ -190,7 +190,7 @@ To finish the current v0 phase, I would test sensitivity to the 0.1mm hurdle thr
 
 ## Declaration of AI use
 
-I used Claude much more heavily on this project than on earlier assignments because of its scale and complexity, but I directed the work throughout. Under that direction, Claude helped with planning and did much of the coding, including the data pipeline and the framework for comparing model versions; it also helped review this report and compute some summary statistics. I rewrote much of its Stan code, chose the priors and validation metrics with its help, and reviewed the outputs at each step. Using the plots and validation results, I found several issues in Claude's work, which led to bug fixes and a simpler model that performed better. I checked each change to the report against the code, results, and sources.
+I used Claude much more heavily on this project than on earlier assignments because of its scale and complexity, but I directed the work throughout. Under my direction, Claude helped with planning and did much of the coding, including the data pipeline and the framework for comparing model versions; it also helped review this report and compute some summary statistics. I rewrote much of its Stan code, chose the priors and validation metrics with its help, and reviewed the outputs at each step. Using the plots and validation results, I found several issues in Claude's work, which led to bug fixes and a simpler model that performed better. I checked each change to the report against the code, results, and sources.
 
 [^1]: NOAA HRRR Time-Lagged Ensemble (HRRR-TLE), experimental. https://rapidrefresh.noaa.gov/hrrr/hrrrtle/Welcome.cgi
 [^2]: NOAA National Blend of Models (NBM). https://blend.mdl.nws.noaa.gov/nbm-documentation
