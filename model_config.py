@@ -32,7 +32,7 @@ VALIDATION_WINDOW_END = datetime(2023, 7, 31)
 FOCAL_PLOT_START = datetime(2023, 7, 10)
 FOCAL_PLOT_END = datetime(2023, 7, 18)
 
-SEED = 6300  # every random step in the harness (sampling, generated quantities, randomized PIT)
+SEED = 6300  # every random step in the harness (sampling, generated quantities)
 
 RAIN_THRESHOLD_MM = (
     0.1  # hourly accumulation at or above this counts as "rain" (a wet hour)
