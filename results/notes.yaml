@@ -4,7 +4,7 @@
 groups:
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.6 is currently the recommended model; v0.5 has a slightly better Brier score
+    takeaways: v0.7 is currently the recommended model; v0.5 has a slightly better Brier score
 
 versions:
   v0.0:
@@ -28,3 +28,6 @@ versions:
   v0.6:
     description: Modifies v0.5 to raise the rain threshold from 0.1 mm to 0.5 mm (the lognormal is not truncated at the threshold)
     takeaways: Better CRPS and heavy-rain CRPS than v0.5, with a narrower spread (sigma 0.75 vs 1.05) and far fewer unrealistically large amounts. Brier is slightly worse because hours with 0.1-0.5 mm are now forecast as no rain. Truncating the lognormal at 0.5 mm widened the spread and scored worse
+  v0.7:
+    description: Modifies v0.6 to widen the priors on the rain amount intercept and coefficients
+    takeaways: Slightly better CRPS and heavy-rain CRPS than v0.6. The v0.6 prior on the HRRR forecast coefficient sat ~3 sd from its posterior. Gamma and Weibull amounts, with and without truncation, scored no better than the lognormal, and truncated gamma failed to fit

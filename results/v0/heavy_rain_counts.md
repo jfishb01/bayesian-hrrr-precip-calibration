@@ -32,6 +32,10 @@
 
 ![v0.6 Heavy rain counts](../v0.6/images/heavy_rain_counts_validation.png)
 
+### [v0.7](../v0.7/validation.md)
+
+![v0.7 Heavy rain counts](../v0.7/images/heavy_rain_counts_validation.png)
+
 ## Prior
 
 ### [v0.0](../v0.0/prior.md)
@@ -61,3 +65,7 @@
 ### [v0.6](../v0.6/prior.md)
 
 ![v0.6 Heavy rain counts](../v0.6/images/heavy_rain_counts_prior.png)
+
+### [v0.7](../v0.7/prior.md)
+
+![v0.7 Heavy rain counts](../v0.7/images/heavy_rain_counts_prior.png)

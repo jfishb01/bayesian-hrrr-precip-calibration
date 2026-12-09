@@ -19,7 +19,7 @@ Model versions are categorized as follows:
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- |
-| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.6 is currently the recommended model; v0.5 has a slightly better Brier score |  |
+| [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  | v0.7 is currently the recommended model; v0.5 has a slightly better Brier score |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.121* | *0.546* |  |  |
 | [v0.0](results/v0.0/validation.md) | Lognormal model of precipitation quantity | 0.0995 | 0.309 | Precipitation forecasts are poorly calibrated (see exceedance calibration plots) | [validation](results/v0.0/validation.md) · [prior](results/v0.0/prior.md) |
 | [v0.1](results/v0.1/validation.md) | Hurdle model: will it rain and if so, how much? | 0.0958 | 0.289 | Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude. v0.5 shows this came from fitting the amount above the rain threshold | [validation](results/v0.1/validation.md) · [prior](results/v0.1/prior.md) |
@@ -28,6 +28,7 @@ Model versions are categorized as follows:
 | [v0.4](results/v0.4/validation.md) | Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold | 0.096 | 0.268 | Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed. | [validation](results/v0.4/validation.md) · [prior](results/v0.4/prior.md) |
 | [v0.5](results/v0.5/validation.md) | Modifies v0.1 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold (simplified version of v0.4 without the varying spread) | 0.0956 | 0.266 | Best scores so far, matching v0.4 with a simpler model. Still has some heavy-rain overprediction, but beats out HRRR | [validation](results/v0.5/validation.md) · [prior](results/v0.5/prior.md) |
 | [v0.6](results/v0.6/validation.md) | Modifies v0.5 to raise the rain threshold from 0.1 mm to 0.5 mm (the lognormal is not truncated at the threshold) | 0.101 | 0.258 | Better CRPS and heavy-rain CRPS than v0.5, with a narrower spread (sigma 0.75 vs 1.05) and far fewer unrealistically large amounts. Brier is slightly worse because hours with 0.1-0.5 mm are now forecast as no rain. Truncating the lognormal at 0.5 mm widened the spread and scored worse | [validation](results/v0.6/validation.md) · [prior](results/v0.6/prior.md) |
+| [v0.7](results/v0.7/validation.md) | Modifies v0.6 to widen the priors on the rain amount intercept and coefficients | 0.101 | 0.255 | Slightly better CRPS and heavy-rain CRPS than v0.6. The v0.6 prior on the HRRR forecast coefficient sat ~3 sd from its posterior. Gamma and Weibull amounts, with and without truncation, scored no better than the lognormal, and truncated gamma failed to fit | [validation](results/v0.7/validation.md) · [prior](results/v0.7/prior.md) |
 <!-- results:end -->
 
 # Design
