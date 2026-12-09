@@ -35,3 +35,7 @@
 ### [v0.7](../v0.7/validation.md)
 
 ![v0.7 Parameter posteriors](../v0.7/images/parameter_posteriors_validation.png)
+
+### [v0.8](../v0.8/validation.md)
+
+![v0.8 Parameter posteriors](../v0.8/images/parameter_posteriors_validation.png)

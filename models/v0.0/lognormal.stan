@@ -17,10 +17,9 @@ parameters {
     vector[K] beta;
     real<lower=0> sigma;
 }
-transformed parameters {
-    vector[N] mu = alpha + X * beta;
-}
 model {
+    // Per-row values are locals, not transformed parameters, so they aren't written out with every draw.
+    vector[N] mu = alpha + X * beta;
     alpha ~ normal(prior_alpha_mu, prior_alpha_sigma);
     beta ~ normal(prior_beta_mu, prior_beta_sigma);
     sigma ~ exponential(prior_sigma);
@@ -29,5 +28,9 @@ model {
     }
 }
 generated quantities {
-    array[N] real Y_rep = lognormal_rng(mu, sigma);
+    array[N] real Y_rep;
+    {
+        vector[N] mu = alpha + X * beta;
+        Y_rep = lognormal_rng(mu, sigma);
+    }
 }

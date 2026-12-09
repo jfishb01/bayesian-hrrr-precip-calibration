@@ -1,5 +1,8 @@
 import argparse
+import subprocess
+import tempfile
 from pathlib import Path
+import cmdstanpy
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -708,15 +711,39 @@ def plot_parameter_posteriors(fit, param_names, ncols: int = 4):
     return fig
 
 
-def run_fit_diagnostics(fit):
-    """Check the fit diagnostics of a CmdStanPy fit object.
+def _parameter_summary(fit, params) -> pd.DataFrame:
+    """fit.summary() restricted to the model parameters and lp__.
+
+    stansummary over every column (including Y_rep for each row) is slow, so only the parameter
+    columns are summarized.
+    """
+    columns = [c for c in fit.column_names if c.split("[")[0] in params]
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "summary.csv"
+        subprocess.run(
+            [str(Path(cmdstanpy.cmdstan_path()) / "bin" / "stansummary")]
+            + fit.runset.csv_files
+            + ["--percentiles=5,50,95", "--sig_figs=6", f"--csv_filename={out}"]
+            + ["-i"]
+            + columns,
+            check=True,
+            capture_output=True,
+        )
+        summary = pd.read_csv(out, index_col=0, comment="#", float_precision="high")
+    summary.index.name = None
+    # Drop sampler columns (accept_stat__, etc.) but keep lp__, as fit.summary() does
+    return summary[[i == "lp__" or not i.endswith("__") for i in summary.index]]
+
+
+def run_fit_diagnostics(fit, params):
+    """Check the fit diagnostics of a CmdStanPy fit object over the model parameters.
 
     Raises an AssertionError if any of the following conditions are not met:
     - R-hat < 1.01 for all parameters
     - ESS_bulk > 400 for all parameters
     - ESS_tail > 400 for all parameters
     """
-    summary = fit.summary()
+    summary = _parameter_summary(fit, params)
     print(summary)
     worst_rhat = summary["R_hat"].max()
     worst_ess_bulk = summary["ESS_bulk"].min()
@@ -789,7 +816,7 @@ def save_report(
         fit_diagnostics.index.str.split("[").str[0].isin(params)
     ]
     worst = (
-        f"Across all {len(fit_diagnostics)} quantities: max R-hat {fit_diagnostics['R_hat'].max():.4f}, "
+        f"Across all {len(fit_diagnostics) - 1} parameters and lp__: max R-hat {fit_diagnostics['R_hat'].max():.4f}, "
         f"min ESS_bulk {fit_diagnostics['ESS_bulk'].min():.0f}, min ESS_tail {fit_diagnostics['ESS_tail'].min():.0f}."
     )
     generated = pd.Timestamp.now()
@@ -883,7 +910,9 @@ def main(
         pred = model.predict(fit, X_train, X, y, seed=model_config.SEED)
         kind, scored_window = "validation", (validation_start, validation_end)
 
-    fit_diagnostics = run_fit_diagnostics(fit)
+    fit_diagnostics = run_fit_diagnostics(
+        fit, model.stan_model().src_info()["parameters"]
+    )
 
     def forecasts(pred, X):
         # All three on exactly the forecasts the model predicted.
