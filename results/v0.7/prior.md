@@ -2,34 +2,43 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-08 22:52, watershed ranch_brook. Fitted on 2024-06-01 to 2024-08-31; scores and plots on 2024-06-01 to 2024-08-31.
+Generated 2026-12-10 10:29, watershed ranch_brook. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31; scores and plots on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31.
 
 ## Fit diagnostics
 
-Across all 6512 quantities: max R-hat 1.0033, min ESS_bulk 1587, min ESS_tail 1364.
+Across all 7 parameters and lp__: max R-hat 1.0015, min ESS_bulk 1756, min ESS_tail 2575.
 
 | quantity | Mean | MCSE | StdDev | MAD | 5% | 50% | 95% | ESS_bulk | ESS_tail | ESS_bulk/s | R_hat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lp__ | -5.049 | 0.0482 | 1.89 | 1.81 | -8.573 | -4.747 | -2.518 | 1587 | 2329 | 156.4 | 1 |
-| alpha_hurdle | -2.997 | 0.01247 | 1.017 | 1.011 | -4.676 | -3.002 | -1.317 | 6833 | 2737 | 673.5 | 1.001 |
-| beta_hurdle[1] | 3.051 | 0.03773 | 2.99 | 2.888 | -1.898 | 3.077 | 7.978 | 6368 | 3251 | 627.7 | 1 |
-| beta_hurdle[2] | 1.023 | 0.01355 | 1.024 | 1.015 | -0.6726 | 1.023 | 2.692 | 5824 | 2950 | 574 | 1.001 |
-| alpha_amount | 0.001086 | 0.01217 | 1.008 | 1.036 | -1.659 | 0.001348 | 1.667 | 6981 | 3002 | 688 | 1.001 |
-| beta_amount[1] | 0.4981 | 0.006596 | 0.5083 | 0.5234 | -0.3429 | 0.5019 | 1.321 | 6014 | 3207 | 592.8 | 1.002 |
-| beta_amount[2] | 0.2463 | 0.003272 | 0.2537 | 0.2545 | -0.1758 | 0.2499 | 0.6616 | 6110 | 2782 | 602.2 | 1.001 |
-| sigma | 0.6567 | 0.008317 | 0.627 | 0.4688 | 0.03401 | 0.4622 | 1.946 | 3498 | 1364 | 344.8 | 0.9996 |
+| lp__ | -4.956 | 0.04542 | 1.9 | 1.708 | -8.504 | -4.626 | -2.511 | 1756 | 2575 | 127.8 | 1.002 |
+| alpha_hurdle | -2.999 | 0.01303 | 1.007 | 0.9958 | -4.685 | -3.002 | -1.345 | 6064 | 2883 | 441.2 | 1 |
+| beta_hurdle[1] | 3.068 | 0.03678 | 3.013 | 3.036 | -1.87 | 3.058 | 7.981 | 6727 | 2964 | 489.4 | 1.001 |
+| beta_hurdle[2] | 1.009 | 0.01282 | 0.9865 | 0.971 | -0.5878 | 1.007 | 2.637 | 6003 | 2982 | 436.8 | 0.9997 |
+| alpha_amount | -0.007059 | 0.01203 | 1.012 | 1.016 | -1.614 | -0.02071 | 1.661 | 7160 | 2822 | 521 | 1.001 |
+| beta_amount[1] | 0.4952 | 0.006253 | 0.5067 | 0.5007 | -0.3339 | 0.4987 | 1.313 | 6760 | 2868 | 491.9 | 1 |
+| beta_amount[2] | 0.25 | 0.003011 | 0.2479 | 0.2477 | -0.1564 | 0.2483 | 0.6569 | 6871 | 3147 | 499.9 | 1.001 |
+| sigma | 0.6748 | 0.009037 | 0.662 | 0.4674 | 0.04111 | 0.4752 | 1.986 | 5216 | 2735 | 379.5 | 1 |
 
 ## Scores
 
 Lower scores are better. Skill is against climatology (every training hour at the cell as the forecast): 0 is no better than climatology, 1 is perfect, negative is worse. Brier scores the chance of rain; CRPS the whole amount forecast; heavy-rain CRPS only the part above 7.6 mm/h.
 
-2168 forecasts: 277 wet hours (>= 0.1 mm), 10 heavy-rain hours (> 7.6 mm).
+6526 forecasts: 705 wet hours (>= 0.1 mm), 27 heavy-rain hours (> 7.6 mm).
 
 | score | climatology | raw HRRR | model | HRRR skill | model skill |
 | --- | --- | --- | --- | --- | --- |
-| Brier | 0.111 | 0.132 | 0.09 | -0.188 | 0.192 |
-| CRPS (mm) | 0.246 | 0.347 | 0.237 | -0.414 | 0.0366 |
-| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0336 | 0.0679 | 0.0587 | -1.02 | -0.746 |
+| Brier | 0.0964 | 0.11 | 0.0784 | -0.143 | 0.186 |
+| CRPS (mm) | 0.194 | 0.296 | 2.79 | -0.524 | -13.3 |
+| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0141 | 0.0361 | 2.62 | -1.56 | -185 |
+
+Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's largest hour, comparable to the observed max; largest is the biggest value in any draw (for climatology, the wettest training hour).
+
+|  | typical max (mm) | largest (mm) |
+| --- | --- | --- |
+| Observed | 19.9 |  |
+| Raw HRRR | 26.7 | 26.7 |
+| Model | 26.2 (1.3-2.07e+03) | 1.32e+11 |
+| Climatology |  | 19.9 |
 
 ## Focal cell predictions
 
