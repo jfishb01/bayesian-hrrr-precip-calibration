@@ -11,6 +11,7 @@ from typing import Optional, Sequence, Tuple, TypeVar
 import numpy as np
 import pandas as pd
 import xarray as xr
+import cmdstanpy
 from cmdstanpy import CmdStanMCMC, CmdStanModel
 from pandera.typing.xarray import Dataset
 
@@ -22,6 +23,11 @@ from datatypes import (
     ForecastVariables,
     Observations,
     Predictions,
+)
+
+# Use the pinned CmdStan, not whichever release is newest in ~/.cmdstan.
+cmdstanpy.set_cmdstan_path(
+    str(Path.home() / ".cmdstan" / f"cmdstan-{model_config.CMDSTAN_VERSION}")
 )
 
 MODELS_DIR = Path(__file__).resolve().parent

@@ -38,6 +38,9 @@ FOCAL_PLOT_START = datetime(2024, 7, 8)
 FOCAL_PLOT_END = datetime(2024, 7, 15)
 
 SEED = 6300  # every random step in the harness (sampling, generated quantities)
+# CmdStan release every fit uses; utils/install_cmdstan.py installs it. Draws for a given seed
+# can change between releases, so pin it for exact reproducibility.
+CMDSTAN_VERSION = "2.40.0"
 
 RAIN_THRESHOLD_MM = (
     0.1  # hourly accumulation at or above this counts as "rain" (a wet hour)

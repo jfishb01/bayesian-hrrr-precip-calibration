@@ -1,8 +1,12 @@
+import sys
+from pathlib import Path
+
 import cmdstanpy
 
-CMDSTAN_VERSION = "2.40.0"  # keep in sync with what results were generated with
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import model_config
 
 print(
-    "Installing CmdStan...This may take a few minutes and may not print any output until it is complete."
+    f"Installing CmdStan {model_config.CMDSTAN_VERSION}...This may take a few minutes and may not print any output until it is complete."
 )
-cmdstanpy.install_cmdstan(version=CMDSTAN_VERSION)
+cmdstanpy.install_cmdstan(version=model_config.CMDSTAN_VERSION)
