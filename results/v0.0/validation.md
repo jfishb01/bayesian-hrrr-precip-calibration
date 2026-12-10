@@ -2,31 +2,40 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-07 18:34, watershed ranch_brook. Fitted on 2024-06-01 to 2024-08-31; scores and plots on 2023-07-01 to 2023-07-31.
+Generated 2026-12-10 09:00, watershed ranch_brook. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31; scores and plots on 2024-06-01 to 2024-08-31.
 
 ## Fit diagnostics
 
-Across all 4341 quantities: max R-hat 1.0043, min ESS_bulk 2260, min ESS_tail 2676.
+Across all 4 parameters and lp__: max R-hat 1.0014, min ESS_bulk 2271, min ESS_tail 2591.
 
 | quantity | Mean | MCSE | StdDev | MAD | 5% | 50% | 95% | ESS_bulk | ESS_tail | ESS_bulk/s | R_hat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lp__ | -3812 | 0.03017 | 1.393 | 1.208 | -3814 | -3811 | -3810 | 2260 | 2770 | 240 | 1.001 |
-| alpha | -4.171 | 0.0005104 | 0.03145 | 0.03114 | -4.224 | -4.17 | -4.12 | 3909 | 2994 | 415 | 1.001 |
-| beta[1] | 1.647 | 0.001456 | 0.08539 | 0.08531 | 1.507 | 1.647 | 1.785 | 3466 | 2808 | 368 | 1.001 |
-| beta[2] | 0.3227 | 0.000523 | 0.03151 | 0.03168 | 0.2719 | 0.3226 | 0.3742 | 3652 | 3187 | 387.7 | 1 |
-| sigma | 1.402 | 0.0003513 | 0.02118 | 0.02107 | 1.368 | 1.402 | 1.438 | 3666 | 2694 | 389.2 | 1.004 |
+| lp__ | -1.106e+04 | 0.03019 | 1.44 | 1.234 | -1.107e+04 | -1.106e+04 | -1.106e+04 | 2271 | 3050 | 170.8 | 1.001 |
+| alpha | -4.239 | 0.0002725 | 0.01677 | 0.01697 | -4.266 | -4.239 | -4.211 | 3795 | 2902 | 285.5 | 1.001 |
+| beta[1] | 1.661 | 0.0009283 | 0.05275 | 0.05208 | 1.575 | 1.661 | 1.748 | 3249 | 2910 | 244.4 | 1.001 |
+| beta[2] | 0.2947 | 0.000284 | 0.01725 | 0.01745 | 0.2661 | 0.295 | 0.3226 | 3738 | 2591 | 281.2 | 0.9999 |
+| sigma | 1.318 | 0.0001925 | 0.01159 | 0.01165 | 1.299 | 1.318 | 1.337 | 3662 | 2908 | 275.5 | 1 |
 
 ## Scores
 
 Lower scores are better. Skill is against climatology (every training hour at the cell as the forecast): 0 is no better than climatology, 1 is perfect, negative is worse. Brier scores the chance of rain; CRPS the whole amount forecast; heavy-rain CRPS only the part above 7.6 mm/h.
 
-686 forecasts: 115 wet hours (>= 0.1 mm), 5 heavy-rain hours (> 7.6 mm).
+2191 forecasts: 279 wet hours (>= 0.1 mm), 10 heavy-rain hours (> 7.6 mm).
 
 | score | climatology | raw HRRR | model | HRRR skill | model skill |
 | --- | --- | --- | --- | --- | --- |
-| Brier | 0.141 | 0.121 | 0.0995 | 0.143 | 0.295 |
-| CRPS (mm) | 0.327 | 0.546 | 0.309 | -0.669 | 0.0565 |
-| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0299 | 0.148 | 0.0382 | -3.95 | -0.279 |
+| Brier | 0.111 | 0.131 | 0.0923 | -0.179 | 0.172 |
+| CRPS (mm) | 0.244 | 0.345 | 0.234 | -0.413 | 0.0414 |
+| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0333 | 0.0672 | 0.0322 | -1.02 | 0.0318 |
+
+Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's largest hour, comparable to the observed max; largest is the biggest value in any draw (for climatology, the wettest training hour).
+
+|  | typical max (mm) | largest (mm) |
+| --- | --- | --- |
+| Observed | 25.8 |  |
+| Raw HRRR | 18.1 | 18.1 |
+| Model | 27.2 (9.92-107) | 866 |
+| Climatology |  | 19.9 |
 
 ## Focal cell predictions
 
