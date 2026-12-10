@@ -16,6 +16,8 @@ Model versions are categorized as follows:
 - **v3.***: Models for all cells at all lead times (future work)
 - **v4+.***: Any significant model re-work for follow-up improvements (future work)
 
+Quick tests and sanity checks for new modeling ideas are run against v0.7 because it is fast. Any committed version update is built on v0.8 as the base model. We will revisit this if the data tells us otherwise, for example if v0.8 performs worse than v0.5 or v0.7 once autoregressive terms are added.
+
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Obs max (mm) | Model max (mm) | Largest draw (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
