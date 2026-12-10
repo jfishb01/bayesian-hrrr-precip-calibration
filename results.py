@@ -25,7 +25,7 @@ NOTES_FILE = RESULTS_DIR / "notes.yaml"
 PROJECT_README = ROOT / "README.md"
 README_START = "<!-- results:start -->"
 README_END = "<!-- results:end -->"
-KINDS = ("validation", "prior")
+KINDS = ("validation", "test", "prior")
 SCORE_KEYS = ("brier", "crps_mm", "heavy_crps_mm")
 
 

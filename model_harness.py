@@ -785,13 +785,19 @@ def _markdown_table(
     return "\n".join(lines)
 
 
+def _fmt_windows(windows) -> str:
+    return ", ".join(
+        f"{pd.Timestamp(s):%Y-%m-%d} to {pd.Timestamp(e):%Y-%m-%d}" for s, e in windows
+    )
+
+
 def save_report(
     model: PrecipitationForecastModel,
     fit_diagnostics: pd.DataFrame,
     scores: dict,
     figures: dict,
     kind: str,
-    scored_window: Tuple[object, object],
+    scored_windows: list,
 ) -> Path:
     """Write the fit diagnostics, scores and figures to results/<version>/<kind>.md, plus the
     scores to results/<version>/scores_<kind>.json, so results can be reviewed without refitting.
@@ -801,8 +807,8 @@ def save_report(
 
     The diagnostics table lists only lp__ and the parameters block (not transformed parameters or
     generated quantities, which have a row per data point), preceded by the worst R-hat and ESS
-    across every quantity. kind names the report ("prior" or "validation") and scored_window is
-    the (start, end) of the data the scores and plots use. figures maps a short name (e.g. "focal_cell") to a matplotlib figure, or
+    across every quantity. kind names the report ("prior", "validation" or "test") and
+    scored_windows lists the (start, end) windows of the data the scores and plots use. figures maps a short name (e.g. "focal_cell") to a matplotlib figure, or
     None to note that it was skipped; each becomes a section with images/<name>_<kind>.png.
     Overwrites earlier runs of the same kind.
     Returns the report's path.
@@ -824,8 +830,8 @@ def save_report(
         f"# {version} {kind} report",
         "[← All results](../README.md)",
         f"Generated {generated:%Y-%m-%d %H:%M}, watershed {model_config.TARGET_WATERSHED}. "
-        f"Fitted on {model_config.TRAIN_WINDOW_START:%Y-%m-%d} to {model_config.TRAIN_WINDOW_END:%Y-%m-%d}; "
-        f"scores and plots on {pd.Timestamp(scored_window[0]):%Y-%m-%d} to {pd.Timestamp(scored_window[1]):%Y-%m-%d}.",
+        f"Fitted on {_fmt_windows(model_config.TRAIN_WINDOWS)}; "
+        f"scores and plots on {_fmt_windows(scored_windows)}.",
         "## Fit diagnostics",
         worst,
         _markdown_table(param_rows.rename_axis("quantity"), index=True),
@@ -868,11 +874,12 @@ def save_report(
         {
             "generated": f"{generated:%Y-%m-%d %H:%M}",
             "watershed": model_config.TARGET_WATERSHED,
-            "train_window": [
-                f"{model_config.TRAIN_WINDOW_START:%Y-%m-%d}",
-                f"{model_config.TRAIN_WINDOW_END:%Y-%m-%d}",
+            "train_windows": [
+                [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in model_config.TRAIN_WINDOWS
             ],
-            "scored_window": [f"{pd.Timestamp(t):%Y-%m-%d}" for t in scored_window],
+            "scored_windows": [
+                [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows
+            ],
         },
     )
     print(f"Saved report to {report_path}")
@@ -882,15 +889,15 @@ def save_report(
 def main(
     model_name: str,
     use_prior_predictive: bool = False,
-    validation_start=model_config.VALIDATION_WINDOW_START,
-    validation_end=model_config.VALIDATION_WINDOW_END,
+    test: bool = False,
     assume_downloaded: bool = True,
 ):
     """Fit the model on the training window, write a report to results/<version>/ and rebuild
     the results index.
 
-    Posterior (default): fit on the training window, then predict the validation window from the
-    fit without refitting; scores and plots use the validation window (report_validation.md).
+    Posterior (default): fit on the training windows, then predict the validation windows from
+    the fit without refitting; scores and plots use the validation windows (validation.md).
+    test=True scores the held-out test windows instead (test.md); run it only for final models.
     Prior predictive (use_prior_predictive=True): sample the priors alone; scores and plots use
     the training window (report_prior.md), since there is no fit to validate.
     """
@@ -899,16 +906,17 @@ def main(
     if use_prior_predictive:
         fit, pred = model.run_prior_predictive(X_train, y_train, seed=model_config.SEED)
         X, y, kind = X_train, y_train, "prior"
-        scored_window = (model_config.TRAIN_WINDOW_START, model_config.TRAIN_WINDOW_END)
+        scored_windows = model_config.TRAIN_WINDOWS
     else:
         fit, pred_train = model.run_posterior_predictive(
             X_train, y_train, seed=model_config.SEED
         )
-        X, y = model.load_data(
-            validation_start, validation_end, assume_downloaded=assume_downloaded
+        kind = "test" if test else "validation"
+        scored_windows = (
+            model_config.TEST_WINDOWS if test else model_config.VALIDATION_WINDOWS
         )
+        X, y = model.load_data(scored_windows, assume_downloaded=assume_downloaded)
         pred = model.predict(fit, X_train, X, y, seed=model_config.SEED)
-        kind, scored_window = "validation", (validation_start, validation_end)
 
     fit_diagnostics = run_fit_diagnostics(
         fit, model.stan_model().src_info()["parameters"]
@@ -929,7 +937,7 @@ def main(
         "climatology": _score_ensemble(scored["Climatology"], y),
     }
     count_windows = {f"{kind.capitalize()} window": (scored, y)}
-    if kind == "validation":
+    if kind != "prior":
         # In-sample counts too: overprediction there as well points at the model's shape, not
         # at a difference between years.
         count_windows["Training window (in-sample)"] = (
@@ -945,10 +953,10 @@ def main(
         ),
         "heavy_rain_counts": plot_heavy_rain_counts(count_windows),
     }
-    if kind == "validation":
+    if kind != "prior":
         params = model.stan_model().src_info()["parameters"]
         figures["parameter_posteriors"] = plot_parameter_posteriors(fit, params)
-    save_report(model, fit_diagnostics, scores, figures, kind, scored_window)
+    save_report(model, fit_diagnostics, scores, figures, kind, scored_windows)
     results.build_index()
 
 
@@ -975,21 +983,14 @@ if __name__ == "__main__":
         help="Run the prior predictive workflow instead of the posterior predictive workflow",
     )
     parser.add_argument(
-        "--validation-start",
-        type=pd.Timestamp,
-        default=model_config.VALIDATION_WINDOW_START,
-        help="Start of the window to validate on (default: model_config.VALIDATION_WINDOW_START)",
-    )
-    parser.add_argument(
-        "--validation-end",
-        type=pd.Timestamp,
-        default=model_config.VALIDATION_WINDOW_END,
-        help="End of the window to validate on (default: model_config.VALIDATION_WINDOW_END)",
+        "--test",
+        action="store_true",
+        help="Score the held-out test windows instead of validation (final models only)",
     )
     parser.add_argument(
         "--download",
         action="store_true",
-        help="Download any training- or validation-window data missing from the cache first",
+        help="Download any data missing from the cache for the windows used first",
     )
     args = parser.parse_args()
     if args.index_only:
@@ -1000,7 +1001,6 @@ if __name__ == "__main__":
     main(
         args.model,
         use_prior_predictive=args.use_prior_predictive,
-        validation_start=args.validation_start,
-        validation_end=args.validation_end,
+        test=args.test,
         assume_downloaded=not args.download,
     )
