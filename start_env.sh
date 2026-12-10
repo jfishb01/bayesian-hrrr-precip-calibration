@@ -20,4 +20,3 @@ uv sync
 echo "Installing project..."
 uv pip install -e .
 
-uv pip install --upgrade cmdstanpy
