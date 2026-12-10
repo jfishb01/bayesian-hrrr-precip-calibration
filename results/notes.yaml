@@ -4,7 +4,7 @@
 groups:
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.5 is currently the recommended model
+    takeaways: v0.8 is the recommended model because of its realistic range of hourly amounts, even though it scores slightly worse than v0.5. The v0.6 and v0.7 choices were tuned on July 2023 and their gains did not carry over to 2024
 
 versions:
   v0.0:
@@ -12,16 +12,25 @@ versions:
     takeaways: Precipitation forecasts are poorly calibrated (see exceedance calibration plots)
   v0.1:
     description: "Hurdle model: will it rain and if so, how much?"
-    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude. v0.5 shows this came from fitting the amount above the rain threshold
+    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude
   v0.2:
     description: Hurdle model without precipitable water as a predictor
     takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.
   v0.3:
     description: Hurdle model with spread allowed to vary with the HRRR precipitation forecast
-    takeaways: Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events. v0.4 shows the gain was making up for the threshold subtraction
+    takeaways: No better than the v0.1 model and still has a tendency to overpredict the frequency and magnitude of heavy-rain events
   v0.4:
     description: Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold
-    takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed.
+    takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed. The varying spread in v0.3 was mostly making up for the threshold subtraction
   v0.5:
     description: Modifies v0.1 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold (simplified version of v0.4 without the varying spread)
     takeaways: Best scores so far, matching v0.4 with a simpler model. Still has some heavy-rain overprediction, but beats out HRRR
+  v0.6:
+    description: Modifies v0.5 to raise the rain threshold from 0.1 mm to 0.5 mm (the lognormal is not truncated at the threshold)
+    takeaways: Similar CRPS and heavy-rain CRPS to v0.5, with a narrower spread (sigma 0.79 vs 1.10) and far fewer unrealistically large amounts. Brier is slightly worse because hours with 0.1-0.5 mm are now forecast as no rain. Separately, truncating the lognormal at 0.5 mm widened the spread and scored worse. Results for this experiment were not retained
+  v0.7:
+    description: Modifies v0.6 to widen the priors on the rain amount intercept and coefficients
+    takeaways: Scores the same as v0.6. The v0.6 prior on the HRRR forecast coefficient sat ~3 sd from its posterior. Separately, gamma and Weibull amounts were tested with and without truncation and scored no better than the lognormal, and truncated gamma failed to fit. Results for these experiments were not retained
+  v0.8:
+    description: "Censored shifted gamma (Scheuerer & Hamill 2015) in place of the hurdle: one distribution for both the chance of rain and the amount, censored at 0.1 mm"
+    takeaways: Slightly worse Brier, CRPS and heavy-rain CRPS than v0.5, but well calibrated, with heavy-rain counts close to observed and far fewer unrealistically large amounts (max draw ~58 mm vs ~290 mm). No hurdle threshold to tune and no hurdle/amount mismatch. Robust to the censor (0.05-0.25 mm change CRPS by < 0.002 mm); censoring at 0 mm didn't fit

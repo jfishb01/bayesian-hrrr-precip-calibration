@@ -11,6 +11,7 @@ from typing import Optional, Sequence, Tuple, TypeVar
 import numpy as np
 import pandas as pd
 import xarray as xr
+import cmdstanpy
 from cmdstanpy import CmdStanMCMC, CmdStanModel
 from pandera.typing.xarray import Dataset
 
@@ -22,6 +23,11 @@ from datatypes import (
     ForecastVariables,
     Observations,
     Predictions,
+)
+
+# Use the pinned CmdStan, not whichever release is newest in ~/.cmdstan.
+cmdstanpy.set_cmdstan_path(
+    str(Path.home() / ".cmdstan" / f"cmdstan-{model_config.CMDSTAN_VERSION}")
 )
 
 MODELS_DIR = Path(__file__).resolve().parent
@@ -346,13 +352,13 @@ class PrecipitationForecastModel(ABC):
 
     def load_data(
         self,
-        start: Optional[pd.Timestamp] = None,
-        end: Optional[pd.Timestamp] = None,
+        windows: Optional[Sequence[Tuple[object, object]]] = None,
         assume_downloaded: bool = True,
     ) -> Tuple[Dataset[ForecastVariables], Dataset[Observations]]:
-        """HRRR forecasts and MRMS observations on the HRRR grid for [start, end], by default the
-        training window (model_config.TRAIN_WINDOW_*). Pass model_config.VALIDATION_WINDOW_* for
-        the validation set; assume_downloaded=False downloads anything missing first.
+        """HRRR forecasts and MRMS observations on the HRRR grid for each (start, end) in windows,
+        concatenated; by default the training windows (model_config.TRAIN_WINDOWS). Pass
+        model_config.VALIDATION_WINDOWS or TEST_WINDOWS for the other sets;
+        assume_downloaded=False downloads anything missing first.
 
         Only complete runs are kept: an init_time is dropped unless every forecast valid time it
         covers has an observation (hours with missing values anywhere on the grid are dropped from
@@ -362,11 +368,18 @@ class PrecipitationForecastModel(ABC):
         it has no precipitation accumulation to compare against, but its analysis values can still
         serve as predictors.
         """
-        buffer_cells = model_config.BUFFER_CELLS
-        start = pd.Timestamp(
-            start if start is not None else model_config.TRAIN_WINDOW_START
+        windows = model_config.TRAIN_WINDOWS if windows is None else windows
+        parts = [self._load_window(s, e, assume_downloaded) for s, e in windows]
+        forecasts = xr.concat([f for f, _ in parts], dim="init_time")
+        observations = xr.concat([o for _, o in parts], dim="time")
+        return ForecastVariables.validate(forecasts), Observations.validate(
+            observations
         )
-        end = pd.Timestamp(end if end is not None else model_config.TRAIN_WINDOW_END)
+
+    def _load_window(self, start, end, assume_downloaded: bool):
+        """load_data for one (start, end) window, unvalidated."""
+        buffer_cells = model_config.BUFFER_CELLS
+        start, end = pd.Timestamp(start), pd.Timestamp(end)
         cache_dir = constants.cache_dir(model_config.TARGET_WATERSHED)
 
         if not assume_downloaded:
@@ -393,7 +406,12 @@ class PrecipitationForecastModel(ABC):
                 constants.MRMS_MARGIN_DEG,
             )
             mrms.download(
-                constants.MRMS_ID, bbox, start, end, constants.MRMS_VARS, cache_dir
+                constants.MRMS_ID,
+                bbox,
+                start,
+                end,
+                constants.MRMS_VARS + constants.MRMS_PREDICTOR_VARS,
+                cache_dir,
             )
 
         forecasts = hrrr.load_forecasts(
@@ -414,8 +432,4 @@ class PrecipitationForecastModel(ABC):
         complete = checked_valid_times.isin(observations["time"].values).all(
             "lead_time"
         )
-        forecasts = forecasts.isel(init_time=complete.values)
-
-        return ForecastVariables.validate(forecasts), Observations.validate(
-            observations
-        )
+        return forecasts.isel(init_time=complete.values), observations

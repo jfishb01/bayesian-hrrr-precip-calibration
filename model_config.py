@@ -21,18 +21,26 @@ LEAD_TIMES = range(
     1, constants.HRRR_MAX_LEAD_HOURS + 1
 )  # 1-18 h; lead 0 has no accumulation
 
-# Experiment windows. Naive datetimes in UTC, matching the timezone-naive datetime64
-# coordinates in the cached data.
-TRAIN_WINDOW_START = datetime(2024, 6, 1)
-TRAIN_WINDOW_END = datetime(2024, 8, 31)
-VALIDATION_WINDOW_START = datetime(2023, 7, 1)
-VALIDATION_WINDOW_END = datetime(2023, 7, 31)
-# Valid-time window shown in the focal cell plot (end exclusive, so Jul 10-17). Ignored when
-# the plotted data doesn't cover it, e.g. prior predictive runs on the training window.
-FOCAL_PLOT_START = datetime(2023, 7, 10)
-FOCAL_PLOT_END = datetime(2023, 7, 18)
+# Experiment windows: lists of (start, end), naive datetimes in UTC matching the
+# timezone-naive datetime64 coordinates in the cached data. Summers only (Jun-Aug), and only
+# 2021 on so every year uses HRRRv4 and MRMS v12.
+def _summer(year):
+    return (datetime(year, 6, 1), datetime(year, 8, 31, 23))
+
+
+TRAIN_WINDOWS = [_summer(y) for y in (2021, 2022, 2023)]
+VALIDATION_WINDOWS = [_summer(2024)]
+# Held out: score here only once model choices are final.
+TEST_WINDOWS = [_summer(2025), _summer(2026)]
+# Valid-time window shown in the focal cell plot (end exclusive): the July 2024 flood.
+# Ignored when the plotted data doesn't cover it, e.g. prior predictive runs.
+FOCAL_PLOT_START = datetime(2024, 7, 8)
+FOCAL_PLOT_END = datetime(2024, 7, 15)
 
 SEED = 6300  # every random step in the harness (sampling, generated quantities)
+# CmdStan release every fit uses; utils/install_cmdstan.py installs it. Draws for a given seed
+# can change between releases, so pin it for exact reproducibility.
+CMDSTAN_VERSION = "2.40.0"
 
 RAIN_THRESHOLD_MM = (
     0.1  # hourly accumulation at or above this counts as "rain" (a wet hour)

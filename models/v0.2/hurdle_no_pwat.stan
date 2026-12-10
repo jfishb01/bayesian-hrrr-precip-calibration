@@ -52,11 +52,10 @@ parameters {
     vector[K] beta_amount;
     real<lower=0> sigma;
 }
-transformed parameters {
+model {
+    // Per-row values are locals, not transformed parameters, so they aren't written out with every draw.
     vector[N] eta = alpha_hurdle + X * beta_hurdle;  // logit P(did_rain)
     vector[N] mu = alpha_amount + X * beta_amount;     // log-scale mean of the did_rain-hour excess
-}
-model {
     alpha_hurdle ~ normal(prior_alpha_mu_hurdle, prior_alpha_sigma_hurdle);
     beta_hurdle ~ normal(prior_beta_mu_hurdle, prior_beta_sigma_hurdle);
     alpha_amount ~ normal(prior_alpha_mu_amount, prior_alpha_sigma_amount);
@@ -69,7 +68,11 @@ model {
 }
 generated quantities {
     array[N] real Y_rep;
-    for (n in 1:N) {
-        Y_rep[n] = bernoulli_logit_rng(eta[n]) ? rain_threshold + lognormal_rng(mu[n], sigma) : 0;
+    {
+        vector[N] eta = alpha_hurdle + X * beta_hurdle;  // logit P(did_rain)
+        vector[N] mu = alpha_amount + X * beta_amount;     // log-scale mean of the did_rain-hour excess
+        for (n in 1:N) {
+            Y_rep[n] = bernoulli_logit_rng(eta[n]) ? rain_threshold + lognormal_rng(mu[n], sigma) : 0;
+        }
     }
 }

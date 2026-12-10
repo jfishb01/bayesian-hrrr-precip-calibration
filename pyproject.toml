@@ -12,7 +12,7 @@ dependencies = [
     "pandas",
     "matplotlib",
     "numpy",
-    "cmdstanpy",
+    "cmdstanpy==1.3.2",
     "markdown-convert",
     "scipy",
     "geopandas",

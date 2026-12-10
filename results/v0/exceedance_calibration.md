@@ -28,6 +28,18 @@
 
 ![v0.5 Exceedance calibration](../v0.5/images/exceedance_calibration_validation.png)
 
+### [v0.6](../v0.6/validation.md)
+
+![v0.6 Exceedance calibration](../v0.6/images/exceedance_calibration_validation.png)
+
+### [v0.7](../v0.7/validation.md)
+
+![v0.7 Exceedance calibration](../v0.7/images/exceedance_calibration_validation.png)
+
+### [v0.8](../v0.8/validation.md)
+
+![v0.8 Exceedance calibration](../v0.8/images/exceedance_calibration_validation.png)
+
 ## Prior
 
 ### [v0.0](../v0.0/prior.md)
@@ -53,3 +65,15 @@
 ### [v0.5](../v0.5/prior.md)
 
 ![v0.5 Exceedance calibration](../v0.5/images/exceedance_calibration_prior.png)
+
+### [v0.6](../v0.6/prior.md)
+
+![v0.6 Exceedance calibration](../v0.6/images/exceedance_calibration_prior.png)
+
+### [v0.7](../v0.7/prior.md)
+
+![v0.7 Exceedance calibration](../v0.7/images/exceedance_calibration_prior.png)
+
+### [v0.8](../v0.8/prior.md)
+
+![v0.8 Exceedance calibration](../v0.8/images/exceedance_calibration_prior.png)

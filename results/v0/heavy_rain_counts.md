@@ -28,6 +28,18 @@
 
 ![v0.5 Heavy rain counts](../v0.5/images/heavy_rain_counts_validation.png)
 
+### [v0.6](../v0.6/validation.md)
+
+![v0.6 Heavy rain counts](../v0.6/images/heavy_rain_counts_validation.png)
+
+### [v0.7](../v0.7/validation.md)
+
+![v0.7 Heavy rain counts](../v0.7/images/heavy_rain_counts_validation.png)
+
+### [v0.8](../v0.8/validation.md)
+
+![v0.8 Heavy rain counts](../v0.8/images/heavy_rain_counts_validation.png)
+
 ## Prior
 
 ### [v0.0](../v0.0/prior.md)
@@ -53,3 +65,15 @@
 ### [v0.5](../v0.5/prior.md)
 
 ![v0.5 Heavy rain counts](../v0.5/images/heavy_rain_counts_prior.png)
+
+### [v0.6](../v0.6/prior.md)
+
+![v0.6 Heavy rain counts](../v0.6/images/heavy_rain_counts_prior.png)
+
+### [v0.7](../v0.7/prior.md)
+
+![v0.7 Heavy rain counts](../v0.7/images/heavy_rain_counts_prior.png)
+
+### [v0.8](../v0.8/prior.md)
+
+![v0.8 Heavy rain counts](../v0.8/images/heavy_rain_counts_prior.png)

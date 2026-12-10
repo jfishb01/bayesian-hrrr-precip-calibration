@@ -25,8 +25,9 @@ NOTES_FILE = RESULTS_DIR / "notes.yaml"
 PROJECT_README = ROOT / "README.md"
 README_START = "<!-- results:start -->"
 README_END = "<!-- results:end -->"
-KINDS = ("validation", "prior")
+KINDS = ("validation", "test", "prior")
 SCORE_KEYS = ("brier", "crps_mm", "heavy_crps_mm")
+MAX_KEYS = ("obs_max_mm", "fcst_max_mm", "fcst_max_lo_mm", "fcst_max_hi_mm", "fcst_largest_mm")
 
 
 def version_dir(version: str) -> Path:
@@ -57,7 +58,7 @@ def write_scores(
             who: {
                 k: (int(v) if k.startswith("n") else float(v))
                 for k, v in df[df.scale == scale]
-                .iloc[0][[*SCORE_KEYS, "n", "n_wet", "n_heavy"]]
+                .iloc[0][[*SCORE_KEYS, *MAX_KEYS, "n", "n_wet", "n_heavy"]]
                 .items()
             }
             for who, df in scores.items()
@@ -104,17 +105,25 @@ def _figures(version: str, kind: str) -> list[str]:
     )
 
 
+def _max_cell(m: dict) -> str:
+    """Median of the draws' largest hour, with its 5-95% range."""
+    if m.get("fcst_max_mm") is None:
+        return ""
+    return f"{_fmt(m['fcst_max_mm'])} ({_fmt(m['fcst_max_lo_mm'])}-{_fmt(m['fcst_max_hi_mm'])})"
+
+
 def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
     """Validation scores per group with the HRRR baseline row. link_prefix is the path from
     the page being written to results/."""
     validation = {r["version"]: r for r in runs if r["kind"] == "validation"}
     versions = sorted({r["version"] for r in runs}, key=_version_key)
-    groups = sorted({group_of(v) for v in versions}, key=_version_key)
+    # Newest first: latest group on top, latest version first within each group.
+    groups = sorted({group_of(v) for v in versions}, key=_version_key, reverse=True)
 
     header = ["Version", "Description", "Brier", "CRPS (mm)"]
     if heavy:
         header.append("Heavy-rain CRPS (mm)")
-    header += ["Takeaways", "Reports"]
+    header += ["Obs max (mm)", "Model max (mm)", "Largest draw (mm)", "Takeaways", "Reports"]
     score_cols = len(header) - 4
 
     rows = []
@@ -133,18 +142,24 @@ def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
             cells = [_fmt(hrrr["brier"]), _fmt(hrrr["crps_mm"])]
             if heavy:
                 cells.append(_fmt(hrrr["heavy_crps_mm"]))
+            cells += [
+                _fmt(hrrr.get("obs_max_mm")),
+                _fmt(hrrr.get("fcst_max_mm")),
+                _fmt(hrrr.get("fcst_largest_mm")),
+            ]
             rows.append(
                 ["*HRRR baseline*", f"*Raw HRRR forecast on the {g} scoring set*"]
                 + [f"*{c}*" for c in cells]
                 + ["", ""]
             )
-        for v in members:
+        for v in reversed(members):
             vnote = notes["versions"].get(v, {})
             run = validation.get(v)
             m = run["scores"]["domain"]["model"] if run else {}
             cells = [_fmt(m.get("brier")), _fmt(m.get("crps_mm"))]
             if heavy:
                 cells.append(_fmt(m.get("heavy_crps_mm")))
+            cells += [_fmt(m.get("obs_max_mm")), _max_cell(m), _fmt(m.get("fcst_largest_mm"))]
             reports = " · ".join(
                 f"[{k}]({link_prefix}{v}/{k}.md)"
                 for k in KINDS
@@ -209,7 +224,9 @@ def _write_results_readme(runs, notes, pages):
             "Edit descriptions and takeaways in [notes.yaml](notes.yaml), not here.",
             "## Leaderboard",
             "Domain-level validation scores; lower is better. Only compare versions within a "
-            "group: each group is scored on its own cells and lead times.",
+            "group: each group is scored on its own cells and lead times. Model max is the median "
+            "(5-95% range) of each posterior draw's largest hour, to compare with the observed max; "
+            "largest draw is the single biggest hour in any draw.",
             _leaderboard(runs, notes, link_prefix="", heavy=True),
             "## Compare figures across versions",
             "\n".join(compare),

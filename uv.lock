@@ -1439,7 +1439,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "black" },
-    { name = "cmdstanpy" },
+    { name = "cmdstanpy", specifier = "==1.3.2" },
     { name = "dynamical-catalog", specifier = ">=1" },
     { name = "geopandas" },
     { name = "markdown-convert" },
