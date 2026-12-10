@@ -56,6 +56,11 @@ def _score_ensemble(
       (the CRPS of max(forecast, t) against max(observed, t)). It scores every hour, so unlike a
       CRPS over observed wet hours only, it doesn't reward forecasting more rain than falls.
     - n, n_wet, n_heavy: scored hours, observed wet hours, observed hours above heavy_threshold_mm.
+    - obs_max_mm: largest observed hourly amount.
+    - fcst_max_mm, fcst_max_lo_mm, fcst_max_hi_mm: median and 5-95% range across members of each
+      member's largest amount, comparable to obs_max_mm for a model's draws (each draw is one
+      plausible set of hours). Not meaningful for climatology, whose members are single hours.
+    - fcst_largest_mm: largest amount in any member.
 
     Scores are computed at three scales, one row each:
     - "focal": model_config's focal cell at its focal lead time (the deep-dive case study)
@@ -86,6 +91,17 @@ def _score_ensemble(
             m = subset(mask)
             return m.sum(dim=[d for d in m.dims if d not in (preserve_dims or [])])
 
+        def largest(da):
+            # max over everything except preserve_dims and the members
+            da = subset(da)
+            keep = (*(preserve_dims or []), MEMBER_DIM)
+            return da.max(dim=[d for d in da.dims if d not in keep])
+
+        member_max = largest(fcst)
+
+        def member_quantile(q):
+            return member_max.quantile(q, dim=MEMBER_DIM).drop_vars("quantile")
+
         return dict(
             brier=brier_score(
                 subset(fcst_prob_rain), subset(obs_rain), preserve_dims=preserve_dims
@@ -95,6 +111,11 @@ def _score_ensemble(
             n=count(valid),
             n_wet=count(wet),
             n_heavy=count(heavy),
+            obs_max_mm=largest(obs),
+            fcst_max_mm=member_quantile(0.5),
+            fcst_max_lo_mm=member_quantile(0.05),
+            fcst_max_hi_mm=member_quantile(0.95),
+            fcst_largest_mm=member_max.max(MEMBER_DIM),
         )
 
     def _row(scores, lead_time_h, **sel):
@@ -190,6 +211,22 @@ def score_table(scores: dict, scale: str = "domain") -> pd.DataFrame:
                 "model skill": 1 - model / clim,
             }
         )
+    return pd.DataFrame(out)
+
+
+def max_table(scores: dict, scale: str = "domain") -> pd.DataFrame:
+    """Largest hourly amounts: observed, then each forecast's typical largest value (median and
+    5-95% range across members of each member's max) and its single largest value."""
+    row = {who: df[df.scale == scale].iloc[0] for who, df in scores.items()}
+    out = [{"": "Observed", "typical max (mm)": f"{row['model']['obs_max_mm']:.3g}", "largest (mm)": ""}]
+    for who, label in (("hrrr", "Raw HRRR"), ("model", "Model"), ("climatology", "Climatology")):
+        r = row[who]
+        typical = (
+            "" if who == "climatology"
+            else f"{r['fcst_max_mm']:.3g} ({r['fcst_max_lo_mm']:.3g}-{r['fcst_max_hi_mm']:.3g})"
+            if who == "model" else f"{r['fcst_max_mm']:.3g}"
+        )
+        out.append({"": label, "typical max (mm)": typical, "largest (mm)": f"{r['fcst_largest_mm']:.3g}"})
     return pd.DataFrame(out)
 
 
@@ -855,6 +892,10 @@ def save_report(
             f"{row['n']:.0f} forecasts: {row['n_wet']:.0f} wet hours (>= {model_config.RAIN_THRESHOLD_MM:g} mm), "
             f"{row['n_heavy']:.0f} heavy-rain hours (> {model_config.HEAVY_RAIN_THRESHOLD_MM:g} mm).",
             _markdown_table(score_table(scores, scale), float_format="{:.3g}"),
+            "Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's "
+            "largest hour, comparable to the observed max; largest is the biggest value in any draw "
+            "(for climatology, the wettest training hour).",
+            _markdown_table(max_table(scores, scale)),
         ]
     for name, fig in figures.items():
         title = name.replace("_", " ").capitalize()
