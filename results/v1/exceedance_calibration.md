@@ -15,3 +15,13 @@
 ### [v1.3](../v1.3/validation.md)
 
 ![v1.3 Exceedance calibration](../v1.3/images/exceedance_calibration_validation.png)
+
+### [v1.4](../v1.4/validation.md)
+
+![v1.4 Exceedance calibration](../v1.4/images/exceedance_calibration_validation.png)
+
+## Prior
+
+### [v1.4](../v1.4/prior.md)
+
+![v1.4 Exceedance calibration](../v1.4/images/exceedance_calibration_prior.png)

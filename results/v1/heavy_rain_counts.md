@@ -15,3 +15,13 @@
 ### [v1.3](../v1.3/validation.md)
 
 ![v1.3 Heavy rain counts](../v1.3/images/heavy_rain_counts_validation.png)
+
+### [v1.4](../v1.4/validation.md)
+
+![v1.4 Heavy rain counts](../v1.4/images/heavy_rain_counts_validation.png)
+
+## Prior
+
+### [v1.4](../v1.4/prior.md)
+
+![v1.4 Heavy rain counts](../v1.4/images/heavy_rain_counts_prior.png)
