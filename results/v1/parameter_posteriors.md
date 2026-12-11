@@ -7,3 +7,7 @@
 ### [v1.0](../v1.0/validation.md)
 
 ![v1.0 Parameter posteriors](../v1.0/images/parameter_posteriors_validation.png)
+
+### [v1.2](../v1.2/validation.md)
+
+![v1.2 Parameter posteriors](../v1.2/images/parameter_posteriors_validation.png)
