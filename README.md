@@ -16,7 +16,9 @@ Model versions are categorized as follows:
 - **v3.***: Models for all cells at all lead times (future work)
 - **v4+.***: Any significant model re-work for follow-up improvements (future work)
 
-Quick tests and sanity checks for new modeling ideas are run against v0.7 because it is fast. Any committed version update is built on v0.8 as the base model. We will revisit this if the data tells us otherwise, for example if v0.8 performs worse than v0.5 or v0.7 once autoregressive terms are added.
+Quick tests of new modeling ideas use the `--quick` mode (lead times 1 and 12 h only), and committed version updates are built on v1.6, the per-lead gamma hurdle. The censored shifted gamma (v0.8, v1.0-v1.3) was replaced once the radar term showed it could not use HRRR's short-lead skill, and it was also slower to fit.
+
+Fit time grows with the number of rows, so two options are held in reserve for when more cells are added. Fast approximations of the posterior (Pathfinder or Laplace) could be used for exploratory fits, with full sampling kept for committed versions. Fits over many cells could use a subsample of cells or hours and predict over the full grid.
 
 Near the final model stage, bootstrap confidence intervals on the score differences between versions (and a check across sampler seeds) will be added to tell real gains apart from noise. Until then, small score differences between versions should be read with caution.
 
