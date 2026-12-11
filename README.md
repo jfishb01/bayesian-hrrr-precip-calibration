@@ -46,7 +46,7 @@ Each run of `model_harness.py` follows the same Bayesian workflow, so every mode
 1. **Data.** `ingestion/` pulls HRRR forecasts and MRMS observations (via dynamical.org) for the watershed plus a buffer, caches them locally, and regrids MRMS onto HRRR's 3km grid.
 2. **Model.** Each version is a folder in `models/` (e.g. `models/v0.5/`) with one Stan file and one Python subclass of `PrecipitationForecastModel` that supplies its priors, its Stan inputs, and the forecasts it uses. The base class in `models/base_model.py` handles selecting the focal cell and lead time, transforming predictors, flattening the data for Stan, and turning posterior draws back into a forecast ensemble.
 3. **Prior predictive check.** `--use-prior-predictive` samples from the priors alone and scores the simulated data against the training window.
-4. **Fit and validate.** By default the model is fit on the training window (summer 2024) and its posterior predictive draws are scored on the validation window (July 2023).
+4. **Fit and validate.** By default the model is fit on the training window (summers 2021-2023) and its posterior predictive draws are scored on the validation window (summer 2024). Summers 2025-2026 are held out as a test set (`--test`).
 5. **Scoring.** The model's draws, raw HRRR, and a climatology ensemble are scored on the same forecasts with the Brier score, CRPS, and a heavy-rain threshold-weighted CRPS, along with calibration, reliability, heavy-rain count, and posterior plots.
 6. **Report.** Each run writes its report, scores, and figures to `results/<version>/`, and `results.py` rebuilds the [results index](results/README.md) and the Model Versions table above. Each version's description and takeaway are written by hand in `results/notes.yaml`.
 
