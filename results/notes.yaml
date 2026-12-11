@@ -49,3 +49,6 @@ versions:
   v1.3:
     description: Modifies v1.2 to combine HRRR and radar into one amount, log1p(w * radar + (1 - w) * hrrr), with the radar weight w fitted at each lead
     takeaways: Much better than v1.2 at 1 h (CRPS 0.251 vs 0.328 mm, typical max 62 vs 133 mm) and the radar weight falls with lead time as expected (0.60 at 1 h, 0.28 at 6 h, 0.04 at 18 h). Still worse than v1.0 on CRPS and heavy-rain CRPS at 1-6 h, and the same as v1.0 at 12-18 h. The coefficient on the blended amount is 1.69 at 1 h, so the latent mean grows faster than the amount. The 2024 hours with heavy HRRR and radar get latent means of 31-55 mm where 1-13 mm fell
+  v1.4:
+    description: Per-lead hurdle in place of the censored shifted gamma, with a logistic model for whether it rains and a lognormal for how much (the v0.5 structure). Both parts use the v1.3 blended amount with their own radar weight
+    takeaways: Best v1 scores so far at every lead up to 12 h (CRPS 0.163 vs 0.207 mm for v1.0 at 1 h) and the first to beat raw HRRR at 1 h on Brier, CRPS and heavy-rain CRPS. Heavy-rain CRPS beats climatology at every lead. The fit takes about 4 minutes vs 21 for v1.3, since only wet hours enter the amount part. The lognormal sigma stays at 1.0-1.1 at every lead, so radar doesn't narrow it, and the largest draws reach several hundred mm (564 mm)
