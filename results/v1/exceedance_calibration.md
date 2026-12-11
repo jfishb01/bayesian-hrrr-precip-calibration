@@ -11,3 +11,7 @@
 ### [v1.2](../v1.2/validation.md)
 
 ![v1.2 Exceedance calibration](../v1.2/images/exceedance_calibration_validation.png)
+
+### [v1.3](../v1.3/validation.md)
+
+![v1.3 Exceedance calibration](../v1.3/images/exceedance_calibration_validation.png)
