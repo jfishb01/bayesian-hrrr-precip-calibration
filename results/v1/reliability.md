@@ -20,8 +20,16 @@
 
 ![v1.4 Reliability](../v1.4/images/reliability_validation.png)
 
+### [v1.5](../v1.5/validation.md)
+
+![v1.5 Reliability](../v1.5/images/reliability_validation.png)
+
 ## Prior
 
 ### [v1.4](../v1.4/prior.md)
 
 ![v1.4 Reliability](../v1.4/images/reliability_prior.png)
+
+### [v1.5](../v1.5/prior.md)
+
+![v1.5 Reliability](../v1.5/images/reliability_prior.png)

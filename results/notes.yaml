@@ -52,3 +52,6 @@ versions:
   v1.4:
     description: Per-lead hurdle in place of the censored shifted gamma, with a logistic model for whether it rains and a lognormal for how much (the v0.5 structure). Both parts use the v1.3 blended amount with their own radar weight
     takeaways: Best v1 scores so far at every lead up to 12 h (CRPS 0.163 vs 0.207 mm for v1.0 at 1 h) and the first to beat raw HRRR at 1 h on Brier, CRPS and heavy-rain CRPS. Heavy-rain CRPS beats climatology at every lead. The fit takes about 4 minutes vs 21 for v1.3, since only wet hours enter the amount part. The lognormal sigma stays at 1.0-1.1 at every lead, so radar doesn't narrow it, and the largest draws reach several hundred mm (564 mm)
+  v1.5:
+    description: Modifies v1.4 to use gamma amounts in place of lognormal, with mean m and sd c * sqrt(m) as in v0.8
+    takeaways: Scores almost the same as v1.4 (CRPS 0.199 vs 0.197 mm) but the amounts are far too narrow. The typical max is 12-13 mm at every lead vs 25.8 mm observed and the largest draw is 30 mm. Hours above 7.6 mm are under-predicted by about half even in the training years, so the gamma's tail is the wrong shape for hourly amounts and not just a difference between years. The prior predictive is much better behaved than v1.4's (largest draw ~3,700 mm vs ~3e10 mm)
