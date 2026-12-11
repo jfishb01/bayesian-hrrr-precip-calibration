@@ -149,6 +149,40 @@ def _score_ensemble(
     return pd.DataFrame(rows).astype({"lead_time_h": "Int64"})
 
 
+TAIL_COUNT_THRESHOLDS_MM = (7.6, 15, 25)
+
+
+def tail_table(pred: Dataset[Predictions], y: Dataset[Observations]) -> pd.DataFrame:
+    """Heavy-rain calibration of a model's draws at each lead time.
+
+    - obs > t / model > t: observed hours above t mm, and the model's mean count across draws.
+    - obs > q95 / q99: among observed wet hours, the share above the model's 95th / 99th
+      percentile of its wet draws for that hour. A calibrated amount tail gives 0.05 / 0.01;
+      more means the tail is too light, less that it is too heavy.
+    """
+    fcst, obs, valid = _pair_with_observations(model_forecast(pred), y)
+    rain = model_config.RAIN_THRESHOLD_MM
+    rows = []
+    for lead in fcst.lead_time.values:
+        f = fcst.sel(lead_time=lead).values.reshape(fcst.sizes[MEMBER_DIM], -1)
+        o = obs.sel(lead_time=lead).values.ravel()
+        ok = valid.sel(lead_time=lead).values.ravel()
+        f, o = f[:, ok], o[ok]
+        row = {"lead (h)": int(lead / np.timedelta64(1, "h"))}
+        for t in TAIL_COUNT_THRESHOLDS_MM:
+            row[f"obs > {t:g}"] = int((o > t).sum())
+            row[f"model > {t:g}"] = round(float((f > t).sum(axis=1).mean()), 1)
+        wet = o >= rain
+        wet_draws = np.where(f[:, wet] >= rain, f[:, wet], np.nan)
+        for q in (95, 99):
+            # Hours where no draw is wet have no wet percentile; they count as above it.
+            with np.errstate(all="ignore"):
+                pct = np.nanpercentile(wet_draws, q, axis=0)
+            row[f"obs > q{q}"] = round(float(np.mean(~(o[wet] <= pct))), 3)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def baseline_forecast(X: Dataset[ForecastVariables]) -> xr.DataArray:
     """Raw HRRR as a one-member ensemble. Pass X matched to the predictions (see match_baseline)."""
     return X.total_precipitation_surface.expand_dims({MEMBER_DIM: 1})
@@ -906,6 +940,7 @@ def save_report(
     kind: str,
     scored_windows: list,
     stats: dict,
+    tail_tables: dict,
 ) -> Path:
     """Write the fit diagnostics, scores and figures to results/<version>/<kind>.md, plus the
     scores to results/<version>/scores_<kind>.json, so results can be reviewed without refitting.
@@ -987,6 +1022,16 @@ def save_report(
             "(5-95% range) of each draw's largest hour, to compare with the observed max.",
             _markdown_table(by_lead_table(scores)),
         ]
+    if tail_tables:
+        sections += [
+            "### Heavy-rain calibration by lead time",
+            "Observed hours above each threshold against the model's mean count across draws, "
+            "and the share of observed wet hours above the model's 95th and 99th percentile of "
+            "its wet draws (0.05 and 0.01 if the amount tail is calibrated; more means too light, "
+            "less too heavy).",
+        ]
+        for window, table in tail_tables.items():
+            sections += [f"**{window}**", _markdown_table(table)]
     for name, fig in figures.items():
         title = name.replace("_", " ").capitalize()
         sections.append(f"## {title}")
@@ -1012,6 +1057,7 @@ def save_report(
                 [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows
             ],
             "sampler": stats,
+            "tail": {w: t.to_dict("records") for w, t in tail_tables.items()},
         },
     )
     print(f"Saved report to {report_path}")
@@ -1105,10 +1151,13 @@ def main(
             figures["parameters_by_lead"] = plot_parameters_by_lead(
                 fit, params, lead_hours
             )
+    tail_tables = {f"{kind.capitalize()} window": tail_table(pred, y)}
+    if kind != "prior":
+        tail_tables["Training window (in-sample)"] = tail_table(pred_train, y_train)
     timings["total"] = time.perf_counter() - t_start
     save_report(
         model, fit_diagnostics, scores, figures, kind, scored_windows,
-        sampler_stats(fit, timings),
+        sampler_stats(fit, timings), tail_tables,
     )
     results.build_index()
 
