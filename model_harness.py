@@ -1,5 +1,6 @@
 import argparse
 import subprocess
+import time
 import tempfile
 from pathlib import Path
 import cmdstanpy
@@ -881,6 +882,22 @@ def _fmt_windows(windows) -> str:
     )
 
 
+def sampler_stats(fit, timings: dict) -> dict:
+    """Sampler cost and health: leapfrog steps per draw (a jump flags bad geometry), divergences,
+    draws at the max tree depth, CmdStan's slowest chain time and the run's wall-clock steps."""
+    mv = fit.method_variables()
+    stats = {
+        "leapfrog_per_draw": round(float(mv["n_leapfrog__"].mean()), 1),
+        "divergences": int(mv["divergent__"].sum()),
+        "max_treedepth_draws": int(np.sum(fit.max_treedepths))
+        if fit.max_treedepths is not None
+        else 0,
+        "chain_seconds": round(max(t["total"] for t in fit.time)),
+    }
+    stats.update({f"{k}_seconds": round(v) for k, v in timings.items()})
+    return stats
+
+
 def save_report(
     model: PrecipitationForecastModel,
     fit_diagnostics: pd.DataFrame,
@@ -888,6 +905,7 @@ def save_report(
     figures: dict,
     kind: str,
     scored_windows: list,
+    stats: dict,
 ) -> Path:
     """Write the fit diagnostics, scores and figures to results/<version>/<kind>.md, plus the
     scores to results/<version>/scores_<kind>.json, so results can be reviewed without refitting.
@@ -924,6 +942,15 @@ def save_report(
         f"scores and plots on {_fmt_windows(scored_windows)}.",
         "## Fit diagnostics",
         worst,
+        f"Sampler: {stats['leapfrog_per_draw']:g} leapfrog steps per draw on average, "
+        f"{stats['divergences']} divergences, {stats['max_treedepth_draws']} draws at the max "
+        f"tree depth. Slowest chain {stats['chain_seconds']} s. Wall clock "
+        + ", ".join(
+            f"{k.removesuffix('_seconds').replace('_', ' ')} {v} s"
+            for k, v in stats.items()
+            if k.endswith("_seconds") and k != "chain_seconds"
+        )
+        + ".",
         _markdown_table(param_rows.rename_axis("quantity"), index=True),
         "## Scores",
         "Lower scores are better. Skill is against climatology (every training hour at the cell as "
@@ -984,6 +1011,7 @@ def save_report(
             "scored_windows": [
                 [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows
             ],
+            "sampler": stats,
         },
     )
     print(f"Saved report to {report_path}")
@@ -1006,21 +1034,29 @@ def main(
     the training window (report_prior.md), since there is no fit to validate.
     """
     model = PrecipitationForecastModel.from_version(model_name)
+    t_start = time.perf_counter()
+    timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
+    t = time.perf_counter()
     if use_prior_predictive:
         fit, pred = model.run_prior_predictive(X_train, y_train, seed=model_config.SEED)
+        timings["fit"] = time.perf_counter() - t
         X, y, kind = X_train, y_train, "prior"
         scored_windows = model_config.TRAIN_WINDOWS
     else:
         fit, pred_train = model.run_posterior_predictive(
             X_train, y_train, seed=model_config.SEED
         )
+        # Fit includes any starting-value search, sampling and the in-sample predictive draws.
+        timings["fit"] = time.perf_counter() - t
         kind = "test" if test else "validation"
         scored_windows = (
             model_config.TEST_WINDOWS if test else model_config.VALIDATION_WINDOWS
         )
         X, y = model.load_data(scored_windows, assume_downloaded=assume_downloaded)
+        t = time.perf_counter()
         pred = model.predict(fit, X_train, X, y, seed=model_config.SEED)
+        timings["predict"] = time.perf_counter() - t
 
     fit_diagnostics = run_fit_diagnostics(
         fit, model.stan_model().src_info()["parameters"]
@@ -1065,7 +1101,11 @@ def main(
             figures["parameters_by_lead"] = plot_parameters_by_lead(
                 fit, params, lead_hours
             )
-    save_report(model, fit_diagnostics, scores, figures, kind, scored_windows)
+    timings["total"] = time.perf_counter() - t_start
+    save_report(
+        model, fit_diagnostics, scores, figures, kind, scored_windows,
+        sampler_stats(fit, timings),
+    )
     results.build_index()
 
 
