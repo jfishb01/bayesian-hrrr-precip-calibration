@@ -85,6 +85,12 @@ By default a run scores the validation window (`validation.md`). To run the prio
 python model_harness.py -m <model_version> --use-prior-predictive
 ```
 
+For a quick test of a v1 model, fit only the 1 h and 12 h lead times and score them on the full validation window (`quick.md`, kept out of git and the leaderboard). Since v1 models fit each lead separately, this gives the same results for those leads as a full run in about a third of the time.
+
+```bash
+python model_harness.py -m <model_version> --quick
+```
+
 Descriptions and takeaways for each version live in [results/notes.yaml](results/notes.yaml). After editing it, rebuild the index without refitting:
 
 ```bash

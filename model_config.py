@@ -17,6 +17,8 @@ BUFFER_CELLS = constants.CACHE_BUFFER_CELLS
 # HRRR cell (projected x, y center) covering the largest share of Ranch Brook (~54% of 9.7 km2).
 FOCAL_CELL_XY = (1946479.9, 932693.8)
 FOCAL_LEAD_TIME = 12  # hours
+# Leads fitted by a quick test (--quick): the short-lead problem case and the v0 setting
+QUICK_LEAD_TIMES = (1, 12)  # hours
 LEAD_TIMES = range(
     1, constants.HRRR_MAX_LEAD_HOURS + 1
 )  # 1-18 h; lead 0 has no accumulation
