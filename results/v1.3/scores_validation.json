@@ -1,7 +1,7 @@
 {
   "version": "v1.3",
   "kind": "validation",
-  "generated": "2026-12-11 12:44",
+  "generated": "2026-12-11 13:13",
   "watershed": "ranch_brook",
   "train_windows": [
     [
@@ -23,17 +23,26 @@
       "2024-08-31"
     ]
   ],
+  "sampler": {
+    "leapfrog_per_draw": 24.8,
+    "divergences": 0,
+    "max_treedepth_draws": 0,
+    "chain_seconds": 1172,
+    "fit_seconds": 1257,
+    "predict_seconds": 7,
+    "total_seconds": 1461
+  },
   "scores": {
     "domain": {
       "model": {
-        "brier": 0.09158606508158375,
-        "crps_mm": 0.2211555344245722,
-        "heavy_crps_mm": 0.04630244333397883,
+        "brier": 0.09155062227103301,
+        "crps_mm": 0.2209586560359201,
+        "heavy_crps_mm": 0.04615317250331131,
         "obs_max_mm": 25.84228515625,
-        "fcst_max_mm": 62.46542167663574,
-        "fcst_max_lo_mm": 46.38401412963867,
-        "fcst_max_hi_mm": 87.96432456970214,
-        "fcst_largest_mm": 130.52859497070312,
+        "fcst_max_mm": 62.390350341796875,
+        "fcst_max_lo_mm": 45.552399253845216,
+        "fcst_max_hi_mm": 85.48989982604981,
+        "fcst_largest_mm": 128.53578186035156,
         "n": 13146,
         "n_wet": 1671,
         "n_heavy": 60
@@ -67,14 +76,14 @@
     },
     "focal": {
       "model": {
-        "brier": 0.0937110800433592,
-        "crps_mm": 0.2149008276946516,
-        "heavy_crps_mm": 0.03262891206574779,
+        "brier": 0.09363446890689184,
+        "crps_mm": 0.21477596069482544,
+        "heavy_crps_mm": 0.03255403762889198,
         "obs_max_mm": 25.84228515625,
-        "fcst_max_mm": 22.277379989624023,
-        "fcst_max_lo_mm": 15.057379341125488,
-        "fcst_max_hi_mm": 35.055858039855934,
-        "fcst_largest_mm": 58.315521240234375,
+        "fcst_max_mm": 22.194162368774414,
+        "fcst_max_lo_mm": 14.973488235473633,
+        "fcst_max_hi_mm": 34.83399848937988,
+        "fcst_largest_mm": 60.440547943115234,
         "n": 2191,
         "n_wet": 279,
         "n_heavy": 10

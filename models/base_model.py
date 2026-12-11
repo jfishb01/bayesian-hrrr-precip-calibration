@@ -287,6 +287,22 @@ class PrecipitationForecastModel(ABC):
         """Extra markdown sections for the posterior report (e.g. a mode search). Defaults to none."""
         return []
 
+    def simulate(
+        self, params: dict, data: dict, rng: np.random.Generator
+    ) -> Optional[np.ndarray]:
+        """Predictive draws (n_draws, N) from parameter draws (name -> array with draws first) and
+        a Stan data dict, or None to use the Stan program's Y_rep. Override to drop Y_rep from the
+        Stan program, which then doesn't have to write every row of every draw to CSV."""
+        return None
+
+    def _predictive_draws(self, fit, data: dict, seed: Optional[int]) -> np.ndarray:
+        params = {
+            name: fit.stan_variable(name)
+            for name in self.stan_model().src_info()["parameters"]
+        }
+        draws = self.simulate(params, data, np.random.default_rng(seed))
+        return fit.stan_variable("Y_rep") if draws is None else draws
+
     def run_prior_predictive(
         self, X: Dataset[ForecastVariables], y: Dataset[Observations], **sample_kwargs
     ) -> Tuple[CmdStanMCMC, Dataset[Predictions]]:
@@ -325,7 +341,8 @@ class PrecipitationForecastModel(ABC):
             chains = sample_kwargs.get("chains", 4)
             sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
         fit = self.stan_model().sample(data=data, **sample_kwargs)
-        return fit, self.unflatten(fit.stan_variable("Y_rep"), flat, X)
+        draws = self._predictive_draws(fit, data, sample_kwargs.get("seed"))
+        return fit, self.unflatten(draws, flat, X)
 
     def predict(
         self,
@@ -349,8 +366,11 @@ class PrecipitationForecastModel(ABC):
         """
         X_train, X_new = self.select_forecasts(X_train), self.select_forecasts(X_new)
         flat = self.flatten(self.transform_parameters(X_new, X_train), y_new)
+        data = self.model_inputs(flat, use_likelihood=True)
+        if type(self).simulate is not PrecipitationForecastModel.simulate:
+            return self.unflatten(self._predictive_draws(fit, data, seed), flat, X_new)
         gq = self.stan_model().generate_quantities(
-            data=self.model_inputs(flat, use_likelihood=True),
+            data=data,
             previous_fit=fit,
             seed=seed,
         )

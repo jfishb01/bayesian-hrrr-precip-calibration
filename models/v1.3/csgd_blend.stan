@@ -4,7 +4,8 @@
 // their effects no longer multiply. A latent Z ~ Gamma with mean m (log link) and sd c * sqrt(m).
 // The amount is Z - shift, censored below at `censor`: amounts under it are reported as 0 mm. The
 // shift is capped at shift_max. The likelihood is summed in parallel with reduce_sum_static, whose
-// fixed chunking gives the same draws for any number of threads.
+// fixed chunking gives the same draws for any number of threads. Predictive draws are made in
+// Python (ModelV13.simulate) so every row of every draw isn't written to CSV.
 functions {
     vector latent_mean(array[] int rows, vector hrrr, vector radar, matrix X,
                        array[] int li, vector alpha, vector amount_coef, vector weight,
@@ -82,17 +83,4 @@ model {
         target += reduce_sum_static(partial_log_lik, all_rows, grainsize, Y, hrrr, radar, X,
                                     lead_idx, alpha, amount_coef, weight, beta, spread, shift,
                                     censor);
-}
-generated quantities {
-    array[N] real Y_rep;
-    {
-        vector[N] m = latent_mean(all_rows, hrrr, radar, X, lead_idx, alpha, amount_coef,
-                                  weight, beta);
-        vector[N] shape = m ./ square(spread[lead_idx]);
-        vector[N] rate = shape ./ m;
-        for (n in 1:N) {
-            real y = gamma_rng(shape[n], rate[n]) - shift[lead_idx[n]];
-            Y_rep[n] = y < censor ? 0 : y;
-        }
-    }
 }

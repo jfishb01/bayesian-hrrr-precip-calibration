@@ -215,6 +215,26 @@ class ModelV13(PrecipitationForecastModel):
             )
         return inits
 
+    def simulate(self, params: dict, data: dict, rng: np.random.Generator) -> np.ndarray:
+        """Predictive draws matching the Stan model, in chunks of draws to limit memory."""
+        li = np.asarray(data["lead_idx"]) - 1
+        hrrr, radar, X = (np.asarray(data[k]) for k in ("hrrr", "radar", "X"))
+        n_draws = params["alpha"].shape[0]
+        out = np.empty((n_draws, len(li)), dtype=np.float32)
+        for start in range(0, n_draws, 250):
+            d = slice(start, start + 250)
+            w = params["weight"][d][:, li]
+            log_m = (
+                params["alpha"][d][:, li]
+                + params["amount_coef"][d][:, li] * np.log1p(w * radar + (1 - w) * hrrr)
+                + np.einsum("nk,dnk->dn", X, params["beta"][d][:, li, :])
+            )
+            m = np.exp(log_m)
+            shape = m / params["spread"][d][:, li] ** 2
+            z = rng.gamma(shape, m / shape) - params["shift"][d][:, li]
+            out[d] = np.where(z < data["censor"], 0.0, z)
+        return out
+
     def report_sections(self) -> list[str]:
         if self.mode_search is None:
             return []
