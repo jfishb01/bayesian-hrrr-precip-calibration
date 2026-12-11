@@ -1,6 +1,6 @@
 # Bayesian HRRR Precipitation Calibration
 
-This project uses Bayesian models to turn NOAA's single-member HRRR precipitation forecast into a calibrated forecast ensemble for a small, flash-flood-prone Vermont watershed (Ranch Brook). Models are fit in Stan against MRMS radar observations and compared with raw HRRR and climatology. The current stage (v0) models a single grid cell at a 12-hour lead time.
+This project uses Bayesian models to turn NOAA's single-member HRRR precipitation forecast into a calibrated forecast ensemble for a small, flash-flood-prone Vermont watershed (Ranch Brook). Models are fit in Stan against MRMS radar observations and compared with raw HRRR and climatology. The current stage (v1) models a single grid cell at lead times of 1-18 hours.
 
 The full write-up (data, model, checks, results, and limitations) is in [report.md](./report.md). The current best model and every version's scores are in the [Model Versions](#model-versions) table below.
 
@@ -10,17 +10,22 @@ This table is generated from [results/notes.yaml](results/notes.yaml) and each r
 
 Model versions are categorized as follows:
 
-- **v0.***: Models for a single cell at a single lead time (current stage)
-- **v1.***: Models for a single cell at all lead times (future work)
+- **v0.***: Models for a single cell at a single lead time
+- **v1.***: Models for a single cell at all lead times (current stage)
 - **v2.***: Models for all cells at a single lead time (future work)
 - **v3.***: Models for all cells at all lead times (future work)
 - **v4+.***: Any significant model re-work for follow-up improvements (future work)
 
 Quick tests and sanity checks for new modeling ideas are run against v0.7 because it is fast. Any committed version update is built on v0.8 as the base model. We will revisit this if the data tells us otherwise, for example if v0.8 performs worse than v0.5 or v0.7 once autoregressive terms are added.
 
+Near the final model stage, bootstrap confidence intervals on the score differences between versions (and a check across sampler seeds) will be added to tell real gains apart from noise. Until then, small score differences between versions should be read with caution.
+
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Obs max (mm) | Model max (mm) | Largest draw (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**v1**](results/v1/) | **Single cell, 1-18 h lead times** |  |  |  |  |  | Raw HRRR gets much better at short leads (CRPS 0.21 mm at 1 h vs 0.35 mm at 12 h) but the model's scores barely change with lead time, so the per-lead fit is not yet using HRRR's short-lead skill |  |
+| *HRRR baseline* | *Raw HRRR forecast on the v1 scoring set* | *0.114* | *0.29* | *25.8* | *28.9* | *28.9* |  |  |
+| [v1.0](results/v1.0/validation.md) | The v0.8 censored shifted gamma fitted separately at leads 1, 2, 3, 6, 12 and 18 h (own parameters at each lead, no pooling), with the shift capped at 2 mm | 0.0916 | 0.211 | 25.8 | 44.4 (33.5-61.7) | 96 | Beats climatology and raw HRRR on Brier and CRPS at every lead except 1 h, where raw HRRR has a better Brier and heavy-rain CRPS and ties on CRPS. Heavy-rain CRPS is worse than climatology at 1-6 h and the typical max is too high at short leads (40 mm at 1 h vs 25.8 mm observed). The 12 h scores match v0.8. Without the cap, leads 1-3 had a second mode with a 5-27 mm shift that mimics a censored normal and has no physical meaning. At 1 h that mode scored better (CRPS 0.170 vs 0.206 mm) but was very slow to sample | [validation](results/v1.0/validation.md) |
 | [**v0**](results/v0/) | **Single cell, 12 h lead time** |  |  |  |  |  | v0.8 is the recommended model because of its realistic range of hourly amounts, even though it scores slightly worse than v0.5. The v0.6 and v0.7 choices were tuned on July 2023 and their gains did not carry over to 2024 |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.131* | *0.345* | *25.8* | *18.1* | *18.1* |  |  |
 | [v0.8](results/v0.8/validation.md) | Censored shifted gamma (Scheuerer & Hamill 2015) in place of the hurdle: one distribution for both the chance of rain and the amount, censored at 0.1 mm | 0.0935 | 0.214 | 25.8 | 22.2 (15-35) | 58 | Slightly worse Brier, CRPS and heavy-rain CRPS than v0.5, but well calibrated, with heavy-rain counts close to observed and far fewer unrealistically large amounts (max draw ~58 mm vs ~290 mm). No hurdle threshold to tune and no hurdle/amount mismatch. Robust to the censor (0.05-0.25 mm change CRPS by < 0.002 mm); censoring at 0 mm didn't fit | [validation](results/v0.8/validation.md) · [prior](results/v0.8/prior.md) |
