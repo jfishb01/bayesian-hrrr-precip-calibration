@@ -4,7 +4,7 @@
 groups:
   v1:
     title: Single cell, 1-18 h lead times
-    takeaways: Raw HRRR gets much better at short leads (CRPS 0.21 mm at 1 h vs 0.35 mm at 12 h) but the model's scores barely change with lead time, so the per-lead fit is not yet using HRRR's short-lead skill
+    takeaways: v1.6 is the recommended model. The censored shifted gamma versions (v1.0-v1.3) could not use HRRR's short-lead skill, since one distribution set both the chance of rain and the amount. The per-lead hurdles (v1.4-v1.6) separate the two, beat v1.0 at every lead up to 12 h and beat raw HRRR at 1 h, and fit several times faster. Among the hurdles, v1.6's gamma with a fitted spread scores best and has the most realistic range of hourly amounts
   v0:
     title: Single cell, 12 h lead time
     takeaways: v0.8 is the recommended model because of its realistic range of hourly amounts, even though it scores slightly worse than v0.5. The v0.6 and v0.7 choices were tuned on July 2023 and their gains did not carry over to 2024
@@ -55,3 +55,6 @@ versions:
   v1.5:
     description: Modifies v1.4 to use gamma amounts in place of lognormal, with mean m and sd c * sqrt(m) as in v0.8
     takeaways: Scores almost the same as v1.4 (CRPS 0.199 vs 0.197 mm) but the amounts are far too narrow. The typical max is 12-13 mm at every lead vs 25.8 mm observed and the largest draw is 30 mm. Hours above 7.6 mm are under-predicted by about half even in the training years, so the gamma's tail is the wrong shape for hourly amounts and not just a difference between years. The prior predictive is much better behaved than v1.4's (largest draw ~3,700 mm vs ~3e10 mm)
+  v1.6:
+    description: Modifies v1.5 to set the sd of the gamma amount to c * m^p, with p fitted at each lead instead of fixed at 0.5
+    takeaways: Best scores in the group (CRPS 0.195 mm, Brier 0.0876, heavy-rain CRPS 0.0318). p is 1.0-1.1 at every lead, so the spread grows in proportion to the mean as in the lognormal, but with the gamma's lighter tail. The largest draw is 211 mm vs 564 mm for v1.4 and 30 mm for v1.5. The typical max is realistic at 1 h (35 mm vs 25.8 mm observed) but low at 6-18 h (14-18 mm). Fitting p roughly doubled the leapfrog steps per draw (31 vs 15) and the fit takes 8 minutes vs 4 for v1.4
