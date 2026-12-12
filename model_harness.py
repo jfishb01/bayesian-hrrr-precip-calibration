@@ -183,6 +183,105 @@ def tail_table(pred: Dataset[Predictions], y: Dataset[Observations]) -> pd.DataF
     return pd.DataFrame(rows)
 
 
+ACCUMULATION_HOURS = (3, 6)
+
+
+def _consecutive_leads(fcst: xr.DataArray) -> np.ndarray:
+    """The forecast's lead times in hours, or an empty array unless they are consecutive."""
+    hours = (fcst.lead_time.values / np.timedelta64(1, "h")).astype(int)
+    return hours if len(hours) >= 3 and np.all(np.diff(hours) == 1) else np.array([], int)
+
+
+def path_tables(
+    pred: Dataset[Predictions], X: Dataset[ForecastVariables], y: Dataset[Observations]
+) -> dict:
+    """How the draws behave across consecutive lead times (one forecast run's hours in a row),
+    which per-hour scores can't see. Empty unless the leads are consecutive.
+
+    - Persistence: correlation of log1p amounts between consecutive hours of the same run, and
+      the chance the next hour is wet given this one is, for the observations and the draws.
+    - Totals: CRPS of non-overlapping 3 h and 6 h totals over the run's hours, for raw HRRR and
+      the model. Draws that jump independently from hour to hour make totals too narrow.
+    """
+    # 1000 draws are plenty for these and keep memory down
+    fcst, obs, valid = _pair_with_observations(model_forecast(pred).isel({MEMBER_DIM: slice(0, 1000)}), y)
+    if len(_consecutive_leads(fcst)) == 0:
+        return {}
+    hrrr = baseline_forecast(match_baseline(X, pred)).sel(lead_time=fcst.lead_time).where(valid)
+    rain = model_config.RAIN_THRESHOLD_MM
+    a, b = slice(None, -1), slice(1, None)
+
+    def persistence(da):
+        now, nxt = da.isel(lead_time=a).values, da.isel(lead_time=b).values
+        both = ~np.isnan(now) & ~np.isnan(nxt)
+        # Pool over runs, cells and (for the model) draws
+        corr = np.corrcoef(np.log1p(now[both]), np.log1p(nxt[both]))[0, 1]
+        wet_now = (now >= rain) & both
+        return corr, float(((nxt >= rain) & wet_now).sum() / wet_now.sum())
+
+    rows = []
+    for name, da in (("Observed", obs), ("Model draws", fcst)):
+        corr, p_wet = persistence(da)
+        rows.append({"": name, "lag-1 correlation": round(float(corr), 3), "P(wet next | wet)": round(p_wet, 3)})
+    persist = pd.DataFrame(rows)
+
+    rows = []
+    for hours in ACCUMULATION_HOURS:
+        n_blocks = fcst.sizes["lead_time"] // hours
+        if n_blocks == 0:
+            continue
+        block = xr.DataArray(np.repeat(np.arange(n_blocks), hours), dims="lead_time")
+        keep = slice(0, n_blocks * hours)
+
+        def totals(da):
+            da = da.isel(lead_time=keep)
+            # A block counts only if every hour in it is valid
+            return da.assign_coords(block=block).groupby("block").sum(skipna=False)
+
+        o, f, h = totals(obs), totals(fcst), totals(hrrr)
+        ok = o.notnull() & f.notnull().all(MEMBER_DIM)
+        crps = lambda e: float(
+            crps_for_ensemble(e.where(ok), o.where(ok), ensemble_member_dim=MEMBER_DIM, method="ecdf")
+        )
+        rows.append(
+            {
+                "total": f"{hours} h",
+                "blocks": int(ok.sum()),
+                "obs > 25 mm": int((o.where(ok) > 25).sum()),
+                "CRPS HRRR (mm)": round(crps(h), 4),
+                "CRPS model (mm)": round(crps(f), 4),
+            }
+        )
+    return {"persistence": persist, "totals": pd.DataFrame(rows)}
+
+
+def plot_example_paths(pred: Dataset[Predictions], y: Dataset[Observations], n_draws: int = 6):
+    """A few of the model's draws across lead times for the run with the most observed rain at
+    the focal cell, against the observations. None unless the leads are consecutive."""
+    fcst, obs, _ = _pair_with_observations(
+        PrecipitationForecastModel.filter_focal_cell(model_forecast(pred)), y
+    )
+    fcst, obs = (a.squeeze(["y", "x"], drop=True) for a in (fcst, obs))
+    hours = _consecutive_leads(fcst)
+    if len(hours) == 0:
+        return None
+    run = int(obs.sum("lead_time").argmax())
+    o, f = obs.isel(init_time=run), fcst.isel(init_time=run)
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    rng = np.random.default_rng(0)
+    for i, m in enumerate(rng.choice(f.sizes[MEMBER_DIM], n_draws, replace=False)):
+        ax.plot(hours, f.isel({MEMBER_DIM: m}).values, color="tab:blue", alpha=0.5, lw=1,
+                label="Model draws" if i == 0 else None)
+    ax.plot(hours, f.median(MEMBER_DIM).values, color="tab:blue", lw=2.5, label="Model median")
+    ax.plot(hours, o.values, color="black", lw=2, marker="o", ms=3, label="Observed")
+    init = pd.Timestamp(fcst.init_time.values[run])
+    ax.set(xlabel="Lead time (h)", ylabel="Hourly precipitation (mm)",
+           title=f"Example draws across lead times, run {init:%Y-%m-%d %H}Z (focal cell)")
+    ax.legend()
+    fig.tight_layout()
+    return fig
+
+
 def baseline_forecast(X: Dataset[ForecastVariables]) -> xr.DataArray:
     """Raw HRRR as a one-member ensemble. Pass X matched to the predictions (see match_baseline)."""
     return X.total_precipitation_surface.expand_dims({MEMBER_DIM: 1})
@@ -941,6 +1040,7 @@ def save_report(
     scored_windows: list,
     stats: dict,
     tail_tables: dict,
+    paths: dict,
 ) -> Path:
     """Write the fit diagnostics, scores and figures to results/<version>/<kind>.md, plus the
     scores to results/<version>/scores_<kind>.json, so results can be reviewed without refitting.
@@ -1022,6 +1122,15 @@ def save_report(
             "(5-95% range) of each draw's largest hour, to compare with the observed max.",
             _markdown_table(by_lead_table(scores)),
         ]
+    if paths:
+        sections += [
+            "### Across lead times",
+            "How the draws behave across one run's consecutive hours, which the per-hour scores "
+            "above can't see. Persistence compares how strongly consecutive hours are linked in the "
+            "draws and in the observations; totals scores non-overlapping 3 h and 6 h totals.",
+            _markdown_table(paths["persistence"]),
+            _markdown_table(paths["totals"]),
+        ]
     if tail_tables:
         sections += [
             "### Heavy-rain calibration by lead time",
@@ -1058,6 +1167,7 @@ def save_report(
             ],
             "sampler": stats,
             "tail": {w: t.to_dict("records") for w, t in tail_tables.items()},
+            "paths": {k: t.to_dict("records") for k, t in paths.items()},
         },
     )
     print(f"Saved report to {report_path}")
@@ -1143,6 +1253,8 @@ def main(
         ),
         "heavy_rain_counts": plot_heavy_rain_counts(count_windows),
     }
+    if (example := plot_example_paths(pred, y)) is not None:
+        figures["example_paths"] = example
     if kind != "prior":
         params = model.stan_model().src_info()["parameters"]
         figures["parameter_posteriors"] = plot_parameter_posteriors(fit, params)
@@ -1157,7 +1269,7 @@ def main(
     timings["total"] = time.perf_counter() - t_start
     save_report(
         model, fit_diagnostics, scores, figures, kind, scored_windows,
-        sampler_stats(fit, timings), tail_tables,
+        sampler_stats(fit, timings), tail_tables, path_tables(pred, X, y),
     )
     results.build_index()
 

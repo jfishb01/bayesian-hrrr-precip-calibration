@@ -311,12 +311,19 @@ class PrecipitationForecastModel(ABC):
         Stan program, which then doesn't have to write every row of every draw to CSV."""
         return None
 
-    def _predictive_draws(self, fit, data: dict, seed: Optional[int]) -> np.ndarray:
-        params = {
+    def fit_dependence(self, params: dict, data: dict, rng: np.random.Generator) -> None:
+        """Called after a posterior fit, with the training data, before any predictive draws.
+        Override to estimate what simulate needs beyond the parameters (e.g. a copula's
+        correlation across lead times). Defaults to nothing."""
+
+    def _params(self, fit) -> dict:
+        return {
             name: fit.stan_variable(name)
             for name in self.stan_model().src_info()["parameters"]
         }
-        draws = self.simulate(params, data, np.random.default_rng(seed))
+
+    def _predictive_draws(self, fit, data: dict, seed: Optional[int]) -> np.ndarray:
+        draws = self.simulate(self._params(fit), data, np.random.default_rng(seed))
         return fit.stan_variable("Y_rep") if draws is None else draws
 
     def run_prior_predictive(
@@ -357,6 +364,8 @@ class PrecipitationForecastModel(ABC):
             chains = sample_kwargs.get("chains", 4)
             sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
         fit = self.stan_model().sample(data=data, **sample_kwargs)
+        if use_likelihood:
+            self.fit_dependence(self._params(fit), data, np.random.default_rng(sample_kwargs.get("seed")))
         draws = self._predictive_draws(fit, data, sample_kwargs.get("seed"))
         return fit, self.unflatten(draws, flat, X)
 
