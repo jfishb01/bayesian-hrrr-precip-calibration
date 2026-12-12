@@ -23,7 +23,7 @@ The remaining v1 steps make the model one forecast across all lead times.
 - **v1.7** fits v1.6 at every lead from 1 to 18 h instead of six of them.
 - **v1.8** links each predictive draw's hours, so a draw follows a realistic path across lead times instead of jumping independently from one hour to the next. Each lead's forecast distribution stays the same, and a Gaussian copula with correlation between consecutive hours ties the draws together. This matters most for multi-hour rain totals, so reports gain scores for 3 h and 6 h totals and a check of how strongly consecutive hours are correlated.
 
-v2 then fits a neighbourhood of cells at a single lead time, and v3 combines both.
+v2 then fits a neighbourhood of cells at a single lead time, and v3 combines both. One v3 version will share across lead times the parameters that barely change with lead in v1.7 (the gamma spread and power and the other predictors' coefficients), and let only the intercepts, the HRRR coefficient and the radar weight vary by lead. This matters most in v3, where the parameter count grows with the number of cells.
 
 Fit time grows with the number of rows, so two options are held in reserve for when more cells are added. Fast approximations of the posterior (Pathfinder or Laplace) could be used for exploratory fits, with full sampling kept for committed versions. Fits over many cells could use a subsample of cells or hours and predict over the full grid.
 
