@@ -8,8 +8,16 @@
 
 ![v1.7 Example paths](../v1.7/images/example_paths_validation.png)
 
+### [v1.8](../v1.8/validation.md)
+
+![v1.8 Example paths](../v1.8/images/example_paths_validation.png)
+
 ## Prior
 
 ### [v1.7](../v1.7/prior.md)
 
 ![v1.7 Example paths](../v1.7/images/example_paths_prior.png)
+
+### [v1.8](../v1.8/prior.md)
+
+![v1.8 Example paths](../v1.8/images/example_paths_prior.png)
