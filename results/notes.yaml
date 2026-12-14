@@ -2,6 +2,8 @@
 # results/README.md and the README's Model Versions table from this file and the scores.
 
 groups:
+  v2:
+    title: Block of cells, 12 h lead time
   v1:
     title: Single cell, 1-18 h lead times
     highlight: [v1.0, v1.4, v1.5, v1.8]  # versions drawn in the group page's plots

@@ -17,6 +17,7 @@ from pandera.typing.xarray import Dataset
 
 import results
 import report_v1
+import report_v2
 from models.base_model import PrecipitationForecastModel
 from datatypes import ForecastVariables, Observations, Predictions
 
@@ -48,6 +49,7 @@ def _score_ensemble(
     y: Dataset[Observations],
     rain_threshold_mm: float = model_config.RAIN_THRESHOLD_MM,
     heavy_threshold_mm: float = model_config.HEAVY_RAIN_THRESHOLD_MM,
+    by_cell: bool = False,
 ) -> pd.DataFrame:
     """Scores of an ensemble forecast with dims (MEMBER_DIM, init_time, lead_time, y, x).
 
@@ -68,6 +70,7 @@ def _score_ensemble(
     - "focal": model_config's focal cell at its focal lead time (the deep-dive case study)
     - "domain_by_lead": every cell in the forecast, one row per lead time
     - "domain": every cell and every lead time pooled
+    - "cell" (only with by_cell): each cell over every lead time, with its y and x
     """
     # Score only (forecast, observation) pairs where both exist, so every scale is scored on the same pairs.
     fcst, obs, valid = _pair_with_observations(fcst, y)
@@ -147,6 +150,11 @@ def _score_ensemble(
             )
         )
     rows.append(dict(scale="domain", **_row(_scores(None), pd.NA)))
+    if by_cell:
+        cell = _scores(["y", "x"])
+        for cy in cell["n"].y.values:
+            for cx in cell["n"].x.values:
+                rows.append(dict(scale="cell", y=float(cy), x=float(cx), **_row(cell, pd.NA, y=cy, x=cx)))
     return pd.DataFrame(rows).astype({"lead_time_h": "Int64"})
 
 
@@ -1193,8 +1201,8 @@ def main(
     """
     model = PrecipitationForecastModel.from_version(model_name)
     if quick:
-        # Exact for models with no pooling across leads; scored on the full validation window.
-        model.restrict_leads(model_config.QUICK_LEAD_TIMES)
+        # v1: exact for models with no pooling across leads. v2: a smaller block.
+        model.restrict_quick()
     t_start = time.perf_counter()
     timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
@@ -1232,11 +1240,20 @@ def main(
         }
 
     scored = forecasts(pred, X)
+    by_cell = report_v2.uses_v2_report(model.model_dir().name)
     scores = {
-        "model": _score_ensemble(scored["Model"], y),
-        "hrrr": _score_ensemble(scored["Raw HRRR"], y),
-        "climatology": _score_ensemble(scored["Climatology"], y),
+        "model": _score_ensemble(scored["Model"], y, by_cell=by_cell),
+        "hrrr": _score_ensemble(scored["Raw HRRR"], y, by_cell=by_cell),
+        "climatology": _score_ensemble(scored["Climatology"], y, by_cell=by_cell),
     }
+    if by_cell and kind != "prior":
+        del scored
+        timings["total"] = time.perf_counter() - t_start
+        report_v2.save_interim_report(
+            model, fit_diagnostics, scores, kind, scored_windows, sampler_stats(fit, timings), pred, X, y
+        )
+        results.build_index()
+        return
     if report_v1.uses_v1_report(model.model_dir().name) and kind != "prior":
         del scored
         _run_v1_report(model, fit, fit_diagnostics, scores, pred, pred_train, X, y, X_train, y_train,
@@ -1354,8 +1371,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="Fit only model_config.QUICK_LEAD_TIMES and score validation (quick.md, kept off the "
-        "leaderboard). Exact for models with no pooling across leads",
+        help="Fit only model_config.QUICK_LEAD_TIMES (v1) or a QUICK_BLOCK_CELLS block (v2) and "
+        "score validation (quick.md, kept off the leaderboard)",
     )
     args = parser.parse_args()
     if args.quick and (args.test or args.use_prior_predictive):

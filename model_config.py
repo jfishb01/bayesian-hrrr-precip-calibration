@@ -19,6 +19,10 @@ FOCAL_CELL_XY = (1946479.9, 932693.8)
 FOCAL_LEAD_TIME = 12  # hours
 # Leads fitted by a quick test (--quick): the short-lead problem case and the v0 setting
 QUICK_LEAD_TIMES = (1, 12)  # hours
+# v2: side of the square block of cells fitted, centred on the focal cell (odd)
+BLOCK_CELLS = 5
+# Block fitted by a v2 quick test (--quick). Not exact, since v2 pools across cells
+QUICK_BLOCK_CELLS = 3
 LEAD_TIMES = range(
     1, constants.HRRR_MAX_LEAD_HOURS + 1
 )  # 1-18 h; lead 0 has no accumulation
