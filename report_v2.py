@@ -1,11 +1,23 @@
-"""Interim report for v2 runs (a block of cells at one lead time).
+"""Reports for v2 runs (a block of cells at one lead time).
 
-The v2 report's metrics and plots are still to be designed, so for now a run saves its scores
-(block, focal cell and each cell), fit health and thinned draws, and writes a short summary
-with the focal cell set against v1.8 at the same lead.
+A run saves everything the report needs (save_run), and the report is written from those saved
+files alone (write_report), so it can be redesigned and rebuilt without refitting:
+
+    results/<v>/scores_<kind>.json        scores (block, focal cell, each cell), fit summary
+    results/<v>/draws_<kind>.npz          thinned draws over the scored window
+    results/<v>/draws_<kind>_seed2.npz    the same with a second predictive seed (same fit)
+    results/<v>/draws_train.npz           thinned in-sample draws over the training window
+    results/<v>/fit/                      the CmdStan output (one CSV per chain); load_fit reloads it
+                                          as a fit, so new predictive draws need no refit
+
+The npz files and fit/ stay local (gitignored). The v2 metrics and plots are still to be chosen, so for
+now the report lists the saved scores, with the focal cell set against v1.8 at the same lead.
 """
 
 import json
+import shutil
+
+import cmdstanpy
 
 import numpy as np
 import pandas as pd
@@ -37,6 +49,48 @@ def _cell_records(scores: dict) -> dict:
     return out
 
 
+def save_run(model, fit, fit_diagnostics, scores, kind, scored_windows, stats,
+             pred, pred_seed2, pred_train, X, y, X_train, y_train) -> None:
+    """Save a run's scores, fit summary, thinned draws and the fit itself."""
+    version = model.model_dir().name
+    out_dir = results.version_dir(version)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    summary = fit_diagnostics.reset_index(names="parameter")
+    meta = {
+        "generated": f"{pd.Timestamp.now():%Y-%m-%d %H:%M}",
+        "watershed": model_config.TARGET_WATERSHED,
+        "train_windows": [[f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in model_config.TRAIN_WINDOWS],
+        "scored_windows": [[f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows],
+        "sampler": stats,
+        "fit_health": {
+            "max_rhat": float(fit_diagnostics["R_hat"].max()),
+            "min_ess_bulk": float(fit_diagnostics["ESS_bulk"].min()),
+            "min_ess_tail": float(fit_diagnostics["ESS_tail"].min()),
+        },
+        "fit_summary": json.loads(summary.to_json(orient="records")),
+        "block": {
+            "cells": pred.sizes["x"] * pred.sizes["y"],
+            "side": pred.sizes["x"],
+            "lead_time_h": [int(h) for h in pred.lead_time.values / np.timedelta64(1, "h")],
+        },
+        "by_cell": _cell_records(scores),
+        "second_seed": report_v1.SECOND_SEED,
+        "report": "v2",
+    }
+    results.write_scores(version, kind, scores, meta)
+    report_v1.save_draws(pred, X, y, out_dir / f"draws_{kind}.npz", model_config.SEED)
+    report_v1.save_draws(pred_seed2, X, y, out_dir / f"draws_{kind}_seed2.npz", model_config.SEED)
+    report_v1.save_draws(pred_train, X_train, y_train, out_dir / "draws_train.npz", model_config.SEED)
+    fit_dir = out_dir / "fit"
+    shutil.rmtree(fit_dir, ignore_errors=True)
+    fit.save_csvfiles(str(fit_dir))
+
+
+def load_fit(version: str) -> cmdstanpy.CmdStanMCMC:
+    """A saved run's fit, usable anywhere the harness takes a fit (e.g. model.predict)."""
+    return cmdstanpy.from_csv(str(results.version_dir(version) / "fit"))
+
+
 def _v1_baseline(lead_h: int):
     """The v1 baseline's focal-cell scores at lead_h, or None if it hasn't been run."""
     path = results.version_dir(V1_BASELINE) / "scores_validation.json"
@@ -50,52 +104,30 @@ def _fmt(v, digits=3):
     return "" if v is None or pd.isna(v) else f"{v:.{digits}g}"
 
 
-def save_interim_report(model, fit_diagnostics, scores, kind, scored_windows, stats, pred, X, y):
-    import model_harness as mh
+def _fmt_windows(windows) -> str:
+    return ", ".join(f"{s} to {e}" for s, e in windows)
 
-    version = model.model_dir().name
+
+def write_report(version: str, kind: str = "validation"):
+    """Write results/<version>/<kind>.md from the run's saved files."""
     out_dir = results.version_dir(version)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    run = json.loads((out_dir / f"scores_{kind}.json").read_text())
     for old in (out_dir / "images").glob(f"*_{kind}.png"):
         old.unlink()
-    generated = pd.Timestamp.now()
-    lead_hours = [int(h) for h in pred.lead_time.values / np.timedelta64(1, "h")]
-    n_cells = pred.sizes["x"] * pred.sizes["y"]
-    worst = {
-        "max_rhat": float(fit_diagnostics["R_hat"].max()),
-        "min_ess_bulk": float(fit_diagnostics["ESS_bulk"].min()),
-        "min_ess_tail": float(fit_diagnostics["ESS_tail"].min()),
-    }
-    cells = _cell_records(scores)
-    meta = {
-        "generated": f"{generated:%Y-%m-%d %H:%M}",
-        "watershed": model_config.TARGET_WATERSHED,
-        "train_windows": [[f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in model_config.TRAIN_WINDOWS],
-        "scored_windows": [[f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows],
-        "sampler": stats,
-        "fit_health": worst,
-        "block": {"cells": n_cells, "side": pred.sizes["x"], "lead_time_h": lead_hours},
-        "by_cell": cells,
-        "report": "v2-interim",
-    }
-    results.write_scores(version, kind, scores, meta)
-    report_v1.save_draws(pred, X, y, out_dir / f"draws_{kind}.npz", model_config.SEED)
+    stats, worst, block, cells = run["sampler"], run["fit_health"], run["block"], run["by_cell"]
 
-    def row(name, df, scale):
-        r = df[df.scale == scale].iloc[0]
-        return [name, _fmt(r.crps_mm), _fmt(r.brier), _fmt(r.heavy_crps_mm), f"{int(r.n):,}",
-                f"{int(r.n_heavy)}", _fmt(r.obs_max_mm), _fmt(r.fcst_largest_mm)]
+    def row(name, s):
+        return [name, _fmt(s["crps_mm"]), _fmt(s["brier"]), _fmt(s["heavy_crps_mm"]), f"{s['n']:,}",
+                f"{s['n_heavy']}", _fmt(s["obs_max_mm"]), _fmt(s["fcst_largest_mm"])]
 
     header = ["forecast", "CRPS (mm)", "Brier", "heavy-rain CRPS (mm)", "hours", "heavy hours",
               "obs max (mm)", "largest draw (mm)"]
     names = {"model": version, "hrrr": "raw HRRR", "climatology": "climatology"}
-    block_rows = [row(names[w], df, "domain") for w, df in scores.items()]
-    focal_rows = [row(names[w], df, "focal") for w, df in scores.items()]
+    block_rows = [row(names[w], s) for w, s in run["scores"]["domain"].items()]
+    focal_rows = [row(names[w], s) for w, s in run["scores"]["focal"].items()]
     base = _v1_baseline(model_config.FOCAL_LEAD_TIME)
     if base:
-        focal_rows.insert(1, [V1_BASELINE, _fmt(base["crps_mm"]), _fmt(base["brier"]),
-                              _fmt(base["heavy_crps_mm"]), f"{base['n']:,}", f"{base['n_heavy']}",
-                              _fmt(base["obs_max_mm"]), _fmt(base["fcst_largest_mm"])])
+        focal_rows.insert(1, row(V1_BASELINE, base))
 
     clim = {(c["east"], c["north"]): c for c in cells["climatology"]}
     cell_rows = []
@@ -108,19 +140,19 @@ def save_interim_report(model, fit_diagnostics, scores, kind, scored_windows, st
         ])
 
     notes = results._load_notes()["versions"].get(version, {})
-    side = pred.sizes["x"]
+    side = block["side"]
     sections = [f"# {version} {kind} report", "[← All results](../README.md)"]
     if notes.get("description"):
         sections.append(f"**{notes['description']}.** {notes.get('takeaways', '')}".strip())
     sections += [
         "*Interim report. The v2 metrics and plots are still to be chosen, so this page lists the "
         "saved scores only.*",
-        f"Generated {generated:%Y-%m-%d %H:%M}. Fitted on {mh._fmt_windows(model_config.TRAIN_WINDOWS)} "
+        f"Generated {run['generated']}. Fitted on {_fmt_windows(run['train_windows'])} "
         f"over a {side} x {side} block of cells around the focal cell at lead "
-        f"{', '.join(map(str, lead_hours))} h; scored on {mh._fmt_windows(scored_windows)}.",
+        f"{', '.join(map(str, block['lead_time_h']))} h; scored on {_fmt_windows(run['scored_windows'])}.",
         "## Fit health",
         f"Worst R-hat {worst['max_rhat']:.4f}, smallest bulk ESS {worst['min_ess_bulk']:.0f} and tail "
-        f"ESS {worst['min_ess_tail']:.0f} across {len(fit_diagnostics) - 1} parameters. "
+        f"ESS {worst['min_ess_tail']:.0f} across {len(run.get('fit_summary', [None])) - 1} parameters. "
         f"{stats['divergences']} divergences, {stats['max_treedepth_draws']} draws at the max tree depth, "
         f"{stats['leapfrog_per_draw']:g} leapfrog steps per draw. Fit {stats.get('fit_seconds', 0) / 60:.0f} min, "
         f"predict {stats.get('predict_seconds', 0) / 60:.1f} min.",
@@ -129,7 +161,7 @@ def save_interim_report(model, fit_diagnostics, scores, kind, scored_windows, st
         "for comparison. Lower is better.",
         results._table(header, focal_rows),
         "## Whole block",
-        f"All {n_cells} cells pooled.",
+        f"All {block['cells']} cells pooled.",
         results._table(header, block_rows),
         "## Appendix",
         "<details><summary>Scores by cell</summary>",

@@ -18,3 +18,5 @@ results/*/images/*_quick.png
 
 # Thinned predictive draws (report_v1) stay local
 results/*/draws_*.npz
+# Saved CmdStan fits (report_v2) stay local
+results/*/fit/
