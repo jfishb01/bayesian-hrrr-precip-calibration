@@ -1,6 +1,6 @@
 # v1: Reliability
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md)
+[← All results](../README.md) · [example paths](example_paths.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md)
 
 ## Validation
 
@@ -28,6 +28,10 @@
 
 ![v1.6 Reliability](../v1.6/images/reliability_validation.png)
 
+### [v1.7](../v1.7/validation.md)
+
+![v1.7 Reliability](../v1.7/images/reliability_validation.png)
+
 ## Prior
 
 ### [v1.4](../v1.4/prior.md)
@@ -41,3 +45,7 @@
 ### [v1.6](../v1.6/prior.md)
 
 ![v1.6 Reliability](../v1.6/images/reliability_prior.png)
+
+### [v1.7](../v1.7/prior.md)
+
+![v1.7 Reliability](../v1.7/images/reliability_prior.png)

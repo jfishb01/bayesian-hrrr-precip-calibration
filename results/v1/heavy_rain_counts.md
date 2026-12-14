@@ -1,6 +1,6 @@
 # v1: Heavy rain counts
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [reliability](reliability.md)
+[← All results](../README.md) · [example paths](example_paths.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [reliability](reliability.md)
 
 ## Validation
 
@@ -28,6 +28,10 @@
 
 ![v1.6 Heavy rain counts](../v1.6/images/heavy_rain_counts_validation.png)
 
+### [v1.7](../v1.7/validation.md)
+
+![v1.7 Heavy rain counts](../v1.7/images/heavy_rain_counts_validation.png)
+
 ## Prior
 
 ### [v1.4](../v1.4/prior.md)
@@ -41,3 +45,7 @@
 ### [v1.6](../v1.6/prior.md)
 
 ![v1.6 Heavy rain counts](../v1.6/images/heavy_rain_counts_prior.png)
+
+### [v1.7](../v1.7/prior.md)
+
+![v1.7 Heavy rain counts](../v1.7/images/heavy_rain_counts_prior.png)

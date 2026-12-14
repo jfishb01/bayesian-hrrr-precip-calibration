@@ -58,3 +58,6 @@ versions:
   v1.6:
     description: Modifies v1.5 to set the sd of the gamma amount to c * m^p, with p fitted at each lead instead of fixed at 0.5
     takeaways: Best scores in the group (CRPS 0.195 mm, Brier 0.0876, heavy-rain CRPS 0.0318). p is 1.0-1.1 at every lead, so the spread grows in proportion to the mean as in the lognormal, but with the gamma's lighter tail. The largest draw is 211 mm vs 564 mm for v1.4 and 30 mm for v1.5. The typical max is realistic at 1 h (35 mm vs 25.8 mm observed) but low at 6-18 h (14-18 mm). Fitting p roughly doubled the leapfrog steps per draw (31 vs 15) and the fit takes 8 minutes vs 4 for v1.4
+  v1.7:
+    description: v1.6 fitted at every lead time from 1 to 18 h instead of six of them
+    takeaways: The model beats raw HRRR and climatology at every lead, with CRPS rising from 0.161 mm at 1 h to 0.221 mm at 18 h. Scores at the shared leads match v1.6, as expected without pooling. The fit takes 23 minutes for 180 parameters with no divergences. Each hour is drawn independently, so draws jump around from one hour to the next. The lag-1 correlation of the draws is 0.22 vs 0.57 observed, and the chance that a wet hour is followed by another is 0.29 vs 0.61 (see the example paths)

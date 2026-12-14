@@ -139,24 +139,41 @@ def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
             + [""] * score_cols
             + [gnote.get("takeaways", ""), ""]
         )
-        # Every version in a group is scored on the same forecasts, so any one gives the baseline.
-        base = next((validation[v] for v in members if v in validation), None)
-        if base:
-            hrrr = base["scores"]["domain"]["hrrr"]
-            cells = [_fmt(hrrr["brier"]), _fmt(hrrr["crps_mm"])]
-            if heavy:
-                cells.append(_fmt(hrrr["heavy_crps_mm"]))
-            cells += [
-                _fmt(hrrr.get("obs_max_mm")),
-                _fmt(hrrr.get("fcst_max_mm")),
-                _fmt(hrrr.get("fcst_largest_mm")),
-            ]
-            rows.append(
-                ["*HRRR baseline*", f"*Raw HRRR forecast on the {g} scoring set*"]
-                + [f"*{c}*" for c in cells]
-                + ["", ""]
-            )
-        for v in reversed(members):
+        # A baseline row heads each run of versions scored on the same forecasts (same count).
+        # Usually that is the whole group; v1.7 onwards add lead times, so v1 has two.
+        def scoring_set(v):
+            run = validation.get(v)
+            return run["scores"]["domain"]["hrrr"].get("n") if run else None
+
+        ordered = list(reversed(members))
+        last_key = None
+        for v in ordered:
+            key = scoring_set(v)
+            if key is not None and key != last_key:
+                last_key = key
+                same = [u for u in ordered if scoring_set(u) == key]
+                hrrr = validation[v]["scores"]["domain"]["hrrr"]
+                cells = [_fmt(hrrr["brier"]), _fmt(hrrr["crps_mm"])]
+                if heavy:
+                    cells.append(_fmt(hrrr["heavy_crps_mm"]))
+                cells += [
+                    _fmt(hrrr.get("obs_max_mm")),
+                    _fmt(hrrr.get("fcst_max_mm")),
+                    _fmt(hrrr.get("fcst_largest_mm")),
+                ]
+                sets = {scoring_set(u) for u in members} - {None}
+                where = (
+                    f"the {g} scoring set"
+                    if len(sets) == 1
+                    else f"the scoring set of {same[-1]}"
+                    + (f"-{same[0]}" if len(same) > 1 else "")
+                    + f" ({key:,} forecasts)"
+                )
+                rows.append(
+                    ["*HRRR baseline*", f"*Raw HRRR forecast on {where}*"]
+                    + [f"*{c}*" for c in cells]
+                    + ["", ""]
+                )
             vnote = notes["versions"].get(v, {})
             run = validation.get(v)
             m = run["scores"]["domain"]["model"] if run else {}
