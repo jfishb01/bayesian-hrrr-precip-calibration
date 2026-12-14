@@ -1,5 +1,9 @@
 import argparse
+import subprocess
+import time
+import tempfile
 from pathlib import Path
+import cmdstanpy
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -12,6 +16,7 @@ import model_config
 from pandera.typing.xarray import Dataset
 
 import results
+import report_v1
 from models.base_model import PrecipitationForecastModel
 from datatypes import ForecastVariables, Observations, Predictions
 
@@ -53,6 +58,11 @@ def _score_ensemble(
       (the CRPS of max(forecast, t) against max(observed, t)). It scores every hour, so unlike a
       CRPS over observed wet hours only, it doesn't reward forecasting more rain than falls.
     - n, n_wet, n_heavy: scored hours, observed wet hours, observed hours above heavy_threshold_mm.
+    - obs_max_mm: largest observed hourly amount.
+    - fcst_max_mm, fcst_max_lo_mm, fcst_max_hi_mm: median and 5-95% range across members of each
+      member's largest amount, comparable to obs_max_mm for a model's draws (each draw is one
+      plausible set of hours). Not meaningful for climatology, whose members are single hours.
+    - fcst_largest_mm: largest amount in any member.
 
     Scores are computed at three scales, one row each:
     - "focal": model_config's focal cell at its focal lead time (the deep-dive case study)
@@ -83,6 +93,17 @@ def _score_ensemble(
             m = subset(mask)
             return m.sum(dim=[d for d in m.dims if d not in (preserve_dims or [])])
 
+        def largest(da):
+            # max over everything except preserve_dims and the members
+            da = subset(da)
+            keep = (*(preserve_dims or []), MEMBER_DIM)
+            return da.max(dim=[d for d in da.dims if d not in keep])
+
+        member_max = largest(fcst)
+
+        def member_quantile(q):
+            return member_max.quantile(q, dim=MEMBER_DIM).drop_vars("quantile")
+
         return dict(
             brier=brier_score(
                 subset(fcst_prob_rain), subset(obs_rain), preserve_dims=preserve_dims
@@ -92,6 +113,11 @@ def _score_ensemble(
             n=count(valid),
             n_wet=count(wet),
             n_heavy=count(heavy),
+            obs_max_mm=largest(obs),
+            fcst_max_mm=member_quantile(0.5),
+            fcst_max_lo_mm=member_quantile(0.05),
+            fcst_max_hi_mm=member_quantile(0.95),
+            fcst_largest_mm=member_max.max(MEMBER_DIM),
         )
 
     def _row(scores, lead_time_h, **sel):
@@ -122,6 +148,139 @@ def _score_ensemble(
         )
     rows.append(dict(scale="domain", **_row(_scores(None), pd.NA)))
     return pd.DataFrame(rows).astype({"lead_time_h": "Int64"})
+
+
+TAIL_COUNT_THRESHOLDS_MM = (7.6, 15, 25)
+
+
+def tail_table(pred: Dataset[Predictions], y: Dataset[Observations]) -> pd.DataFrame:
+    """Heavy-rain calibration of a model's draws at each lead time.
+
+    - obs > t / model > t: observed hours above t mm, and the model's mean count across draws.
+    - obs > q95 / q99: among observed wet hours, the share above the model's 95th / 99th
+      percentile of its wet draws for that hour. A calibrated amount tail gives 0.05 / 0.01;
+      more means the tail is too light, less that it is too heavy.
+    """
+    fcst, obs, valid = _pair_with_observations(model_forecast(pred), y)
+    rain = model_config.RAIN_THRESHOLD_MM
+    rows = []
+    for lead in fcst.lead_time.values:
+        f = fcst.sel(lead_time=lead).values.reshape(fcst.sizes[MEMBER_DIM], -1)
+        o = obs.sel(lead_time=lead).values.ravel()
+        ok = valid.sel(lead_time=lead).values.ravel()
+        f, o = f[:, ok], o[ok]
+        row = {"lead (h)": int(lead / np.timedelta64(1, "h"))}
+        for t in TAIL_COUNT_THRESHOLDS_MM:
+            row[f"obs > {t:g}"] = int((o > t).sum())
+            row[f"model > {t:g}"] = round(float((f > t).sum(axis=1).mean()), 1)
+        wet = o >= rain
+        wet_draws = np.where(f[:, wet] >= rain, f[:, wet], np.nan)
+        for q in (95, 99):
+            # Hours where no draw is wet have no wet percentile; they count as above it.
+            with np.errstate(all="ignore"):
+                pct = np.nanpercentile(wet_draws, q, axis=0)
+            row[f"obs > q{q}"] = round(float(np.mean(~(o[wet] <= pct))), 3)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+ACCUMULATION_HOURS = (3, 6)
+
+
+def _consecutive_leads(fcst: xr.DataArray) -> np.ndarray:
+    """The forecast's lead times in hours, or an empty array unless they are consecutive."""
+    hours = (fcst.lead_time.values / np.timedelta64(1, "h")).astype(int)
+    return hours if len(hours) >= 3 and np.all(np.diff(hours) == 1) else np.array([], int)
+
+
+def path_tables(
+    pred: Dataset[Predictions], X: Dataset[ForecastVariables], y: Dataset[Observations]
+) -> dict:
+    """How the draws behave across consecutive lead times (one forecast run's hours in a row),
+    which per-hour scores can't see. Empty unless the leads are consecutive.
+
+    - Persistence: correlation of log1p amounts between consecutive hours of the same run, and
+      the chance the next hour is wet given this one is, for the observations and the draws.
+    - Totals: CRPS of non-overlapping 3 h and 6 h totals over the run's hours, for raw HRRR and
+      the model. Draws that jump independently from hour to hour make totals too narrow.
+    """
+    # 1000 draws are plenty for these and keep memory down
+    fcst, obs, valid = _pair_with_observations(model_forecast(pred).isel({MEMBER_DIM: slice(0, 1000)}), y)
+    if len(_consecutive_leads(fcst)) == 0:
+        return {}
+    hrrr = baseline_forecast(match_baseline(X, pred)).sel(lead_time=fcst.lead_time).where(valid)
+    rain = model_config.RAIN_THRESHOLD_MM
+    a, b = slice(None, -1), slice(1, None)
+
+    def persistence(da):
+        now, nxt = da.isel(lead_time=a).values, da.isel(lead_time=b).values
+        both = ~np.isnan(now) & ~np.isnan(nxt)
+        # Pool over runs, cells and (for the model) draws
+        corr = np.corrcoef(np.log1p(now[both]), np.log1p(nxt[both]))[0, 1]
+        wet_now = (now >= rain) & both
+        return corr, float(((nxt >= rain) & wet_now).sum() / wet_now.sum())
+
+    rows = []
+    for name, da in (("Observed", obs), ("Model draws", fcst)):
+        corr, p_wet = persistence(da)
+        rows.append({"": name, "lag-1 correlation": round(float(corr), 3), "P(wet next | wet)": round(p_wet, 3)})
+    persist = pd.DataFrame(rows)
+
+    rows = []
+    for hours in ACCUMULATION_HOURS:
+        n_blocks = fcst.sizes["lead_time"] // hours
+        if n_blocks == 0:
+            continue
+        block = xr.DataArray(np.repeat(np.arange(n_blocks), hours), dims="lead_time")
+        keep = slice(0, n_blocks * hours)
+
+        def totals(da):
+            da = da.isel(lead_time=keep)
+            # A block counts only if every hour in it is valid
+            return da.assign_coords(block=block).groupby("block").sum(skipna=False)
+
+        o, f, h = totals(obs), totals(fcst), totals(hrrr)
+        ok = o.notnull() & f.notnull().all(MEMBER_DIM)
+        crps = lambda e: float(
+            crps_for_ensemble(e.where(ok), o.where(ok), ensemble_member_dim=MEMBER_DIM, method="ecdf")
+        )
+        rows.append(
+            {
+                "total": f"{hours} h",
+                "blocks": int(ok.sum()),
+                "obs > 25 mm": int((o.where(ok) > 25).sum()),
+                "CRPS HRRR (mm)": round(crps(h), 4),
+                "CRPS model (mm)": round(crps(f), 4),
+            }
+        )
+    return {"persistence": persist, "totals": pd.DataFrame(rows)}
+
+
+def plot_example_paths(pred: Dataset[Predictions], y: Dataset[Observations], n_draws: int = 6):
+    """A few of the model's draws across lead times for the run with the most observed rain at
+    the focal cell, against the observations. None unless the leads are consecutive."""
+    fcst, obs, _ = _pair_with_observations(
+        PrecipitationForecastModel.filter_focal_cell(model_forecast(pred)), y
+    )
+    fcst, obs = (a.squeeze(["y", "x"], drop=True) for a in (fcst, obs))
+    hours = _consecutive_leads(fcst)
+    if len(hours) == 0:
+        return None
+    run = int(obs.sum("lead_time").argmax())
+    o, f = obs.isel(init_time=run), fcst.isel(init_time=run)
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    rng = np.random.default_rng(0)
+    for i, m in enumerate(rng.choice(f.sizes[MEMBER_DIM], n_draws, replace=False)):
+        ax.plot(hours, f.isel({MEMBER_DIM: m}).values, color="tab:blue", alpha=0.5, lw=1,
+                label="Model draws" if i == 0 else None)
+    ax.plot(hours, f.median(MEMBER_DIM).values, color="tab:blue", lw=2.5, label="Model median")
+    ax.plot(hours, o.values, color="black", lw=2, marker="o", ms=3, label="Observed")
+    init = pd.Timestamp(fcst.init_time.values[run])
+    ax.set(xlabel="Lead time (h)", ylabel="Hourly precipitation (mm)",
+           title=f"Example draws across lead times, run {init:%Y-%m-%d %H}Z (focal cell)")
+    ax.legend()
+    fig.tight_layout()
+    return fig
 
 
 def baseline_forecast(X: Dataset[ForecastVariables]) -> xr.DataArray:
@@ -187,6 +346,22 @@ def score_table(scores: dict, scale: str = "domain") -> pd.DataFrame:
                 "model skill": 1 - model / clim,
             }
         )
+    return pd.DataFrame(out)
+
+
+def max_table(scores: dict, scale: str = "domain") -> pd.DataFrame:
+    """Largest hourly amounts: observed, then each forecast's typical largest value (median and
+    5-95% range across members of each member's max) and its single largest value."""
+    row = {who: df[df.scale == scale].iloc[0] for who, df in scores.items()}
+    out = [{"": "Observed", "typical max (mm)": f"{row['model']['obs_max_mm']:.3g}", "largest (mm)": ""}]
+    for who, label in (("hrrr", "Raw HRRR"), ("model", "Model"), ("climatology", "Climatology")):
+        r = row[who]
+        typical = (
+            "" if who == "climatology"
+            else f"{r['fcst_max_mm']:.3g} ({r['fcst_max_lo_mm']:.3g}-{r['fcst_max_hi_mm']:.3g})"
+            if who == "model" else f"{r['fcst_max_mm']:.3g}"
+        )
+        out.append({"": label, "typical max (mm)": typical, "largest (mm)": f"{r['fcst_largest_mm']:.3g}"})
     return pd.DataFrame(out)
 
 
@@ -708,15 +883,92 @@ def plot_parameter_posteriors(fit, param_names, ncols: int = 4):
     return fig
 
 
-def run_fit_diagnostics(fit):
-    """Check the fit diagnostics of a CmdStanPy fit object.
+def plot_parameters_by_lead(fit, param_names, lead_hours):
+    """Posterior median and 90% interval of each per-lead parameter against lead time. A parameter
+    is per-lead when its first dimension has one entry per lead; a matrix parameter (lead, k) gets
+    one line per column. Returns None if no parameter is per-lead."""
+    series = []
+    for name in param_names:
+        draws = fit.stan_variable(name)
+        if draws.ndim < 2 or draws.shape[1] != len(lead_hours):
+            continue
+        cols = draws.reshape(len(draws), len(lead_hours), -1)
+        for k in range(cols.shape[2]):
+            label = name if cols.shape[2] == 1 else f"{name}[, {k + 1}]"
+            series.append((label, cols[:, :, k]))
+    if not series:
+        return None
+    ncols = min(3, len(series))
+    nrows = -(-len(series) // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(4 * ncols, 2.8 * nrows), squeeze=False
+    )
+    for ax, (label, d) in zip(axes.flat, series):
+        lo, med, hi = np.quantile(d, [0.05, 0.5, 0.95], axis=0)
+        ax.fill_between(lead_hours, lo, hi, color="tab:blue", alpha=0.25)
+        ax.plot(lead_hours, med, "o-", color="tab:blue")
+        ax.set_title(label, fontsize=10)
+        ax.set_xlabel("Lead time (h)")
+        ax.set_xticks(lead_hours)
+    for ax in axes.flat[len(series) :]:
+        ax.axis("off")
+    fig.suptitle("Per-lead parameters: posterior median and 90% interval")
+    fig.tight_layout()
+    return fig
+
+
+def by_lead_table(scores: dict) -> pd.DataFrame:
+    """One row per lead time: observed wet and heavy hours, each score for climatology, raw HRRR
+    and the model, and the model's typical max against the observed max."""
+    by = {w: df[df.scale == "domain_by_lead"].set_index("lead_time_h") for w, df in scores.items()}
+    out = pd.DataFrame(index=by["model"].index)
+    out["wet h"] = by["model"]["n_wet"]
+    out["heavy h"] = by["model"]["n_heavy"]
+    for key, label in (("brier", "Brier"), ("crps_mm", "CRPS"), ("heavy_crps_mm", "heavy CRPS")):
+        for who, short in (("climatology", "clim"), ("hrrr", "HRRR"), ("model", "model")):
+            out[f"{label} {short}"] = by[who][key].map(lambda v: f"{v:.3g}")
+    m = by["model"]
+    out["obs max"] = m["obs_max_mm"].map(lambda v: f"{v:.3g}")
+    out["model max"] = [
+        f"{a:.3g} ({b:.3g}-{c:.3g})"
+        for a, b, c in zip(m["fcst_max_mm"], m["fcst_max_lo_mm"], m["fcst_max_hi_mm"])
+    ]
+    return out.rename_axis("lead (h)").reset_index()
+
+
+def _parameter_summary(fit, params) -> pd.DataFrame:
+    """fit.summary() restricted to the model parameters and lp__.
+
+    stansummary over every column (including Y_rep for each row) is slow, so only the parameter
+    columns are summarized.
+    """
+    columns = [c for c in fit.column_names if c.split("[")[0] in params]
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "summary.csv"
+        subprocess.run(
+            [str(Path(cmdstanpy.cmdstan_path()) / "bin" / "stansummary")]
+            + fit.runset.csv_files
+            + ["--percentiles=5,50,95", "--sig_figs=6", f"--csv_filename={out}"]
+            + ["-i"]
+            + columns,
+            check=True,
+            capture_output=True,
+        )
+        summary = pd.read_csv(out, index_col=0, comment="#", float_precision="high")
+    summary.index.name = None
+    # Drop sampler columns (accept_stat__, etc.) but keep lp__, as fit.summary() does
+    return summary[[i == "lp__" or not i.endswith("__") for i in summary.index]]
+
+
+def run_fit_diagnostics(fit, params):
+    """Check the fit diagnostics of a CmdStanPy fit object over the model parameters.
 
     Raises an AssertionError if any of the following conditions are not met:
     - R-hat < 1.01 for all parameters
     - ESS_bulk > 400 for all parameters
     - ESS_tail > 400 for all parameters
     """
-    summary = fit.summary()
+    summary = _parameter_summary(fit, params)
     print(summary)
     worst_rhat = summary["R_hat"].max()
     worst_ess_bulk = summary["ESS_bulk"].min()
@@ -758,13 +1010,38 @@ def _markdown_table(
     return "\n".join(lines)
 
 
+def _fmt_windows(windows) -> str:
+    return ", ".join(
+        f"{pd.Timestamp(s):%Y-%m-%d} to {pd.Timestamp(e):%Y-%m-%d}" for s, e in windows
+    )
+
+
+def sampler_stats(fit, timings: dict) -> dict:
+    """Sampler cost and health: leapfrog steps per draw (a jump flags bad geometry), divergences,
+    draws at the max tree depth, CmdStan's slowest chain time and the run's wall-clock steps."""
+    mv = fit.method_variables()
+    stats = {
+        "leapfrog_per_draw": round(float(mv["n_leapfrog__"].mean()), 1),
+        "divergences": int(mv["divergent__"].sum()),
+        "max_treedepth_draws": int(np.sum(fit.max_treedepths))
+        if fit.max_treedepths is not None
+        else 0,
+        "chain_seconds": round(max(t["total"] for t in fit.time)),
+    }
+    stats.update({f"{k}_seconds": round(v) for k, v in timings.items()})
+    return stats
+
+
 def save_report(
     model: PrecipitationForecastModel,
     fit_diagnostics: pd.DataFrame,
     scores: dict,
     figures: dict,
     kind: str,
-    scored_window: Tuple[object, object],
+    scored_windows: list,
+    stats: dict,
+    tail_tables: dict,
+    paths: dict,
 ) -> Path:
     """Write the fit diagnostics, scores and figures to results/<version>/<kind>.md, plus the
     scores to results/<version>/scores_<kind>.json, so results can be reviewed without refitting.
@@ -774,8 +1051,8 @@ def save_report(
 
     The diagnostics table lists only lp__ and the parameters block (not transformed parameters or
     generated quantities, which have a row per data point), preceded by the worst R-hat and ESS
-    across every quantity. kind names the report ("prior" or "validation") and scored_window is
-    the (start, end) of the data the scores and plots use. figures maps a short name (e.g. "focal_cell") to a matplotlib figure, or
+    across every quantity. kind names the report ("prior", "validation" or "test") and
+    scored_windows lists the (start, end) windows of the data the scores and plots use. figures maps a short name (e.g. "focal_cell") to a matplotlib figure, or
     None to note that it was skipped; each becomes a section with images/<name>_<kind>.png.
     Overwrites earlier runs of the same kind.
     Returns the report's path.
@@ -789,7 +1066,7 @@ def save_report(
         fit_diagnostics.index.str.split("[").str[0].isin(params)
     ]
     worst = (
-        f"Across all {len(fit_diagnostics)} quantities: max R-hat {fit_diagnostics['R_hat'].max():.4f}, "
+        f"Across all {len(fit_diagnostics) - 1} parameters and lp__: max R-hat {fit_diagnostics['R_hat'].max():.4f}, "
         f"min ESS_bulk {fit_diagnostics['ESS_bulk'].min():.0f}, min ESS_tail {fit_diagnostics['ESS_tail'].min():.0f}."
     )
     generated = pd.Timestamp.now()
@@ -797,10 +1074,19 @@ def save_report(
         f"# {version} {kind} report",
         "[← All results](../README.md)",
         f"Generated {generated:%Y-%m-%d %H:%M}, watershed {model_config.TARGET_WATERSHED}. "
-        f"Fitted on {model_config.TRAIN_WINDOW_START:%Y-%m-%d} to {model_config.TRAIN_WINDOW_END:%Y-%m-%d}; "
-        f"scores and plots on {pd.Timestamp(scored_window[0]):%Y-%m-%d} to {pd.Timestamp(scored_window[1]):%Y-%m-%d}.",
+        f"Fitted on {_fmt_windows(model_config.TRAIN_WINDOWS)}; "
+        f"scores and plots on {_fmt_windows(scored_windows)}.",
         "## Fit diagnostics",
         worst,
+        f"Sampler: {stats['leapfrog_per_draw']:g} leapfrog steps per draw on average, "
+        f"{stats['divergences']} divergences, {stats['max_treedepth_draws']} draws at the max "
+        f"tree depth. Slowest chain {stats['chain_seconds']} s. Wall clock "
+        + ", ".join(
+            f"{k.removesuffix('_seconds').replace('_', ' ')} {v} s"
+            for k, v in stats.items()
+            if k.endswith("_seconds") and k != "chain_seconds"
+        )
+        + ".",
         _markdown_table(param_rows.rename_axis("quantity"), index=True),
         "## Scores",
         "Lower scores are better. Skill is against climatology (every training hour at the cell as "
@@ -822,7 +1108,40 @@ def save_report(
             f"{row['n']:.0f} forecasts: {row['n_wet']:.0f} wet hours (>= {model_config.RAIN_THRESHOLD_MM:g} mm), "
             f"{row['n_heavy']:.0f} heavy-rain hours (> {model_config.HEAVY_RAIN_THRESHOLD_MM:g} mm).",
             _markdown_table(score_table(scores, scale), float_format="{:.3g}"),
+            "Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's "
+            "largest hour, comparable to the observed max; largest is the biggest value in any draw "
+            "(for climatology, the wettest training hour).",
+            _markdown_table(max_table(scores, scale)),
         ]
+    if kind != "prior":
+        sections += model.report_sections()
+    by_lead = scores["model"][scores["model"].scale == "domain_by_lead"]
+    if len(by_lead) > 1:
+        sections += [
+            "### By lead time",
+            "Scores at each lead time (lower is better; CRPS in mm). Model max is the median "
+            "(5-95% range) of each draw's largest hour, to compare with the observed max.",
+            _markdown_table(by_lead_table(scores)),
+        ]
+    if paths:
+        sections += [
+            "### Across lead times",
+            "How the draws behave across one run's consecutive hours, which the per-hour scores "
+            "above can't see. Persistence compares how strongly consecutive hours are linked in the "
+            "draws and in the observations; totals scores non-overlapping 3 h and 6 h totals.",
+            _markdown_table(paths["persistence"]),
+            _markdown_table(paths["totals"]),
+        ]
+    if tail_tables:
+        sections += [
+            "### Heavy-rain calibration by lead time",
+            "Observed hours above each threshold against the model's mean count across draws, "
+            "and the share of observed wet hours above the model's 95th and 99th percentile of "
+            "its wet draws (0.05 and 0.01 if the amount tail is calibrated; more means too light, "
+            "less too heavy).",
+        ]
+        for window, table in tail_tables.items():
+            sections += [f"**{window}**", _markdown_table(table)]
     for name, fig in figures.items():
         title = name.replace("_", " ").capitalize()
         sections.append(f"## {title}")
@@ -841,11 +1160,15 @@ def save_report(
         {
             "generated": f"{generated:%Y-%m-%d %H:%M}",
             "watershed": model_config.TARGET_WATERSHED,
-            "train_window": [
-                f"{model_config.TRAIN_WINDOW_START:%Y-%m-%d}",
-                f"{model_config.TRAIN_WINDOW_END:%Y-%m-%d}",
+            "train_windows": [
+                [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in model_config.TRAIN_WINDOWS
             ],
-            "scored_window": [f"{pd.Timestamp(t):%Y-%m-%d}" for t in scored_window],
+            "scored_windows": [
+                [f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows
+            ],
+            "sampler": stats,
+            "tail": {w: t.to_dict("records") for w, t in tail_tables.items()},
+            "paths": {k: t.to_dict("records") for k, t in paths.items()},
         },
     )
     print(f"Saved report to {report_path}")
@@ -855,35 +1178,50 @@ def save_report(
 def main(
     model_name: str,
     use_prior_predictive: bool = False,
-    validation_start=model_config.VALIDATION_WINDOW_START,
-    validation_end=model_config.VALIDATION_WINDOW_END,
+    test: bool = False,
     assume_downloaded: bool = True,
+    quick: bool = False,
 ):
     """Fit the model on the training window, write a report to results/<version>/ and rebuild
     the results index.
 
-    Posterior (default): fit on the training window, then predict the validation window from the
-    fit without refitting; scores and plots use the validation window (report_validation.md).
+    Posterior (default): fit on the training windows, then predict the validation windows from
+    the fit without refitting; scores and plots use the validation windows (validation.md).
+    test=True scores the held-out test windows instead (test.md); run it only for final models.
     Prior predictive (use_prior_predictive=True): sample the priors alone; scores and plots use
     the training window (report_prior.md), since there is no fit to validate.
     """
     model = PrecipitationForecastModel.from_version(model_name)
+    if quick:
+        # Exact for models with no pooling across leads; scored on the full validation window.
+        model.restrict_leads(model_config.QUICK_LEAD_TIMES)
+    t_start = time.perf_counter()
+    timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
+    t = time.perf_counter()
     if use_prior_predictive:
         fit, pred = model.run_prior_predictive(X_train, y_train, seed=model_config.SEED)
+        timings["fit"] = time.perf_counter() - t
         X, y, kind = X_train, y_train, "prior"
-        scored_window = (model_config.TRAIN_WINDOW_START, model_config.TRAIN_WINDOW_END)
+        scored_windows = model_config.TRAIN_WINDOWS
     else:
         fit, pred_train = model.run_posterior_predictive(
             X_train, y_train, seed=model_config.SEED
         )
-        X, y = model.load_data(
-            validation_start, validation_end, assume_downloaded=assume_downloaded
+        # Fit includes any starting-value search, sampling and the in-sample predictive draws.
+        timings["fit"] = time.perf_counter() - t
+        kind = "test" if test else "quick" if quick else "validation"
+        scored_windows = (
+            model_config.TEST_WINDOWS if test else model_config.VALIDATION_WINDOWS
         )
+        X, y = model.load_data(scored_windows, assume_downloaded=assume_downloaded)
+        t = time.perf_counter()
         pred = model.predict(fit, X_train, X, y, seed=model_config.SEED)
-        kind, scored_window = "validation", (validation_start, validation_end)
+        timings["predict"] = time.perf_counter() - t
 
-    fit_diagnostics = run_fit_diagnostics(fit)
+    fit_diagnostics = run_fit_diagnostics(
+        fit, model.stan_model().src_info()["parameters"]
+    )
 
     def forecasts(pred, X):
         # All three on exactly the forecasts the model predicted.
@@ -899,8 +1237,15 @@ def main(
         "hrrr": _score_ensemble(scored["Raw HRRR"], y),
         "climatology": _score_ensemble(scored["Climatology"], y),
     }
+    if report_v1.uses_v1_report(model.model_dir().name) and kind != "prior":
+        del scored
+        _run_v1_report(model, fit, fit_diagnostics, scores, pred, pred_train, X, y, X_train, y_train,
+                       kind, scored_windows, timings, t_start)
+        results.build_index()
+        return
+
     count_windows = {f"{kind.capitalize()} window": (scored, y)}
-    if kind == "validation":
+    if kind != "prior":
         # In-sample counts too: overprediction there as well points at the model's shape, not
         # at a difference between years.
         count_windows["Training window (in-sample)"] = (
@@ -916,11 +1261,62 @@ def main(
         ),
         "heavy_rain_counts": plot_heavy_rain_counts(count_windows),
     }
-    if kind == "validation":
+    if (example := plot_example_paths(pred, y)) is not None:
+        figures["example_paths"] = example
+    if kind != "prior":
         params = model.stan_model().src_info()["parameters"]
         figures["parameter_posteriors"] = plot_parameter_posteriors(fit, params)
-    save_report(model, fit_diagnostics, scores, figures, kind, scored_window)
+        lead_hours = (pred.lead_time.values / np.timedelta64(1, "h")).astype(int)
+        if len(lead_hours) > 1:
+            figures["parameters_by_lead"] = plot_parameters_by_lead(
+                fit, params, lead_hours
+            )
+    tail_tables = {f"{kind.capitalize()} window": tail_table(pred, y)}
+    if kind != "prior":
+        tail_tables["Training window (in-sample)"] = tail_table(pred_train, y_train)
+    timings["total"] = time.perf_counter() - t_start
+    save_report(
+        model, fit_diagnostics, scores, figures, kind, scored_windows,
+        sampler_stats(fit, timings), tail_tables, path_tables(pred, X, y),
+    )
     results.build_index()
+
+
+def _run_v1_report(model, fit, fit_diagnostics, scores, pred, pred_train, X, y, X_train, y_train,
+                   kind, scored_windows, timings, t_start):
+    """The v1 layout (report_v1): fewer plots, extremes on a second seed, thinned draws saved."""
+    obs_max = float(scores["model"].set_index("scale").loc["domain", "obs_max_mm"])
+    threshold = 2 * obs_max
+    extremes = {"threshold_mm": threshold, "by_lead": report_v1.lead_extremes(pred, y, threshold)}
+    lags = report_v1.lag_correlations(pred, y)
+    out_dir = results.version_dir(model.model_dir().name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report_v1.save_draws(pred, X, y, out_dir / f"draws_{kind}.npz", model_config.SEED)
+    figures = {
+        "reliability": plot_reliability(pred, match_baseline(X, pred), y),
+        "exceedance_calibration": plot_exceedance_calibration(pred, match_baseline(X, pred), y),
+        "example_paths": plot_example_paths(pred, y),
+    }
+    tail_tables = {
+        f"{kind.capitalize()} window": tail_table(pred, y),
+        "Training window (in-sample)": tail_table(pred_train, y_train),
+    }
+    paths = path_tables(pred, X, y)
+    lead_hours = [int(h) for h in pred.lead_time.values / np.timedelta64(1, "h")]
+    # Same fit, new predictive draws: is the largest draw stable or luck?
+    t = time.perf_counter()
+    pred2 = model.predict(fit, X_train, X, y, seed=report_v1.SECOND_SEED)
+    extremes["second_seed"] = {
+        "seed": report_v1.SECOND_SEED,
+        "by_lead": report_v1.lead_extremes(pred2, y, threshold),
+    }
+    del pred2
+    timings["seed_check"] = time.perf_counter() - t
+    timings["total"] = time.perf_counter() - t_start
+    report_v1.save_report(
+        model, fit, fit_diagnostics, scores, figures, kind, scored_windows,
+        sampler_stats(fit, timings), tail_tables, paths, extremes, lags, lead_hours,
+    )
 
 
 if __name__ == "__main__":
@@ -946,23 +1342,24 @@ if __name__ == "__main__":
         help="Run the prior predictive workflow instead of the posterior predictive workflow",
     )
     parser.add_argument(
-        "--validation-start",
-        type=pd.Timestamp,
-        default=model_config.VALIDATION_WINDOW_START,
-        help="Start of the window to validate on (default: model_config.VALIDATION_WINDOW_START)",
-    )
-    parser.add_argument(
-        "--validation-end",
-        type=pd.Timestamp,
-        default=model_config.VALIDATION_WINDOW_END,
-        help="End of the window to validate on (default: model_config.VALIDATION_WINDOW_END)",
+        "--test",
+        action="store_true",
+        help="Score the held-out test windows instead of validation (final models only)",
     )
     parser.add_argument(
         "--download",
         action="store_true",
-        help="Download any training- or validation-window data missing from the cache first",
+        help="Download any data missing from the cache for the windows used first",
+    )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="Fit only model_config.QUICK_LEAD_TIMES and score validation (quick.md, kept off the "
+        "leaderboard). Exact for models with no pooling across leads",
     )
     args = parser.parse_args()
+    if args.quick and (args.test or args.use_prior_predictive):
+        parser.error("--quick only applies to the validation run")
     if args.index_only:
         results.build_index()
         raise SystemExit
@@ -971,7 +1368,7 @@ if __name__ == "__main__":
     main(
         args.model,
         use_prior_predictive=args.use_prior_predictive,
-        validation_start=args.validation_start,
-        validation_end=args.validation_end,
+        test=args.test,
         assume_downloaded=not args.download,
+        quick=args.quick,
     )

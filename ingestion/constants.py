@@ -62,3 +62,6 @@ HRRR_VAR_SPECS = {
 # gauge-corrected pass 2, falling back to pass 1, then radar only. This is the observed
 # "truth" (lead 0).
 MRMS_VARS = ["precipitation_surface"]
+# Radar-only hourly MRMS is out within minutes of the hour, so it is what a forecaster would
+# actually have at HRRR init time (pass 2 lags ~2 h). Use it, not MRMS_VARS, for predictors.
+MRMS_PREDICTOR_VARS = ["precipitation_radar_only_surface"]

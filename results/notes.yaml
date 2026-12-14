@@ -2,9 +2,13 @@
 # results/README.md and the README's Model Versions table from this file and the scores.
 
 groups:
+  v1:
+    title: Single cell, 1-18 h lead times
+    highlight: [v1.0, v1.4, v1.5, v1.8]  # versions drawn in the group page's plots
+    takeaways: v1.8 is the recommended model. The censored shifted gamma versions (v1.0-v1.3) could not use HRRR's short-lead skill, since one distribution set both the chance of rain and the amount. The per-lead hurdles (v1.4-v1.8) separate the two, beat v1.0 at every lead up to 12 h and beat raw HRRR at 1 h, and fit several times faster. Among the hurdles, v1.6's gamma with a fitted spread scores best and has the most realistic range of hourly amounts. v1.7 fits it at every lead from 1 to 18 h and v1.8 links its draws across lead times so each draw rises and falls like an observed storm
   v0:
     title: Single cell, 12 h lead time
-    takeaways: v0.5 is currently the recommended model
+    takeaways: v0.8 is the recommended model because of its realistic range of hourly amounts, even though it scores slightly worse than v0.5. The v0.6 and v0.7 choices were tuned on July 2023 and their gains did not carry over to 2024
 
 versions:
   v0.0:
@@ -12,16 +16,52 @@ versions:
     takeaways: Precipitation forecasts are poorly calibrated (see exceedance calibration plots)
   v0.1:
     description: "Hurdle model: will it rain and if so, how much?"
-    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude. v0.5 shows this came from fitting the amount above the rain threshold
+    takeaways: Reasonably well calibrated for a single cell and lead time, but over-predicts heavy-rain frequency and magnitude
   v0.2:
     description: Hurdle model without precipitable water as a predictor
     takeaways: Same issues as v0.1 and scores worse. Keep precipitable_water_atmosphere as a feature.
   v0.3:
     description: Hurdle model with spread allowed to vary with the HRRR precipitation forecast
-    takeaways: Improves upon the v0.1 model but still has a tendency to overpredict the frequency and magnitude of heavy-rain events. v0.4 shows the gain was making up for the threshold subtraction
+    takeaways: No better than the v0.1 model and still has a tendency to overpredict the frequency and magnitude of heavy-rain events
   v0.4:
     description: Modifies v0.3 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold
-    takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed.
+    takeaways: Scores better than v0.3 and improves upon the extent of overprediction at the extremes. The parameter for spread varying with the HRRR forecast is centered near 0 which suggests it can be removed. The varying spread in v0.3 was mostly making up for the threshold subtraction
   v0.5:
     description: Modifies v0.1 to do a lognormal fit to the full rain amount instead of the amount above the rain threshold (simplified version of v0.4 without the varying spread)
     takeaways: Best scores so far, matching v0.4 with a simpler model. Still has some heavy-rain overprediction, but beats out HRRR
+  v0.6:
+    description: Modifies v0.5 to raise the rain threshold from 0.1 mm to 0.5 mm (the lognormal is not truncated at the threshold)
+    takeaways: Similar CRPS and heavy-rain CRPS to v0.5, with a narrower spread (sigma 0.79 vs 1.10) and far fewer unrealistically large amounts. Brier is slightly worse because hours with 0.1-0.5 mm are now forecast as no rain. Separately, truncating the lognormal at 0.5 mm widened the spread and scored worse. Results for this experiment were not retained
+  v0.7:
+    description: Modifies v0.6 to widen the priors on the rain amount intercept and coefficients
+    takeaways: Scores the same as v0.6. The v0.6 prior on the HRRR forecast coefficient sat ~3 sd from its posterior. Separately, gamma and Weibull amounts were tested with and without truncation and scored no better than the lognormal, and truncated gamma failed to fit. Results for these experiments were not retained
+  v0.8:
+    description: "Censored shifted gamma (Scheuerer & Hamill 2015) in place of the hurdle: one distribution for both the chance of rain and the amount, censored at 0.1 mm"
+    takeaways: Slightly worse Brier, CRPS and heavy-rain CRPS than v0.5, but well calibrated, with heavy-rain counts close to observed and far fewer unrealistically large amounts (max draw ~58 mm vs ~290 mm). No hurdle threshold to tune and no hurdle/amount mismatch. Robust to the censor (0.05-0.25 mm change CRPS by < 0.002 mm); censoring at 0 mm didn't fit
+  v1.0:
+    description: The v0.8 censored shifted gamma fitted separately at leads 1, 2, 3, 6, 12 and 18 h (own parameters at each lead, no pooling), with the shift capped at 2 mm
+    takeaways: Beats climatology and raw HRRR on Brier and CRPS at every lead except 1 h, where raw HRRR has a better Brier and heavy-rain CRPS and ties on CRPS. Heavy-rain CRPS is worse than climatology at 1-6 h and the typical max is too high at short leads (40 mm at 1 h vs 25.8 mm observed). The 12 h scores match v0.8. Without the cap, leads 1-3 had a second mode with a 5-27 mm shift that mimics a censored normal and has no physical meaning. At 1 h that mode scored better (CRPS 0.170 vs 0.206 mm) but was very slow to sample
+  v1.1:
+    description: Modifies v1.0 to fit the power p in the latent gamma's sd (c * m^p) at each lead instead of fixing it at 0.5
+    takeaways: Shelved without validation scores. At 1-6 h the fit raised p to 0.9-1.5 and the shift to 2-5 mm, with posterior correlations up to 0.99 between alpha, spread, p and shift. It only sampled well with a dense metric and took hours per fit. The fit bends the shift to separate the chance of rain from the amount, which suggests the problem at short leads is the chance of rain and not the shape of the amount distribution
+  v1.2:
+    description: Modifies v1.0 to add the radar-only MRMS amount in the hour ending at init as a predictor (log1p), with its own coefficient at each lead
+    takeaways: Better Brier at short leads (0.080 vs 0.083 at 1 h) and the radar coefficient falls with lead time as expected (1.07 at 1 h, 0.35 at 18 h). But CRPS and heavy-rain CRPS are much worse at 1-6 h (CRPS 0.328 vs 0.207 mm at 1 h, typical max 133 mm vs 25.8 mm observed). A few 2024 hours had high HRRR, radar and moisture at once, a combination not seen in training. The log link multiplies their effects, which gave latent means of 55-126 mm where 1-13 mm fell. The shift stays near 0.2 mm at every lead
+  v1.3:
+    description: Modifies v1.2 to combine HRRR and radar into one amount, log1p(w * radar + (1 - w) * hrrr), with the radar weight w fitted at each lead
+    takeaways: Much better than v1.2 at 1 h (CRPS 0.251 vs 0.328 mm, typical max 62 vs 133 mm) and the radar weight falls with lead time as expected (0.60 at 1 h, 0.28 at 6 h, 0.04 at 18 h). Still worse than v1.0 on CRPS and heavy-rain CRPS at 1-6 h, and the same as v1.0 at 12-18 h. The coefficient on the blended amount is 1.69 at 1 h, so the latent mean grows faster than the amount. The 2024 hours with heavy HRRR and radar get latent means of 31-55 mm where 1-13 mm fell
+  v1.4:
+    description: Per-lead hurdle in place of the censored shifted gamma, with a logistic model for whether it rains and a lognormal for how much (the v0.5 structure). Both parts use the v1.3 blended amount with their own radar weight
+    takeaways: Best v1 scores so far at every lead up to 12 h (CRPS 0.163 vs 0.207 mm for v1.0 at 1 h) and the first to beat raw HRRR at 1 h on Brier, CRPS and heavy-rain CRPS. Heavy-rain CRPS beats climatology at every lead. The fit takes about 4 minutes vs 21 for v1.3, since only wet hours enter the amount part. The lognormal sigma stays at 1.0-1.1 at every lead, so radar doesn't narrow it, and the largest draws reach several hundred mm (564 mm)
+  v1.5:
+    description: Modifies v1.4 to use gamma amounts in place of lognormal, with mean m and sd c * sqrt(m) as in v0.8
+    takeaways: Scores almost the same as v1.4 (CRPS 0.199 vs 0.197 mm) but the amounts are far too narrow. The typical max is 12-13 mm at every lead vs 25.8 mm observed and the largest draw is 30 mm. Hours above 7.6 mm are under-predicted by about half even in the training years, so the gamma's tail is the wrong shape for hourly amounts and not just a difference between years. The prior predictive is much better behaved than v1.4's (largest draw ~3,700 mm vs ~3e10 mm)
+  v1.6:
+    description: Modifies v1.5 to set the sd of the gamma amount to c * m^p, with p fitted at each lead instead of fixed at 0.5
+    takeaways: Best scores in the group (CRPS 0.195 mm, Brier 0.0876, heavy-rain CRPS 0.0318). p is 1.0-1.1 at every lead, so the spread grows in proportion to the mean as in the lognormal, but with the gamma's lighter tail. The largest draw is 211 mm vs 564 mm for v1.4 and 30 mm for v1.5. The typical max is realistic at 1 h (35 mm vs 25.8 mm observed) but low at 6-18 h (14-18 mm). Fitting p roughly doubled the leapfrog steps per draw (31 vs 15) and the fit takes 8 minutes vs 4 for v1.4
+  v1.7:
+    description: v1.6 fitted at every lead time from 1 to 18 h instead of six of them
+    takeaways: The model beats raw HRRR and climatology at every lead, with CRPS rising from 0.161 mm at 1 h to 0.221 mm at 18 h. Scores at the shared leads match v1.6, as expected without pooling. The fit takes 23 minutes for 180 parameters with no divergences. Each hour is drawn independently, so draws jump around from one hour to the next. The lag-1 correlation of the draws is 0.22 vs 0.57 observed, and the chance that a wet hour is followed by another is 0.29 vs 0.61 (see the example paths)
+  v1.8:
+    description: v1.7 with predictive draws linked across lead times by a Gaussian copula. Each run's draws follow an AR(1) latent series over lead hours, with the correlation set so the draws' lag-1 correlation matches the observed one in training
+    takeaways: The fitted correlation is 0.70. The lag-1 correlation of the draws on 2024 is 0.59 vs 0.57 observed (0.22 for v1.7), and the chance a wet hour is followed by another is 0.54 vs 0.61 (0.29 for v1.7). Lags of 2-3 h also match, but at 6 h the draws are less correlated than observed (0.13 vs 0.18), so storms last a little longer than the AR(1) form allows. Hourly scores are the same as v1.7 since each hour's forecast is unchanged. CRPS of 3 h and 6 h totals improves slightly (0.534 vs 0.538 mm and 0.960 vs 0.981 mm)

@@ -2,35 +2,44 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-07 19:27, watershed ranch_brook. Fitted on 2024-06-01 to 2024-08-31; scores and plots on 2023-07-01 to 2023-07-31.
+Generated 2026-12-10 09:07, watershed ranch_brook. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31; scores and plots on 2024-06-01 to 2024-08-31.
 
 ## Fit diagnostics
 
-Across all 8681 quantities: max R-hat 1.0028, min ESS_bulk 1874, min ESS_tail 2000.
+Across all 8 parameters and lp__: max R-hat 1.0009, min ESS_bulk 2065, min ESS_tail 2809.
 
 | quantity | Mean | MCSE | StdDev | MAD | 5% | 50% | 95% | ESS_bulk | ESS_tail | ESS_bulk/s | R_hat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lp__ | -1194 | 0.04727 | 2.014 | 1.886 | -1197 | -1193 | -1191 | 1874 | 2756 | 97.7 | 1.002 |
-| alpha_hurdle | -2.408 | 0.001276 | 0.08477 | 0.08568 | -2.549 | -2.408 | -2.271 | 4420 | 3202 | 230.5 | 1.001 |
-| beta_hurdle[1] | 1.613 | 0.002631 | 0.1804 | 0.1815 | 1.326 | 1.608 | 1.918 | 4717 | 3045 | 245.9 | 1.003 |
-| beta_hurdle[2] | 0.6987 | 0.001124 | 0.0755 | 0.07654 | 0.5772 | 0.6968 | 0.8239 | 4518 | 3000 | 235.6 | 0.9998 |
-| alpha_amount | -0.7753 | 0.001927 | 0.1172 | 0.1178 | -0.9716 | -0.7765 | -0.5879 | 3724 | 3025 | 194.2 | 1.001 |
-| beta_amount[1] | 0.6878 | 0.001678 | 0.1057 | 0.1042 | 0.5152 | 0.6861 | 0.861 | 3988 | 3163 | 207.9 | 1 |
-| beta_amount[2] | 0.2156 | 0.0009917 | 0.06804 | 0.06723 | 0.1039 | 0.2155 | 0.3323 | 4773 | 3247 | 248.9 | 1.002 |
-| alpha_spread | 0.4752 | 0.000759 | 0.05008 | 0.04973 | 0.3926 | 0.4749 | 0.556 | 4365 | 3049 | 227.6 | 1 |
-| beta_spread | -0.1024 | 0.0009339 | 0.05955 | 0.06001 | -0.1974 | -0.1037 | -0.0035 | 4076 | 3148 | 212.5 | 1 |
+| lp__ | -3095 | 0.04307 | 1.956 | 1.827 | -3099 | -3095 | -3092 | 2065 | 2809 | 70.8 | 1.001 |
+| alpha_hurdle | -2.685 | 0.0008239 | 0.05591 | 0.05644 | -2.779 | -2.684 | -2.596 | 4687 | 3362 | 160.7 | 1 |
+| beta_hurdle[1] | 1.756 | 0.00134 | 0.103 | 0.1039 | 1.586 | 1.756 | 1.927 | 5919 | 3112 | 202.9 | 1 |
+| beta_hurdle[2] | 0.7807 | 0.0007059 | 0.04752 | 0.04715 | 0.7041 | 0.7813 | 0.8577 | 4588 | 3109 | 157.3 | 0.9999 |
+| alpha_amount | -0.578 | 0.00123 | 0.07694 | 0.07586 | -0.7032 | -0.5773 | -0.4528 | 3966 | 3128 | 136 | 1 |
+| beta_amount[1] | 0.4368 | 0.001309 | 0.09056 | 0.08797 | 0.2898 | 0.4365 | 0.5855 | 4841 | 3364 | 166 | 0.9997 |
+| beta_amount[2] | 0.1465 | 0.0008167 | 0.05357 | 0.05256 | 0.06084 | 0.1463 | 0.2355 | 4328 | 3298 | 148.4 | 1.001 |
+| alpha_spread | 0.4032 | 0.0005094 | 0.03191 | 0.03162 | 0.3525 | 0.4021 | 0.4566 | 3961 | 3163 | 135.8 | 0.9997 |
+| beta_spread | 0.0544 | 0.0006478 | 0.03979 | 0.04099 | -0.01006 | 0.05326 | 0.1204 | 3830 | 3190 | 131.3 | 1 |
 
 ## Scores
 
 Lower scores are better. Skill is against climatology (every training hour at the cell as the forecast): 0 is no better than climatology, 1 is perfect, negative is worse. Brier scores the chance of rain; CRPS the whole amount forecast; heavy-rain CRPS only the part above 7.6 mm/h.
 
-686 forecasts: 115 wet hours (>= 0.1 mm), 5 heavy-rain hours (> 7.6 mm).
+2191 forecasts: 279 wet hours (>= 0.1 mm), 10 heavy-rain hours (> 7.6 mm).
 
 | score | climatology | raw HRRR | model | HRRR skill | model skill |
 | --- | --- | --- | --- | --- | --- |
-| Brier | 0.141 | 0.121 | 0.0956 | 0.143 | 0.323 |
-| CRPS (mm) | 0.327 | 0.546 | 0.274 | -0.669 | 0.163 |
-| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0299 | 0.148 | 0.0431 | -3.95 | -0.445 |
+| Brier | 0.111 | 0.131 | 0.0916 | -0.179 | 0.178 |
+| CRPS (mm) | 0.244 | 0.345 | 0.209 | -0.413 | 0.146 |
+| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0333 | 0.0672 | 0.0347 | -1.02 | -0.0424 |
+
+Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's largest hour, comparable to the observed max; largest is the biggest value in any draw (for climatology, the wettest training hour).
+
+|  | typical max (mm) | largest (mm) |
+| --- | --- | --- |
+| Observed | 25.8 |  |
+| Raw HRRR | 18.1 | 18.1 |
+| Model | 92.2 (34.2-429) | 7.96e+03 |
+| Climatology |  | 19.9 |
 
 ## Focal cell predictions
 

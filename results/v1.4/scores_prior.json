@@ -1,0 +1,126 @@
+{
+  "version": "v1.4",
+  "kind": "prior",
+  "generated": "2026-12-11 16:00",
+  "watershed": "ranch_brook",
+  "train_windows": [
+    [
+      "2021-06-01",
+      "2021-08-31"
+    ],
+    [
+      "2022-06-01",
+      "2022-08-31"
+    ],
+    [
+      "2023-06-01",
+      "2023-08-31"
+    ]
+  ],
+  "scored_windows": [
+    [
+      "2021-06-01",
+      "2021-08-31"
+    ],
+    [
+      "2022-06-01",
+      "2022-08-31"
+    ],
+    [
+      "2023-06-01",
+      "2023-08-31"
+    ]
+  ],
+  "sampler": {
+    "leapfrog_per_draw": 12.8,
+    "divergences": 0,
+    "max_treedepth_draws": 0,
+    "chain_seconds": 0,
+    "fit_seconds": 23,
+    "total_seconds": 290
+  },
+  "scores": {
+    "domain": {
+      "model": {
+        "brier": 0.07512307902684136,
+        "crps_mm": 0.23601227973839928,
+        "heavy_crps_mm": 0.0797083394226598,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 145.12680053710938,
+        "fcst_max_lo_mm": 12.935739898681643,
+        "fcst_max_hi_mm": 23119.788964843727,
+        "fcst_largest_mm": 32676063232.0,
+        "n": 39156,
+        "n_wet": 4239,
+        "n_heavy": 174
+      },
+      "hrrr": {
+        "brier": 0.0898202063540709,
+        "crps_mm": 0.2523218046122103,
+        "heavy_crps_mm": 0.034968138520473334,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 34.380001068115234,
+        "fcst_max_lo_mm": 34.380001068115234,
+        "fcst_max_hi_mm": 34.380001068115234,
+        "fcst_largest_mm": 34.380001068115234,
+        "n": 39156,
+        "n_wet": 4239,
+        "n_heavy": 174
+      },
+      "climatology": {
+        "brier": 0.09653950494427864,
+        "crps_mm": 0.19741742459949982,
+        "heavy_crps_mm": 0.015173186839488267,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 0.0,
+        "fcst_max_lo_mm": 0.0,
+        "fcst_max_hi_mm": 1.1244964599609355,
+        "fcst_largest_mm": 19.9462890625,
+        "n": 39156,
+        "n_wet": 4239,
+        "n_heavy": 174
+      }
+    },
+    "focal": {
+      "model": {
+        "brier": 0.08140083116572173,
+        "crps_mm": 0.2219263205659887,
+        "heavy_crps_mm": 0.06010580949454225,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 7.437005043029785,
+        "fcst_max_lo_mm": 0.46952894777059556,
+        "fcst_max_hi_mm": 752.6758148193322,
+        "fcst_largest_mm": 4549749760.0,
+        "n": 6526,
+        "n_wet": 705,
+        "n_heavy": 27
+      },
+      "hrrr": {
+        "brier": 0.11017468587189702,
+        "crps_mm": 0.2961877722419722,
+        "heavy_crps_mm": 0.036057088041174024,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 26.709999084472656,
+        "fcst_max_lo_mm": 26.709999084472656,
+        "fcst_max_hi_mm": 26.709999084472656,
+        "fcst_largest_mm": 26.709999084472656,
+        "n": 6526,
+        "n_wet": 705,
+        "n_heavy": 27
+      },
+      "climatology": {
+        "brier": 0.09635967532702268,
+        "crps_mm": 0.19439648856070982,
+        "heavy_crps_mm": 0.014059916733457807,
+        "obs_max_mm": 19.9462890625,
+        "fcst_max_mm": 0.0,
+        "fcst_max_lo_mm": 0.0,
+        "fcst_max_hi_mm": 1.1244964599609355,
+        "fcst_largest_mm": 19.9462890625,
+        "n": 6526,
+        "n_wet": 705,
+        "n_heavy": 27
+      }
+    }
+  }
+}

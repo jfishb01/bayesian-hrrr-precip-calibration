@@ -2,35 +2,44 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-07 14:49, watershed ranch_brook. Fitted on 2024-06-01 to 2024-08-31; scores and plots on 2024-06-01 to 2024-08-31.
+Generated 2026-12-10 10:21, watershed ranch_brook. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31; scores and plots on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31.
 
 ## Fit diagnostics
 
-Across all 8681 quantities: max R-hat 1.0056, min ESS_bulk 1581, min ESS_tail 2000.
+Across all 8 parameters and lp__: max R-hat 1.0045, min ESS_bulk 1725, min ESS_tail 2397.
 
 | quantity | Mean | MCSE | StdDev | MAD | 5% | 50% | 95% | ESS_bulk | ESS_tail | ESS_bulk/s | R_hat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lp__ | -4.023 | 0.05047 | 2.047 | 1.899 | -7.731 | -3.688 | -1.287 | 1581 | 2389 | 104.3 | 1.001 |
-| alpha_hurdle | -2.986 | 0.01166 | 0.9903 | 0.9835 | -4.579 | -2.978 | -1.358 | 7403 | 2742 | 488.3 | 1.002 |
-| beta_hurdle[1] | 3.07 | 0.03609 | 2.959 | 2.869 | -1.788 | 3.08 | 7.911 | 6851 | 3073 | 451.8 | 1.002 |
-| beta_hurdle[2] | 0.997 | 0.01212 | 1.015 | 0.9877 | -0.6515 | 0.9699 | 2.674 | 7147 | 2677 | 471.4 | 1.003 |
-| alpha_amount | -1.013 | 0.01213 | 1.02 | 1.01 | -2.704 | -1.027 | 0.6794 | 7323 | 2610 | 483 | 1.001 |
-| beta_amount[1] | 0.9985 | 0.003081 | 0.2521 | 0.2431 | 0.5824 | 0.9965 | 1.418 | 6811 | 2802 | 449.2 | 1.002 |
-| beta_amount[2] | 0.2479 | 0.00112 | 0.09944 | 0.09558 | 0.08621 | 0.2469 | 0.4127 | 8052 | 3181 | 531 | 1 |
-| alpha_spread | -0.003484 | 0.00598 | 0.5028 | 0.5038 | -0.8448 | 0.0009783 | 0.8047 | 7209 | 3265 | 475.5 | 1.001 |
-| beta_spread | -0.003532 | 0.00303 | 0.2507 | 0.248 | -0.4094 | -0.005853 | 0.4073 | 7076 | 3216 | 466.7 | 1.001 |
+| lp__ | -4.09 | 0.04881 | 2.061 | 1.903 | -7.968 | -3.734 | -1.382 | 1725 | 2526 | 89.12 | 1.003 |
+| alpha_hurdle | -3.002 | 0.01242 | 1.032 | 1.013 | -4.711 | -3.013 | -1.295 | 6954 | 3062 | 359.2 | 1.001 |
+| beta_hurdle[1] | 2.978 | 0.04141 | 3.061 | 3.048 | -2.071 | 3.017 | 8.008 | 5625 | 3011 | 290.5 | 1.001 |
+| beta_hurdle[2] | 0.9908 | 0.01369 | 1.038 | 1.029 | -0.7175 | 0.9804 | 2.702 | 5893 | 2790 | 304.4 | 1.001 |
+| alpha_amount | -0.9869 | 0.01151 | 0.9809 | 0.9796 | -2.609 | -0.9804 | 0.6216 | 7347 | 3130 | 379.5 | 1.002 |
+| beta_amount[1] | 0.9998 | 0.002732 | 0.2473 | 0.2457 | 0.5922 | 1.003 | 1.411 | 8260 | 3063 | 426.6 | 1 |
+| beta_amount[2] | 0.2485 | 0.001228 | 0.101 | 0.09564 | 0.0796 | 0.2496 | 0.4134 | 6869 | 2940 | 354.8 | 1.004 |
+| alpha_spread | -0.008944 | 0.005661 | 0.4958 | 0.4932 | -0.8209 | -0.01417 | 0.7943 | 7898 | 2946 | 408 | 1.001 |
+| beta_spread | 0.003431 | 0.002816 | 0.2566 | 0.2522 | -0.4138 | 0.0008539 | 0.4404 | 8294 | 2397 | 428.4 | 1 |
 
 ## Scores
 
 Lower scores are better. Skill is against climatology (every training hour at the cell as the forecast): 0 is no better than climatology, 1 is perfect, negative is worse. Brier scores the chance of rain; CRPS the whole amount forecast; heavy-rain CRPS only the part above 7.6 mm/h.
 
-2168 forecasts: 277 wet hours (>= 0.1 mm), 10 heavy-rain hours (> 7.6 mm).
+6526 forecasts: 705 wet hours (>= 0.1 mm), 27 heavy-rain hours (> 7.6 mm).
 
 | score | climatology | raw HRRR | model | HRRR skill | model skill |
 | --- | --- | --- | --- | --- | --- |
-| Brier | 0.111 | 0.132 | 0.09 | -0.188 | 0.193 |
-| CRPS (mm) | 0.246 | 0.347 | 2.1e+11 | -0.414 | -8.57e+11 |
-| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0336 | 0.0679 | 2.1e+11 | -1.02 | -6.26e+12 |
+| Brier | 0.0964 | 0.11 | 0.0788 | -0.143 | 0.182 |
+| CRPS (mm) | 0.194 | 0.296 | 5.74e+09 | -0.524 | -2.95e+10 |
+| Heavy-rain CRPS, > 7.6 mm (mm) | 0.0141 | 0.0361 | 5.74e+09 | -1.56 | -4.08e+11 |
+
+Largest hourly amounts. Typical max is the median (and 5-95% range) of each draw's largest hour, comparable to the observed max; largest is the biggest value in any draw (for climatology, the wettest training hour).
+
+|  | typical max (mm) | largest (mm) |
+| --- | --- | --- |
+| Observed | 19.9 |  |
+| Raw HRRR | 26.7 | 26.7 |
+| Model | 75.6 (3.86-2.88e+04) | 5.99e+20 |
+| Climatology |  | 19.9 |
 
 ## Focal cell predictions
 

@@ -2,6 +2,7 @@
 
 import importlib.util
 import inspect
+import os
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from typing import Optional, Sequence, Tuple, TypeVar
 import numpy as np
 import pandas as pd
 import xarray as xr
+import cmdstanpy
 from cmdstanpy import CmdStanMCMC, CmdStanModel
 from pandera.typing.xarray import Dataset
 
@@ -22,6 +24,11 @@ from datatypes import (
     ForecastVariables,
     Observations,
     Predictions,
+)
+
+# Use the pinned CmdStan, not whichever release is newest in ~/.cmdstan.
+cmdstanpy.set_cmdstan_path(
+    str(Path.home() / ".cmdstan" / f"cmdstan-{model_config.CMDSTAN_VERSION}")
 )
 
 MODELS_DIR = Path(__file__).resolve().parent
@@ -81,6 +88,12 @@ class FlatData:
 class PrecipitationForecastModel(ABC):
     """Base class for a model version. Each version lives in models/<version>/ with exactly one
     .py file (defining one subclass of this class) and one .stan file."""
+
+    # True for Stan programs that parallelize within a chain (reduce_sum); they compile with
+    # STAN_THREADS and get the machine's cores split across chains.
+    threaded = False
+    # Extra CmdStanModel.sample settings for this version (e.g. metric, adapt_delta)
+    sampler_options: dict = {}
 
     @staticmethod
     def from_version(model_version: str) -> "PrecipitationForecastModel":
@@ -245,7 +258,10 @@ class PrecipitationForecastModel(ABC):
         return Path(inspect.getfile(type(self))).resolve().parent
 
     def stan_model(self) -> CmdStanModel:
-        return CmdStanModel(stan_file=_single_file(self.model_dir(), "*.stan"))
+        return CmdStanModel(
+            stan_file=_single_file(self.model_dir(), "*.stan"),
+            cpp_options={"STAN_THREADS": True} if self.threaded else None,
+        )
 
     @abstractmethod
     def priors(self) -> dict: ...
@@ -261,6 +277,54 @@ class PrecipitationForecastModel(ABC):
     ) -> Dataset[ForecastVariables]:
         """The cells and lead times this model is fitted to. Override to subset; defaults to all of X."""
         return X
+
+    def restrict_leads(self, hours: Sequence[int]) -> None:
+        """Fit and predict only these lead times (those the model already uses). With no pooling
+        across leads, each kept lead gets exactly the posterior of the full fit, at a fraction of
+        the cost."""
+        select = self.select_forecasts
+
+        def restricted(X):
+            X = select(X)
+            leads = np.array(hours, dtype="timedelta64[h]").astype(X.lead_time.dtype)
+            keep = np.isin(X.lead_time.values, leads)
+            if not keep.any():
+                raise ValueError(f"None of the lead times {list(hours)} h are fitted by this model")
+            return X.isel(lead_time=keep)
+
+        self.select_forecasts = restricted
+
+    def initial_values(self, data: dict, chains: int) -> Optional[list]:
+        """Starting values for each chain of a posterior fit, given the Stan data dict, or None for
+        Stan's random inits. Override when random starts can land in the wrong mode."""
+        return None
+
+    def report_sections(self) -> list[str]:
+        """Extra markdown sections for the posterior report (e.g. a mode search). Defaults to none."""
+        return []
+
+    def simulate(
+        self, params: dict, data: dict, rng: np.random.Generator
+    ) -> Optional[np.ndarray]:
+        """Predictive draws (n_draws, N) from parameter draws (name -> array with draws first) and
+        a Stan data dict, or None to use the Stan program's Y_rep. Override to drop Y_rep from the
+        Stan program, which then doesn't have to write every row of every draw to CSV."""
+        return None
+
+    def fit_dependence(self, params: dict, data: dict, rng: np.random.Generator) -> None:
+        """Called after a posterior fit, with the training data, before any predictive draws.
+        Override to estimate what simulate needs beyond the parameters (e.g. a copula's
+        correlation across lead times). Defaults to nothing."""
+
+    def _params(self, fit) -> dict:
+        return {
+            name: fit.stan_variable(name)
+            for name in self.stan_model().src_info()["parameters"]
+        }
+
+    def _predictive_draws(self, fit, data: dict, seed: Optional[int]) -> np.ndarray:
+        draws = self.simulate(self._params(fit), data, np.random.default_rng(seed))
+        return fit.stan_variable("Y_rep") if draws is None else draws
 
     def run_prior_predictive(
         self, X: Dataset[ForecastVariables], y: Dataset[Observations], **sample_kwargs
@@ -289,10 +353,21 @@ class PrecipitationForecastModel(ABC):
         """
         X = self.select_forecasts(X)
         flat = self.flatten(self.transform_parameters(X, X), y)
-        fit = self.stan_model().sample(
-            data=self.model_inputs(flat, use_likelihood), **sample_kwargs
-        )
-        return fit, self.unflatten(fit.stan_variable("Y_rep"), flat, X)
+        data = self.model_inputs(flat, use_likelihood)
+        if use_likelihood and "inits" not in sample_kwargs:
+            inits = self.initial_values(data, sample_kwargs.get("chains", 4))
+            if inits is not None:
+                sample_kwargs["inits"] = inits
+        if use_likelihood:
+            sample_kwargs = {**self.sampler_options, **sample_kwargs}
+        if self.threaded and "threads_per_chain" not in sample_kwargs:
+            chains = sample_kwargs.get("chains", 4)
+            sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
+        fit = self.stan_model().sample(data=data, **sample_kwargs)
+        if use_likelihood:
+            self.fit_dependence(self._params(fit), data, np.random.default_rng(sample_kwargs.get("seed")))
+        draws = self._predictive_draws(fit, data, sample_kwargs.get("seed"))
+        return fit, self.unflatten(draws, flat, X)
 
     def predict(
         self,
@@ -316,8 +391,11 @@ class PrecipitationForecastModel(ABC):
         """
         X_train, X_new = self.select_forecasts(X_train), self.select_forecasts(X_new)
         flat = self.flatten(self.transform_parameters(X_new, X_train), y_new)
+        data = self.model_inputs(flat, use_likelihood=True)
+        if type(self).simulate is not PrecipitationForecastModel.simulate:
+            return self.unflatten(self._predictive_draws(fit, data, seed), flat, X_new)
         gq = self.stan_model().generate_quantities(
-            data=self.model_inputs(flat, use_likelihood=True),
+            data=data,
             previous_fit=fit,
             seed=seed,
         )
@@ -346,13 +424,13 @@ class PrecipitationForecastModel(ABC):
 
     def load_data(
         self,
-        start: Optional[pd.Timestamp] = None,
-        end: Optional[pd.Timestamp] = None,
+        windows: Optional[Sequence[Tuple[object, object]]] = None,
         assume_downloaded: bool = True,
     ) -> Tuple[Dataset[ForecastVariables], Dataset[Observations]]:
-        """HRRR forecasts and MRMS observations on the HRRR grid for [start, end], by default the
-        training window (model_config.TRAIN_WINDOW_*). Pass model_config.VALIDATION_WINDOW_* for
-        the validation set; assume_downloaded=False downloads anything missing first.
+        """HRRR forecasts and MRMS observations on the HRRR grid for each (start, end) in windows,
+        concatenated; by default the training windows (model_config.TRAIN_WINDOWS). Pass
+        model_config.VALIDATION_WINDOWS or TEST_WINDOWS for the other sets;
+        assume_downloaded=False downloads anything missing first.
 
         Only complete runs are kept: an init_time is dropped unless every forecast valid time it
         covers has an observation (hours with missing values anywhere on the grid are dropped from
@@ -362,11 +440,18 @@ class PrecipitationForecastModel(ABC):
         it has no precipitation accumulation to compare against, but its analysis values can still
         serve as predictors.
         """
-        buffer_cells = model_config.BUFFER_CELLS
-        start = pd.Timestamp(
-            start if start is not None else model_config.TRAIN_WINDOW_START
+        windows = model_config.TRAIN_WINDOWS if windows is None else windows
+        parts = [self._load_window(s, e, assume_downloaded) for s, e in windows]
+        forecasts = xr.concat([f for f, _ in parts], dim="init_time")
+        observations = xr.concat([o for _, o in parts], dim="time")
+        return ForecastVariables.validate(forecasts), Observations.validate(
+            observations
         )
-        end = pd.Timestamp(end if end is not None else model_config.TRAIN_WINDOW_END)
+
+    def _load_window(self, start, end, assume_downloaded: bool):
+        """load_data for one (start, end) window, unvalidated."""
+        buffer_cells = model_config.BUFFER_CELLS
+        start, end = pd.Timestamp(start), pd.Timestamp(end)
         cache_dir = constants.cache_dir(model_config.TARGET_WATERSHED)
 
         if not assume_downloaded:
@@ -393,7 +478,12 @@ class PrecipitationForecastModel(ABC):
                 constants.MRMS_MARGIN_DEG,
             )
             mrms.download(
-                constants.MRMS_ID, bbox, start, end, constants.MRMS_VARS, cache_dir
+                constants.MRMS_ID,
+                bbox,
+                start,
+                end,
+                constants.MRMS_VARS + constants.MRMS_PREDICTOR_VARS,
+                cache_dir,
             )
 
         forecasts = hrrr.load_forecasts(
@@ -414,8 +504,4 @@ class PrecipitationForecastModel(ABC):
         complete = checked_valid_times.isin(observations["time"].values).all(
             "lead_time"
         )
-        forecasts = forecasts.isel(init_time=complete.values)
-
-        return ForecastVariables.validate(forecasts), Observations.validate(
-            observations
-        )
+        return forecasts.isel(init_time=complete.values), observations
