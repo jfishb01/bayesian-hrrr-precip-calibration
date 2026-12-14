@@ -1,6 +1,6 @@
 # v1: Example paths
 
-[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [reliability](reliability.md)
+[← All results](../README.md) · [exceedance calibration](exceedance_calibration.md) · [focal cell predictions](focal_cell_predictions.md) · [heavy rain counts](heavy_rain_counts.md) · [heavy rain ratio](heavy_rain_ratio.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [persistence](persistence.md) · [reliability](reliability.md) · [skill by lead](skill_by_lead.md) · [wettest hour](wettest_hour.md)
 
 ## Validation
 

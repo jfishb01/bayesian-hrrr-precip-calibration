@@ -1,6 +1,6 @@
 # v1: Focal cell predictions
 
-[← All results](../README.md) · [example paths](example_paths.md) · [exceedance calibration](exceedance_calibration.md) · [heavy rain counts](heavy_rain_counts.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [reliability](reliability.md)
+[← All results](../README.md) · [example paths](example_paths.md) · [exceedance calibration](exceedance_calibration.md) · [heavy rain counts](heavy_rain_counts.md) · [heavy rain ratio](heavy_rain_ratio.md) · [parameter posteriors](parameter_posteriors.md) · [parameters by lead](parameters_by_lead.md) · [persistence](persistence.md) · [reliability](reliability.md) · [skill by lead](skill_by_lead.md) · [wettest hour](wettest_hour.md)
 
 ## Validation
 
@@ -15,26 +15,6 @@
 ### [v1.3](../v1.3/validation.md)
 
 ![v1.3 Focal cell predictions](../v1.3/images/focal_cell_predictions_validation.png)
-
-### [v1.4](../v1.4/validation.md)
-
-![v1.4 Focal cell predictions](../v1.4/images/focal_cell_predictions_validation.png)
-
-### [v1.5](../v1.5/validation.md)
-
-![v1.5 Focal cell predictions](../v1.5/images/focal_cell_predictions_validation.png)
-
-### [v1.6](../v1.6/validation.md)
-
-![v1.6 Focal cell predictions](../v1.6/images/focal_cell_predictions_validation.png)
-
-### [v1.7](../v1.7/validation.md)
-
-![v1.7 Focal cell predictions](../v1.7/images/focal_cell_predictions_validation.png)
-
-### [v1.8](../v1.8/validation.md)
-
-![v1.8 Focal cell predictions](../v1.8/images/focal_cell_predictions_validation.png)
 
 ## Prior
 
