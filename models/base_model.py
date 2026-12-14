@@ -2,6 +2,7 @@
 
 import importlib.util
 import inspect
+import os
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -87,6 +88,10 @@ class FlatData:
 class PrecipitationForecastModel(ABC):
     """Base class for a model version. Each version lives in models/<version>/ with exactly one
     .py file (defining one subclass of this class) and one .stan file."""
+
+    # True for Stan programs that parallelize within a chain (reduce_sum); they compile with
+    # STAN_THREADS and get the machine's cores split across chains.
+    threaded = False
 
     @staticmethod
     def from_version(model_version: str) -> "PrecipitationForecastModel":
@@ -251,7 +256,10 @@ class PrecipitationForecastModel(ABC):
         return Path(inspect.getfile(type(self))).resolve().parent
 
     def stan_model(self) -> CmdStanModel:
-        return CmdStanModel(stan_file=_single_file(self.model_dir(), "*.stan"))
+        return CmdStanModel(
+            stan_file=_single_file(self.model_dir(), "*.stan"),
+            cpp_options={"STAN_THREADS": True} if self.threaded else None,
+        )
 
     @abstractmethod
     def priors(self) -> dict: ...
@@ -267,6 +275,15 @@ class PrecipitationForecastModel(ABC):
     ) -> Dataset[ForecastVariables]:
         """The cells and lead times this model is fitted to. Override to subset; defaults to all of X."""
         return X
+
+    def initial_values(self, data: dict, chains: int) -> Optional[list]:
+        """Starting values for each chain of a posterior fit, given the Stan data dict, or None for
+        Stan's random inits. Override when random starts can land in the wrong mode."""
+        return None
+
+    def report_sections(self) -> list[str]:
+        """Extra markdown sections for the posterior report (e.g. a mode search). Defaults to none."""
+        return []
 
     def run_prior_predictive(
         self, X: Dataset[ForecastVariables], y: Dataset[Observations], **sample_kwargs
@@ -295,9 +312,15 @@ class PrecipitationForecastModel(ABC):
         """
         X = self.select_forecasts(X)
         flat = self.flatten(self.transform_parameters(X, X), y)
-        fit = self.stan_model().sample(
-            data=self.model_inputs(flat, use_likelihood), **sample_kwargs
-        )
+        data = self.model_inputs(flat, use_likelihood)
+        if use_likelihood and "inits" not in sample_kwargs:
+            inits = self.initial_values(data, sample_kwargs.get("chains", 4))
+            if inits is not None:
+                sample_kwargs["inits"] = inits
+        if self.threaded and "threads_per_chain" not in sample_kwargs:
+            chains = sample_kwargs.get("chains", 4)
+            sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
+        fit = self.stan_model().sample(data=data, **sample_kwargs)
         return fit, self.unflatten(fit.stan_variable("Y_rep"), flat, X)
 
     def predict(

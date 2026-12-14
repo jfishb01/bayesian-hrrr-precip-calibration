@@ -8,6 +8,9 @@ Domain-level validation scores; lower is better. Only compare versions within a 
 
 | Version | Description | Brier | CRPS (mm) | Heavy-rain CRPS (mm) | Obs max (mm) | Model max (mm) | Largest draw (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**v1**](v1/) | **Single cell, 1-18 h lead times** |  |  |  |  |  |  | Raw HRRR gets much better at short leads (CRPS 0.21 mm at 1 h vs 0.35 mm at 12 h) but the model's scores barely change with lead time, so the per-lead fit is not yet using HRRR's short-lead skill |  |
+| *HRRR baseline* | *Raw HRRR forecast on the v1 scoring set* | *0.114* | *0.29* | *0.0555* | *25.8* | *28.9* | *28.9* |  |  |
+| [v1.0](v1.0/validation.md) | The v0.8 censored shifted gamma fitted separately at leads 1, 2, 3, 6, 12 and 18 h (own parameters at each lead, no pooling), with the shift capped at 2 mm | 0.0916 | 0.211 | 0.0392 | 25.8 | 44.4 (33.5-61.7) | 96 | Beats climatology and raw HRRR on Brier and CRPS at every lead except 1 h, where raw HRRR has a better Brier and heavy-rain CRPS and ties on CRPS. Heavy-rain CRPS is worse than climatology at 1-6 h and the typical max is too high at short leads (40 mm at 1 h vs 25.8 mm observed). The 12 h scores match v0.8. Without the cap, leads 1-3 had a second mode with a 5-27 mm shift that mimics a censored normal and has no physical meaning. At 1 h that mode scored better (CRPS 0.170 vs 0.206 mm) but was very slow to sample | [validation](v1.0/validation.md) |
 | [**v0**](v0/) | **Single cell, 12 h lead time** |  |  |  |  |  |  | v0.8 is the recommended model because of its realistic range of hourly amounts, even though it scores slightly worse than v0.5. The v0.6 and v0.7 choices were tuned on July 2023 and their gains did not carry over to 2024 |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v0 scoring set* | *0.131* | *0.345* | *0.0672* | *25.8* | *18.1* | *18.1* |  |  |
 | [v0.8](v0.8/validation.md) | Censored shifted gamma (Scheuerer & Hamill 2015) in place of the hurdle: one distribution for both the chance of rain and the amount, censored at 0.1 mm | 0.0935 | 0.214 | 0.0325 | 25.8 | 22.2 (15-35) | 58 | Slightly worse Brier, CRPS and heavy-rain CRPS than v0.5, but well calibrated, with heavy-rain counts close to observed and far fewer unrealistically large amounts (max draw ~58 mm vs ~290 mm). No hurdle threshold to tune and no hurdle/amount mismatch. Robust to the censor (0.05-0.25 mm change CRPS by < 0.002 mm); censoring at 0 mm didn't fit | [validation](v0.8/validation.md) · [prior](v0.8/prior.md) |
@@ -23,6 +26,7 @@ Domain-level validation scores; lower is better. Only compare versions within a 
 ## Compare figures across versions
 
 - **v0**: [exceedance calibration](v0/exceedance_calibration.md) · [focal cell predictions](v0/focal_cell_predictions.md) · [heavy rain counts](v0/heavy_rain_counts.md) · [parameter posteriors](v0/parameter_posteriors.md) · [reliability](v0/reliability.md)
+- **v1**: [exceedance calibration](v1/exceedance_calibration.md) · [focal cell predictions](v1/focal_cell_predictions.md) · [heavy rain counts](v1/heavy_rain_counts.md) · [parameter posteriors](v1/parameter_posteriors.md) · [parameters by lead](v1/parameters_by_lead.md) · [reliability](v1/reliability.md)
 
 ## All scores
 

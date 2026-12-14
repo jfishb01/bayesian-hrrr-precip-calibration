@@ -748,6 +748,59 @@ def plot_parameter_posteriors(fit, param_names, ncols: int = 4):
     return fig
 
 
+def plot_parameters_by_lead(fit, param_names, lead_hours):
+    """Posterior median and 90% interval of each per-lead parameter against lead time. A parameter
+    is per-lead when its first dimension has one entry per lead; a matrix parameter (lead, k) gets
+    one line per column. Returns None if no parameter is per-lead."""
+    series = []
+    for name in param_names:
+        draws = fit.stan_variable(name)
+        if draws.ndim < 2 or draws.shape[1] != len(lead_hours):
+            continue
+        cols = draws.reshape(len(draws), len(lead_hours), -1)
+        for k in range(cols.shape[2]):
+            label = name if cols.shape[2] == 1 else f"{name}[, {k + 1}]"
+            series.append((label, cols[:, :, k]))
+    if not series:
+        return None
+    ncols = min(3, len(series))
+    nrows = -(-len(series) // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(4 * ncols, 2.8 * nrows), squeeze=False
+    )
+    for ax, (label, d) in zip(axes.flat, series):
+        lo, med, hi = np.quantile(d, [0.05, 0.5, 0.95], axis=0)
+        ax.fill_between(lead_hours, lo, hi, color="tab:blue", alpha=0.25)
+        ax.plot(lead_hours, med, "o-", color="tab:blue")
+        ax.set_title(label, fontsize=10)
+        ax.set_xlabel("Lead time (h)")
+        ax.set_xticks(lead_hours)
+    for ax in axes.flat[len(series) :]:
+        ax.axis("off")
+    fig.suptitle("Per-lead parameters: posterior median and 90% interval")
+    fig.tight_layout()
+    return fig
+
+
+def by_lead_table(scores: dict) -> pd.DataFrame:
+    """One row per lead time: observed wet and heavy hours, each score for climatology, raw HRRR
+    and the model, and the model's typical max against the observed max."""
+    by = {w: df[df.scale == "domain_by_lead"].set_index("lead_time_h") for w, df in scores.items()}
+    out = pd.DataFrame(index=by["model"].index)
+    out["wet h"] = by["model"]["n_wet"]
+    out["heavy h"] = by["model"]["n_heavy"]
+    for key, label in (("brier", "Brier"), ("crps_mm", "CRPS"), ("heavy_crps_mm", "heavy CRPS")):
+        for who, short in (("climatology", "clim"), ("hrrr", "HRRR"), ("model", "model")):
+            out[f"{label} {short}"] = by[who][key].map(lambda v: f"{v:.3g}")
+    m = by["model"]
+    out["obs max"] = m["obs_max_mm"].map(lambda v: f"{v:.3g}")
+    out["model max"] = [
+        f"{a:.3g} ({b:.3g}-{c:.3g})"
+        for a, b, c in zip(m["fcst_max_mm"], m["fcst_max_lo_mm"], m["fcst_max_hi_mm"])
+    ]
+    return out.rename_axis("lead (h)").reset_index()
+
+
 def _parameter_summary(fit, params) -> pd.DataFrame:
     """fit.summary() restricted to the model parameters and lp__.
 
@@ -897,6 +950,16 @@ def save_report(
             "(for climatology, the wettest training hour).",
             _markdown_table(max_table(scores, scale)),
         ]
+    if kind != "prior":
+        sections += model.report_sections()
+    by_lead = scores["model"][scores["model"].scale == "domain_by_lead"]
+    if len(by_lead) > 1:
+        sections += [
+            "### By lead time",
+            "Scores at each lead time (lower is better; CRPS in mm). Model max is the median "
+            "(5-95% range) of each draw's largest hour, to compare with the observed max.",
+            _markdown_table(by_lead_table(scores)),
+        ]
     for name, fig in figures.items():
         title = name.replace("_", " ").capitalize()
         sections.append(f"## {title}")
@@ -997,6 +1060,11 @@ def main(
     if kind != "prior":
         params = model.stan_model().src_info()["parameters"]
         figures["parameter_posteriors"] = plot_parameter_posteriors(fit, params)
+        lead_hours = (pred.lead_time.values / np.timedelta64(1, "h")).astype(int)
+        if len(lead_hours) > 1:
+            figures["parameters_by_lead"] = plot_parameters_by_lead(
+                fit, params, lead_hours
+            )
     save_report(model, fit_diagnostics, scores, figures, kind, scored_windows)
     results.build_index()
 
