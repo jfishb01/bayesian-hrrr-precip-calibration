@@ -1,0 +1,119 @@
+{
+  "version": "v1.4",
+  "kind": "validation",
+  "generated": "2026-12-11 16:08",
+  "watershed": "ranch_brook",
+  "train_windows": [
+    [
+      "2021-06-01",
+      "2021-08-31"
+    ],
+    [
+      "2022-06-01",
+      "2022-08-31"
+    ],
+    [
+      "2023-06-01",
+      "2023-08-31"
+    ]
+  ],
+  "scored_windows": [
+    [
+      "2024-06-01",
+      "2024-08-31"
+    ]
+  ],
+  "sampler": {
+    "leapfrog_per_draw": 15.0,
+    "divergences": 0,
+    "max_treedepth_draws": 0,
+    "chain_seconds": 232,
+    "fit_seconds": 254,
+    "predict_seconds": 6,
+    "total_seconds": 464
+  },
+  "scores": {
+    "domain": {
+      "model": {
+        "brier": 0.08755598910314924,
+        "crps_mm": 0.19714222330055103,
+        "heavy_crps_mm": 0.03191170235306375,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 62.86323165893555,
+        "fcst_max_lo_mm": 35.24581604003906,
+        "fcst_max_hi_mm": 157.99031600952145,
+        "fcst_largest_mm": 564.0352172851562,
+        "n": 13146,
+        "n_wet": 1671,
+        "n_heavy": 60
+      },
+      "hrrr": {
+        "brier": 0.11417921801308382,
+        "crps_mm": 0.29043687462908224,
+        "heavy_crps_mm": 0.05548372613990142,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 28.875,
+        "fcst_max_lo_mm": 28.875,
+        "fcst_max_hi_mm": 28.875,
+        "fcst_largest_mm": 28.875,
+        "n": 13146,
+        "n_wet": 1671,
+        "n_heavy": 60
+      },
+      "climatology": {
+        "brier": 0.11128862510753408,
+        "crps_mm": 0.24440574187556768,
+        "heavy_crps_mm": 0.033271541609893304,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 0.0,
+        "fcst_max_lo_mm": 0.0,
+        "fcst_max_hi_mm": 1.1244964599609355,
+        "fcst_largest_mm": 19.9462890625,
+        "n": 13146,
+        "n_wet": 1671,
+        "n_heavy": 60
+      }
+    },
+    "focal": {
+      "model": {
+        "brier": 0.09222575316636239,
+        "crps_mm": 0.20663640715293205,
+        "heavy_crps_mm": 0.03161937448674065,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 27.711813926696777,
+        "fcst_max_lo_mm": 14.961431312561036,
+        "fcst_max_hi_mm": 69.20873489379882,
+        "fcst_largest_mm": 426.3583679199219,
+        "n": 2191,
+        "n_wet": 279,
+        "n_heavy": 10
+      },
+      "hrrr": {
+        "brier": 0.13144682793245094,
+        "crps_mm": 0.34541725635572984,
+        "heavy_crps_mm": 0.06719964522305606,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 18.09000015258789,
+        "fcst_max_lo_mm": 18.09000015258789,
+        "fcst_max_hi_mm": 18.09000015258789,
+        "fcst_largest_mm": 18.09000015258789,
+        "n": 2191,
+        "n_wet": 279,
+        "n_heavy": 10
+      },
+      "climatology": {
+        "brier": 0.11146716885958223,
+        "crps_mm": 0.24445924438497654,
+        "heavy_crps_mm": 0.0332715416098933,
+        "obs_max_mm": 25.84228515625,
+        "fcst_max_mm": 0.0,
+        "fcst_max_lo_mm": 0.0,
+        "fcst_max_hi_mm": 1.1244964599609355,
+        "fcst_largest_mm": 19.9462890625,
+        "n": 2191,
+        "n_wet": 279,
+        "n_heavy": 10
+      }
+    }
+  }
+}

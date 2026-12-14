@@ -15,3 +15,13 @@
 ### [v1.3](../v1.3/validation.md)
 
 ![v1.3 Reliability](../v1.3/images/reliability_validation.png)
+
+### [v1.4](../v1.4/validation.md)
+
+![v1.4 Reliability](../v1.4/images/reliability_validation.png)
+
+## Prior
+
+### [v1.4](../v1.4/prior.md)
+
+![v1.4 Reliability](../v1.4/images/reliability_prior.png)
