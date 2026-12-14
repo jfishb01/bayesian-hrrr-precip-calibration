@@ -16,6 +16,7 @@ import model_config
 from pandera.typing.xarray import Dataset
 
 import results
+import report_v1
 from models.base_model import PrecipitationForecastModel
 from datatypes import ForecastVariables, Observations, Predictions
 
@@ -1236,6 +1237,13 @@ def main(
         "hrrr": _score_ensemble(scored["Raw HRRR"], y),
         "climatology": _score_ensemble(scored["Climatology"], y),
     }
+    if report_v1.uses_v1_report(model.model_dir().name) and kind != "prior":
+        del scored
+        _run_v1_report(model, fit, fit_diagnostics, scores, pred, pred_train, X, y, X_train, y_train,
+                       kind, scored_windows, timings, t_start)
+        results.build_index()
+        return
+
     count_windows = {f"{kind.capitalize()} window": (scored, y)}
     if kind != "prior":
         # In-sample counts too: overprediction there as well points at the model's shape, not
@@ -1272,6 +1280,43 @@ def main(
         sampler_stats(fit, timings), tail_tables, path_tables(pred, X, y),
     )
     results.build_index()
+
+
+def _run_v1_report(model, fit, fit_diagnostics, scores, pred, pred_train, X, y, X_train, y_train,
+                   kind, scored_windows, timings, t_start):
+    """The v1 layout (report_v1): fewer plots, extremes on a second seed, thinned draws saved."""
+    obs_max = float(scores["model"].set_index("scale").loc["domain", "obs_max_mm"])
+    threshold = 2 * obs_max
+    extremes = {"threshold_mm": threshold, "by_lead": report_v1.lead_extremes(pred, y, threshold)}
+    lags = report_v1.lag_correlations(pred, y)
+    out_dir = results.version_dir(model.model_dir().name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report_v1.save_draws(pred, X, y, out_dir / f"draws_{kind}.npz", model_config.SEED)
+    figures = {
+        "reliability": plot_reliability(pred, match_baseline(X, pred), y),
+        "exceedance_calibration": plot_exceedance_calibration(pred, match_baseline(X, pred), y),
+        "example_paths": plot_example_paths(pred, y),
+    }
+    tail_tables = {
+        f"{kind.capitalize()} window": tail_table(pred, y),
+        "Training window (in-sample)": tail_table(pred_train, y_train),
+    }
+    paths = path_tables(pred, X, y)
+    lead_hours = [int(h) for h in pred.lead_time.values / np.timedelta64(1, "h")]
+    # Same fit, new predictive draws: is the largest draw stable or luck?
+    t = time.perf_counter()
+    pred2 = model.predict(fit, X_train, X, y, seed=report_v1.SECOND_SEED)
+    extremes["second_seed"] = {
+        "seed": report_v1.SECOND_SEED,
+        "by_lead": report_v1.lead_extremes(pred2, y, threshold),
+    }
+    del pred2
+    timings["seed_check"] = time.perf_counter() - t
+    timings["total"] = time.perf_counter() - t_start
+    report_v1.save_report(
+        model, fit, fit_diagnostics, scores, figures, kind, scored_windows,
+        sampler_stats(fit, timings), tail_tables, paths, extremes, lags, lead_hours,
+    )
 
 
 if __name__ == "__main__":

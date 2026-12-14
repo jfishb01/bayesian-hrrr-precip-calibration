@@ -293,6 +293,11 @@ def build_index():
     for v in {r["version"] for r in runs} - set(notes["versions"]):
         print(f"{v} has no entry in {NOTES_FILE.relative_to(ROOT)}")
     pages = _write_comparison_pages(runs)
+    import report_v1
+
+    for g in sorted({group_of(r["version"]) for r in runs}, key=_version_key):
+        if report_v1.uses_v1_report(g + ".0"):
+            report_v1.write_group_page(g)
     _write_results_readme(runs, notes, pages)
     _write_scores_csv(runs)
     _update_project_readme(runs, notes)
