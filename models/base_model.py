@@ -140,6 +140,20 @@ class PrecipitationForecastModel(ABC):
         )
 
     @staticmethod
+    def filter_block(data: XarrayData, size: int) -> XarrayData:
+        """Select the size x size block of cells centred on model_config.FOCAL_CELL_XY. Raises
+        ValueError if the block runs off the edge of `data`'s grid."""
+        if size % 2 == 0:
+            raise ValueError(f"Block size must be odd, got {size}")
+        x0, y0 = model_config.FOCAL_CELL_XY
+        half = size // 2
+        ix = int(np.abs(data.x.values - x0).argmin())
+        iy = int(np.abs(data.y.values - y0).argmin())
+        if min(ix, iy) < half or ix + half >= data.sizes["x"] or iy + half >= data.sizes["y"]:
+            raise ValueError(f"A {size} x {size} block doesn't fit in the loaded grid")
+        return data.isel(x=slice(ix - half, ix + half + 1), y=slice(iy - half, iy + half + 1))
+
+    @staticmethod
     def filter_focal_lead_time(data: XarrayData, keep_dims: bool = True) -> XarrayData:
         """Select model_config.FOCAL_LEAD_TIME from X or predictive draws.
 
@@ -293,6 +307,11 @@ class PrecipitationForecastModel(ABC):
             return X.isel(lead_time=keep)
 
         self.select_forecasts = restricted
+
+    def restrict_quick(self) -> None:
+        """Shrink the model for a quick test (--quick). Defaults to the quick lead times; models
+        that fit one lead override it (e.g. v2 fits a smaller block)."""
+        self.restrict_leads(model_config.QUICK_LEAD_TIMES)
 
     def initial_values(self, data: dict, chains: int) -> Optional[list]:
         """Starting values for each chain of a posterior fit, given the Stan data dict, or None for

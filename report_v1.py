@@ -48,7 +48,7 @@ IMAGES_DIR = "images"
 
 
 def uses_v1_report(version: str) -> bool:
-    return results.group_of(version) != "v0"
+    return results.group_of(version) == "v1"
 
 
 # Metrics computed during a run
