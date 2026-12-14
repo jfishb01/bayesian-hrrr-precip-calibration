@@ -11,3 +11,7 @@
 ### [v1.2](../v1.2/validation.md)
 
 ![v1.2 Heavy rain counts](../v1.2/images/heavy_rain_counts_validation.png)
+
+### [v1.3](../v1.3/validation.md)
+
+![v1.3 Heavy rain counts](../v1.3/images/heavy_rain_counts_validation.png)

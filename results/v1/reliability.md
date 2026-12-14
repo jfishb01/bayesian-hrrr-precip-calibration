@@ -11,3 +11,7 @@
 ### [v1.2](../v1.2/validation.md)
 
 ![v1.2 Reliability](../v1.2/images/reliability_validation.png)
+
+### [v1.3](../v1.3/validation.md)
+
+![v1.3 Reliability](../v1.3/images/reliability_validation.png)

@@ -11,3 +11,7 @@
 ### [v1.2](../v1.2/validation.md)
 
 ![v1.2 Parameter posteriors](../v1.2/images/parameter_posteriors_validation.png)
+
+### [v1.3](../v1.3/validation.md)
+
+![v1.3 Parameter posteriors](../v1.3/images/parameter_posteriors_validation.png)

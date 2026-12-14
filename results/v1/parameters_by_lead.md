@@ -11,3 +11,7 @@
 ### [v1.2](../v1.2/validation.md)
 
 ![v1.2 Parameters by lead](../v1.2/images/parameters_by_lead_validation.png)
+
+### [v1.3](../v1.3/validation.md)
+
+![v1.3 Parameters by lead](../v1.3/images/parameters_by_lead_validation.png)
