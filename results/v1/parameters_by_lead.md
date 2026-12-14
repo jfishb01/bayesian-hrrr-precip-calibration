@@ -19,3 +19,7 @@
 ### [v1.4](../v1.4/validation.md)
 
 ![v1.4 Parameters by lead](../v1.4/images/parameters_by_lead_validation.png)
+
+### [v1.5](../v1.5/validation.md)
+
+![v1.5 Parameters by lead](../v1.5/images/parameters_by_lead_validation.png)

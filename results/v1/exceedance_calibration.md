@@ -20,8 +20,16 @@
 
 ![v1.4 Exceedance calibration](../v1.4/images/exceedance_calibration_validation.png)
 
+### [v1.5](../v1.5/validation.md)
+
+![v1.5 Exceedance calibration](../v1.5/images/exceedance_calibration_validation.png)
+
 ## Prior
 
 ### [v1.4](../v1.4/prior.md)
 
 ![v1.4 Exceedance calibration](../v1.4/images/exceedance_calibration_prior.png)
+
+### [v1.5](../v1.5/prior.md)
+
+![v1.5 Exceedance calibration](../v1.5/images/exceedance_calibration_prior.png)
