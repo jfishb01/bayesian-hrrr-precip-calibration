@@ -1,7 +1,7 @@
 {
   "version": "v1.6",
   "kind": "validation",
-  "generated": "2026-12-11 16:49",
+  "generated": "2026-12-11 17:39",
   "watershed": "ranch_brook",
   "train_windows": [
     [
@@ -27,10 +27,148 @@
     "leapfrog_per_draw": 30.6,
     "divergences": 0,
     "max_treedepth_draws": 0,
-    "chain_seconds": 433,
-    "fit_seconds": 480,
+    "chain_seconds": 394,
+    "fit_seconds": 439,
     "predict_seconds": 13,
-    "total_seconds": 723
+    "total_seconds": 678
+  },
+  "tail": {
+    "Validation window": [
+      {
+        "lead (h)": 1,
+        "obs > 7.6": 10,
+        "model > 7.6": 12.1,
+        "obs > 15": 2,
+        "model > 15": 3.9,
+        "obs > 25": 1,
+        "model > 25": 1.5,
+        "obs > q95": 0.051,
+        "obs > q99": 0.022
+      },
+      {
+        "lead (h)": 2,
+        "obs > 7.6": 10,
+        "model > 7.6": 9.3,
+        "obs > 15": 2,
+        "model > 15": 1.6,
+        "obs > 25": 1,
+        "model > 25": 0.3,
+        "obs > q95": 0.04,
+        "obs > q99": 0.014
+      },
+      {
+        "lead (h)": 3,
+        "obs > 7.6": 10,
+        "model > 7.6": 9.8,
+        "obs > 15": 2,
+        "model > 15": 1.4,
+        "obs > 25": 1,
+        "model > 25": 0.2,
+        "obs > q95": 0.047,
+        "obs > q99": 0.018
+      },
+      {
+        "lead (h)": 6,
+        "obs > 7.6": 10,
+        "model > 7.6": 11.0,
+        "obs > 15": 2,
+        "model > 15": 1.5,
+        "obs > 25": 1,
+        "model > 25": 0.2,
+        "obs > q95": 0.029,
+        "obs > q99": 0.014
+      },
+      {
+        "lead (h)": 12,
+        "obs > 7.6": 10,
+        "model > 7.6": 9.0,
+        "obs > 15": 2,
+        "model > 15": 1.0,
+        "obs > 25": 1,
+        "model > 25": 0.1,
+        "obs > q95": 0.039,
+        "obs > q99": 0.014
+      },
+      {
+        "lead (h)": 18,
+        "obs > 7.6": 10,
+        "model > 7.6": 7.4,
+        "obs > 15": 2,
+        "model > 15": 0.5,
+        "obs > 25": 1,
+        "model > 25": 0.0,
+        "obs > q95": 0.053,
+        "obs > q99": 0.018
+      }
+    ],
+    "Training window (in-sample)": [
+      {
+        "lead (h)": 1,
+        "obs > 7.6": 30,
+        "model > 7.6": 28.0,
+        "obs > 15": 4,
+        "model > 15": 7.2,
+        "obs > 25": 0,
+        "model > 25": 2.3,
+        "obs > q95": 0.059,
+        "obs > q99": 0.021
+      },
+      {
+        "lead (h)": 2,
+        "obs > 7.6": 30,
+        "model > 7.6": 23.1,
+        "obs > 15": 4,
+        "model > 15": 3.1,
+        "obs > 25": 0,
+        "model > 25": 0.4,
+        "obs > q95": 0.066,
+        "obs > q99": 0.03
+      },
+      {
+        "lead (h)": 3,
+        "obs > 7.6": 30,
+        "model > 7.6": 20.9,
+        "obs > 15": 4,
+        "model > 15": 2.2,
+        "obs > 25": 0,
+        "model > 25": 0.2,
+        "obs > q95": 0.068,
+        "obs > q99": 0.023
+      },
+      {
+        "lead (h)": 6,
+        "obs > 7.6": 30,
+        "model > 7.6": 20.9,
+        "obs > 15": 4,
+        "model > 15": 1.9,
+        "obs > 25": 0,
+        "model > 25": 0.2,
+        "obs > q95": 0.06,
+        "obs > q99": 0.025
+      },
+      {
+        "lead (h)": 12,
+        "obs > 7.6": 27,
+        "model > 7.6": 18.1,
+        "obs > 15": 4,
+        "model > 15": 1.4,
+        "obs > 25": 0,
+        "model > 25": 0.1,
+        "obs > q95": 0.067,
+        "obs > q99": 0.024
+      },
+      {
+        "lead (h)": 18,
+        "obs > 7.6": 27,
+        "model > 7.6": 16.8,
+        "obs > 15": 4,
+        "model > 15": 0.9,
+        "obs > 25": 0,
+        "model > 25": 0.0,
+        "obs > q95": 0.062,
+        "obs > q99": 0.024
+      }
+    ]
   },
   "scores": {
     "domain": {
