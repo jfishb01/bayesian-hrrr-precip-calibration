@@ -2,7 +2,7 @@
 
 [← All results](../README.md) · Built from each version's saved scores by `python model_harness.py --index-only`.
 
-v1.8 is the recommended model. The censored shifted gamma versions (v1.0-v1.3) could not use HRRR's short-lead skill, since one distribution set both the chance of rain and the amount. The per-lead hurdles (v1.4-v1.8) separate the two, beat v1.0 at every lead up to 12 h and beat raw HRRR at 1 h, and fit several times faster. Among the hurdles, v1.6's gamma with a fitted spread scores best and has the most realistic range of hourly amounts. v1.7 fits it at every lead from 1 to 18 h and v1.8 links its draws across lead times so each draw rises and falls like an observed storm
+v1.8 is the recommended model. The censored shifted gamma versions (v1.0-v1.3) could not use HRRR's short-lead skill, since one distribution set both the chance of rain and the amount. The per-lead hurdles (v1.4-v1.8) separate the two, beat v1.0 at every lead up to 12 h and beat raw HRRR at 1 h, and fit several times faster. Among the hurdles, v1.6's gamma with a fitted spread scores best and has the most realistic range of hourly amounts. v1.7 fits it at every lead from 1 to 18 h and v1.8 links its draws across lead times so each draw rises and falls like an observed storm. The extremes are still off at both ends. At 1 h about 1 in 20 draws has a wettest hour of 77 mm or more against 25.8 mm observed, and beyond 2 h the draws have about 30% too few heavy hours in training (heavy-rain ratio about 0.7)
 
 ## Leaderboard
 
