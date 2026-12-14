@@ -40,3 +40,6 @@ versions:
   v1.0:
     description: The v0.8 censored shifted gamma fitted separately at leads 1, 2, 3, 6, 12 and 18 h (own parameters at each lead, no pooling), with the shift capped at 2 mm
     takeaways: Beats climatology and raw HRRR on Brier and CRPS at every lead except 1 h, where raw HRRR has a better Brier and heavy-rain CRPS and ties on CRPS. Heavy-rain CRPS is worse than climatology at 1-6 h and the typical max is too high at short leads (40 mm at 1 h vs 25.8 mm observed). The 12 h scores match v0.8. Without the cap, leads 1-3 had a second mode with a 5-27 mm shift that mimics a censored normal and has no physical meaning. At 1 h that mode scored better (CRPS 0.170 vs 0.206 mm) but was very slow to sample
+  v1.1:
+    description: Modifies v1.0 to fit the power p in the latent gamma's sd (c * m^p) at each lead instead of fixing it at 0.5
+    takeaways: Shelved without validation scores. At 1-6 h the fit raised p to 0.9-1.5 and the shift to 2-5 mm, with posterior correlations up to 0.99 between alpha, spread, p and shift. It only sampled well with a dense metric and took hours per fit. The fit bends the shift to separate the chance of rain from the amount, which suggests the problem at short leads is the chance of rain and not the shape of the amount distribution

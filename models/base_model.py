@@ -92,6 +92,8 @@ class PrecipitationForecastModel(ABC):
     # True for Stan programs that parallelize within a chain (reduce_sum); they compile with
     # STAN_THREADS and get the machine's cores split across chains.
     threaded = False
+    # Extra CmdStanModel.sample settings for this version (e.g. metric, adapt_delta)
+    sampler_options: dict = {}
 
     @staticmethod
     def from_version(model_version: str) -> "PrecipitationForecastModel":
@@ -317,6 +319,8 @@ class PrecipitationForecastModel(ABC):
             inits = self.initial_values(data, sample_kwargs.get("chains", 4))
             if inits is not None:
                 sample_kwargs["inits"] = inits
+        if use_likelihood:
+            sample_kwargs = {**self.sampler_options, **sample_kwargs}
         if self.threaded and "threads_per_chain" not in sample_kwargs:
             chains = sample_kwargs.get("chains", 4)
             sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
