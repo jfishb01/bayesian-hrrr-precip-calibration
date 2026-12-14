@@ -1023,6 +1023,7 @@ def main(
     use_prior_predictive: bool = False,
     test: bool = False,
     assume_downloaded: bool = True,
+    quick: bool = False,
 ):
     """Fit the model on the training window, write a report to results/<version>/ and rebuild
     the results index.
@@ -1034,6 +1035,9 @@ def main(
     the training window (report_prior.md), since there is no fit to validate.
     """
     model = PrecipitationForecastModel.from_version(model_name)
+    if quick:
+        # Exact for models with no pooling across leads; scored on the full validation window.
+        model.restrict_leads(model_config.QUICK_LEAD_TIMES)
     t_start = time.perf_counter()
     timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
@@ -1049,7 +1053,7 @@ def main(
         )
         # Fit includes any starting-value search, sampling and the in-sample predictive draws.
         timings["fit"] = time.perf_counter() - t
-        kind = "test" if test else "validation"
+        kind = "test" if test else "quick" if quick else "validation"
         scored_windows = (
             model_config.TEST_WINDOWS if test else model_config.VALIDATION_WINDOWS
         )
@@ -1141,7 +1145,15 @@ if __name__ == "__main__":
         action="store_true",
         help="Download any data missing from the cache for the windows used first",
     )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="Fit only model_config.QUICK_LEAD_TIMES and score validation (quick.md, kept off the "
+        "leaderboard). Exact for models with no pooling across leads",
+    )
     args = parser.parse_args()
+    if args.quick and (args.test or args.use_prior_predictive):
+        parser.error("--quick only applies to the validation run")
     if args.index_only:
         results.build_index()
         raise SystemExit
@@ -1152,4 +1164,5 @@ if __name__ == "__main__":
         use_prior_predictive=args.use_prior_predictive,
         test=args.test,
         assume_downloaded=not args.download,
+        quick=args.quick,
     )

@@ -10,3 +10,8 @@ __pycache__/
 models/*/*
 !models/*/*.*
 .DS_Store
+
+# Quick tests (model_harness.py --quick) stay local
+results/*/quick.md
+results/*/scores_quick.json
+results/*/images/*_quick.png

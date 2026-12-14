@@ -116,8 +116,11 @@ def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
     """Validation scores per group with the HRRR baseline row. link_prefix is the path from
     the page being written to results/."""
     validation = {r["version"]: r for r in runs if r["kind"] == "validation"}
-    # Versions with notes but no runs (shelved experiments) still get a row.
-    versions = sorted({r["version"] for r in runs} | set(notes["versions"]), key=_version_key)
+    # Versions with notes but no runs (shelved experiments) still get a row. Quick tests don't.
+    versions = sorted(
+        {r["version"] for r in runs if r["kind"] != "quick"} | set(notes["versions"]),
+        key=_version_key,
+    )
     # Newest first: latest group on top, latest version first within each group.
     groups = sorted({group_of(v) for v in versions}, key=_version_key, reverse=True)
 
@@ -249,6 +252,7 @@ def _write_scores_csv(runs):
             **vals,
         }
         for r in runs
+        if r["kind"] != "quick"  # quick tests stay local
         for scale, by_who in r["scores"].items()
         for who, vals in by_who.items()
     ]

@@ -278,6 +278,22 @@ class PrecipitationForecastModel(ABC):
         """The cells and lead times this model is fitted to. Override to subset; defaults to all of X."""
         return X
 
+    def restrict_leads(self, hours: Sequence[int]) -> None:
+        """Fit and predict only these lead times (those the model already uses). With no pooling
+        across leads, each kept lead gets exactly the posterior of the full fit, at a fraction of
+        the cost."""
+        select = self.select_forecasts
+
+        def restricted(X):
+            X = select(X)
+            leads = np.array(hours, dtype="timedelta64[h]").astype(X.lead_time.dtype)
+            keep = np.isin(X.lead_time.values, leads)
+            if not keep.any():
+                raise ValueError(f"None of the lead times {list(hours)} h are fitted by this model")
+            return X.isel(lead_time=keep)
+
+        self.select_forecasts = restricted
+
     def initial_values(self, data: dict, chains: int) -> Optional[list]:
         """Starting values for each chain of a posterior fit, given the Stan data dict, or None for
         Stan's random inits. Override when random starts can land in the wrong mode."""
