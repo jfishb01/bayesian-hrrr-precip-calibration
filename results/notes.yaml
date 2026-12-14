@@ -43,3 +43,6 @@ versions:
   v1.1:
     description: Modifies v1.0 to fit the power p in the latent gamma's sd (c * m^p) at each lead instead of fixing it at 0.5
     takeaways: Shelved without validation scores. At 1-6 h the fit raised p to 0.9-1.5 and the shift to 2-5 mm, with posterior correlations up to 0.99 between alpha, spread, p and shift. It only sampled well with a dense metric and took hours per fit. The fit bends the shift to separate the chance of rain from the amount, which suggests the problem at short leads is the chance of rain and not the shape of the amount distribution
+  v1.2:
+    description: Modifies v1.0 to add the radar-only MRMS amount in the hour ending at init as a predictor (log1p), with its own coefficient at each lead
+    takeaways: Better Brier at short leads (0.080 vs 0.083 at 1 h) and the radar coefficient falls with lead time as expected (1.07 at 1 h, 0.35 at 18 h). But CRPS and heavy-rain CRPS are much worse at 1-6 h (CRPS 0.328 vs 0.207 mm at 1 h, typical max 133 mm vs 25.8 mm observed). A few 2024 hours had high HRRR, radar and moisture at once, a combination not seen in training. The log link multiplies their effects, which gave latent means of 55-126 mm where 1-13 mm fell. The shift stays near 0.2 mm at every lead

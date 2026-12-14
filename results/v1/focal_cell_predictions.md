@@ -7,3 +7,7 @@
 ### [v1.0](../v1.0/validation.md)
 
 ![v1.0 Focal cell predictions](../v1.0/images/focal_cell_predictions_validation.png)
+
+### [v1.2](../v1.2/validation.md)
+
+![v1.2 Focal cell predictions](../v1.2/images/focal_cell_predictions_validation.png)
