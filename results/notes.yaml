@@ -76,3 +76,5 @@ versions:
   v2.2:
     description: Modifies v2.0 to scale the gamma's sd by exp(g * log1p(blend)), so the amount can be wider when HRRR or radar show heavy rain
     takeaways: No change in the tail. g is slightly negative (-0.08, 90% interval -0.10 to -0.06), so the amount gets a little narrower when HRRR or radar show heavy rain, and the power p rises from 1.00 to 1.11 to make up for it. The draws still have 0.67 times the observed hours above 7.6 mm in 2024 and in training, and scores match v2.0 (focal CRPS 0.206 mm). Neither a wider spread with heavy HRRR forecasts nor the gamma's shape on its own lets the draws reach the observed tail. The fit takes 23 minutes
+  v2.3:
+    description: Modifies v2.0 to give each cell its own chance of rain and amount intercepts, partially pooled across cells and correlated with each other
