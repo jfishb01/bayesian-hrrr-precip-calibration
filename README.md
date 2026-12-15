@@ -23,8 +23,8 @@ v2 fits the v1.6 gamma hurdle over a 5 x 5 block of cells centred on the watersh
 - **Shared parameters** for every cell (complete pooling).
 - **Per-cell intercepts** for the chance of rain and the amount, partially pooled across cells and correlated with each other.
 - **HRRR coefficient by cell** (optional), only if the cells' calibration against HRRR fans out as HRRR rises once the intercepts vary by cell. After the per-cell intercepts it doesn't, so this step is skipped.
-- **Curved HRRR effect**, since every cell's draws give too much rain when HRRR is dry or heavy and too little in between, even in training.
-- **Neighbourhood HRRR predictors** (the max or mean over nearby cells), for storms HRRR puts slightly in the wrong place.
+- **Curved HRRR effect**, since every cell's draws give too much rain when HRRR is dry or heavy and too little in between, even in training. Tried and shelved, since the curve mostly stands in for storms HRRR puts slightly off in place or time.
+- **Neighbourhood HRRR predictors** (the max or mean over nearby cells in the same hour), for storms HRRR puts slightly in the wrong place. v3 also looks at the hours before and after.
 - **Spatial copula** that links the cells in each draw, so watershed totals are realistic.
 - **Larger block**, as v1 went from six lead times to all 18.
 - **Elevation as a cell-level predictor**, so new cells start from a sensible value.
