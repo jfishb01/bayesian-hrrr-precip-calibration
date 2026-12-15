@@ -43,6 +43,7 @@ Domain-level validation scores; lower is better. Only compare versions within a 
 
 - **v0**: [exceedance calibration](v0/exceedance_calibration.md) · [focal cell predictions](v0/focal_cell_predictions.md) · [heavy rain counts](v0/heavy_rain_counts.md) · [parameter posteriors](v0/parameter_posteriors.md) · [reliability](v0/reliability.md)
 - **v1**: [example paths](v1/example_paths.md) · [exceedance calibration](v1/exceedance_calibration.md) · [focal cell predictions](v1/focal_cell_predictions.md) · [heavy rain counts](v1/heavy_rain_counts.md) · [heavy rain ratio](v1/heavy_rain_ratio.md) · [parameter posteriors](v1/parameter_posteriors.md) · [parameters by lead](v1/parameters_by_lead.md) · [persistence](v1/persistence.md) · [reliability](v1/reliability.md) · [skill by lead](v1/skill_by_lead.md) · [wettest hour](v1/wettest_hour.md)
+- **v2**: [cell skill](v2/cell_skill.md) · [correlation](v2/correlation.md) · [hrrr bands](v2/hrrr_bands.md) · [storm size](v2/storm_size.md) · [tail](v2/tail.md) · [time](v2/time.md)
 
 ## All scores
 

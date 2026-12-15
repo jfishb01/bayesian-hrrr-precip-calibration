@@ -4,67 +4,155 @@
 
 **v1.6 fitted to a 5 x 5 block of cells around the focal cell at a 12 h lead time, with one set of parameters shared by every cell.** Pooling 25 cells costs nothing at the focal cell, where scores match v1.8 at 12 h (CRPS 0.206 mm for both), and every cell beats climatology (CRPS skill 0.13-0.20). The fit takes 17 minutes with no divergences. The tail is still too light. With 288 heavy hours across the block, the draws have 0.67 times as many hours above 7.6 mm as observed, both in 2024 and in training, the same as v1.8 in training at 12 h. So the shortfall comes from the model's form and not from too few heavy hours at one cell. The typical wettest hour at the focal cell is 15 mm vs 25.8 mm observed
 
-*Interim report. The v2 metrics and plots are still to be chosen, so this page lists the saved scores only.*
+Generated 2026-12-14 11:56. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31 over a 5 x 5 block of cells around the focal cell at lead 12 h; scored on 2024-06-01 to 2024-08-31. In every figure, black is observed and teal is v2.0, as in the v1 reports. All scores are for 2024 unless marked training.
 
-Generated 2026-12-14 11:56. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31 over a 5 x 5 block of cells around the focal cell at lead 12 h; scored on 2024-06-01 to 2024-08-31.
+## Summary
+
+- **Per-cell Brier skill is 0.182**.
+- **Per-cell CRPS skill is 0.164**.
+- **The block mean is no better than climatology.** Its skill is -0.082 (90% interval -0.235 to +0.026), where above 0 is the target. 72% of hours fall inside the draws' 90% range against a target of 90%. 20% fall below it, mostly dry hours where the draws still put rain somewhere, and 8% above it.
+- **Heavy hours are 0.67 times the observed count** above 7.6 mm in 2024 (90% interval 0.47 to 1.19) and 0.67 times in training (0.49 to 0.93), where 1 is the target. Training rules out 1. 2024's heavy hours come from few storms, so its interval is wide.
+- **Cells and hours move together less than observed.** Rain at cells 3 km apart correlates at 0.25 in the draws against 0.96 observed, and from one hour to the next at 0.20 against 0.58.
+
+Intervals come from resampling whole days of 2024, so storms that span many cells and hours count once per day rather than once per hour.
+
+### Scorecard
+
+Each column is model over observed, so 1 is right, except the last two, where 0.90 is right. The first three are counts of hours, the next three how strongly rain at nearby cells and successive hours moves together.
+
+| version | hours > 7.6 mm | hours with rain in the block | hours with 13+ cells wet | correlation at 3 km | lag-1 correlation | wet spells of 3 h or more | inside 90% range, single cell | inside 90% range, block mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v2.0 | 0.67 | 3.95 | 0.30 | 0.27 | 0.34 | 0.21 | 0.95 | 0.72 |
+| target | 1 | 1 | 1 | 1 | 1 | 1 | 0.90 | 0.90 |
 
 ## Fit health
 
 Worst R-hat 1.0019, smallest bulk ESS 1547 and tail ESS 2328 across 10 parameters. 0 divergences, 0 draws at the max tree depth, 13.4 leapfrog steps per draw. Fit 17 min, predict 1.1 min.
 
-## Focal cell
+## Scores
 
-The focal cell at 12 h, with v1.8 (fitted to this cell alone) for comparison. Lower is better.
+### Focal cell
 
-| forecast | CRPS (mm) | Brier | heavy-rain CRPS (mm) | hours | heavy hours | obs max (mm) | largest draw (mm) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| v2.0 | 0.206 | 0.0928 | 0.0316 | 2,191 | 10 | 25.8 | 56.3 |
-| v1.8 | 0.206 | 0.0923 | 0.0317 | 2,191 | 10 | 25.8 | 73.7 |
-| raw HRRR | 0.345 | 0.131 | 0.0672 | 2,191 | 10 | 25.8 | 18.1 |
-| climatology | 0.244 | 0.111 | 0.0333 | 2,191 | 10 | 25.8 | 19.9 |
+The focal cell at 12 h, with v1.8 (fitted to this cell alone) for comparison. Skill is against climatology, where 0 is no better and 1 is perfect. 2,191 hours, 10 of them above 7.6 mm, wettest 25.8 mm.
 
-## Whole block
+| forecast | Brier | CRPS (mm) | heavy-rain CRPS, > 7.6 mm (mm) | Brier skill | CRPS skill | heavy-rain CRPS skill |
+| --- | --- | --- | --- | --- | --- | --- |
+| climatology | 0.1115 | 0.244 | 0.0333 | 0 | 0 | 0 |
+| raw HRRR | 0.1314 | 0.345 | 0.0672 | -0.179 | -0.413 | -1.020 |
+| v1.8 (this cell alone) | 0.0923 | 0.206 | 0.0317 | +0.172 | +0.159 | +0.048 |
+| v2.0 | 0.0928 | 0.206 | 0.0316 | +0.168 | +0.158 | +0.050 |
 
-All 25 cells pooled.
+### Whole block
 
-| forecast | CRPS (mm) | Brier | heavy-rain CRPS (mm) | hours | heavy hours | obs max (mm) | largest draw (mm) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| v2.0 | 0.189 | 0.0832 | 0.0289 | 54,775 | 288 | 39.2 | 70.4 |
-| raw HRRR | 0.335 | 0.122 | 0.0734 | 54,775 | 288 | 39.2 | 41.7 |
-| climatology | 0.226 | 0.102 | 0.0306 | 54,775 | 288 | 39.2 | 27 |
+All 25 cells pooled. 54,775 hours, 288 of them above 7.6 mm, wettest 39.2 mm.
 
-## Appendix
+| forecast | Brier | CRPS (mm) | heavy-rain CRPS, > 7.6 mm (mm) | Brier skill | CRPS skill | heavy-rain CRPS skill |
+| --- | --- | --- | --- | --- | --- | --- |
+| climatology | 0.1016 | 0.226 | 0.0306 | 0 | 0 | 0 |
+| raw HRRR | 0.1222 | 0.335 | 0.0734 | -0.202 | -0.482 | -1.403 |
+| v2.0 | 0.0832 | 0.189 | 0.0289 | +0.182 | +0.164 | +0.053 |
 
-<details><summary>Scores by cell</summary>
+### Largest hours
 
-Cells are given as offsets from the focal cell (east, north). Skill is against climatology, so higher is better.
+Typical max is the median (and 5-95% range) of each draw's wettest hour, comparable to the observed wettest hour. Largest is the biggest value in any draw, and for climatology the wettest training hour. For the block, both are over all 25 cells. The last column of each pair is the share of draws whose wettest hour at a cell is more than twice that cell's observed wettest hour, which flags a runaway tail (30% for v2.1). It comes from the 200 saved draws, the rest from all draws.
 
-| cell (east, north) | CRPS skill | Brier skill | heavy hours | obs max (mm) | largest draw (mm) |
+|  | focal, typical max (mm) | focal, largest (mm) | focal, draws above 2x observed max | block, typical max (mm) | block, largest (mm) | block, draws above 2x observed max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Observed | 25.8 |  |  | 39.2 |  |  |
+| Raw HRRR | 18.1 | 18.1 |  | 41.7 | 41.7 |  |
+| v1.8 (this cell alone) | 16.3 (10.5-29.2) | 73.7 |  |  |  |  |
+| v2.0 | 15.5 (10.4-25.7) | 56.3 | 0.0% | 29.0 (22.4-42.1) | 70.4 | 0.2% |
+| Climatology |  | 19.9 |  |  | 27.0 |  |
+
+## Per cell
+
+Skill against climatology at each cell of the 5 x 5 block, with the focal cell outlined and north up. Blue is better than climatology and red worse. The scale is fixed at -0.5 to +0.5 in every report, so maps from different versions can be compared directly.
+
+![Skill by cell](images/cell_skill_validation.png)
+
+### Heavy rain
+
+The left panel shows the draws' count of hours above 7.6 mm over the observed count, where 1 is right, with 90% intervals from resampling whole days. The right panel shows each cell's wettest hour of 2024 against the draws' wettest hour at that cell.
+
+![Heavy rain](images/tail_validation.png)
+
+## Across cells
+
+These are what a spatial copula should improve. A version without one draws each cell independently given the forecasts, so its draws only move together through the shared HRRR and radar inputs.
+
+### How rain moves together
+
+Correlation of log1p amounts between two cells, by the distance between them, over the hours with rain somewhere in the block.
+
+![Correlation by distance](images/correlation_validation.png)
+
+### Storm size
+
+Hours with at least k of the 25 cells wet or heavy at once. Independent draws scatter rain over a few cells at a time, so they have too many hours with rain at one or two cells and too few with rain across the block.
+
+![Storm size](images/storm_size_validation.png)
+
+### Spread
+
+How often the observation falls below, inside and above the draws' 90% range. Rain can't fall below 0 and most hours are dry, so a single cell's 5th percentile is nearly always 0 and almost nothing falls below it. For single cells the check is the share above. The block mean can miss on both sides. It falls below the range in dry hours when the draws nearly always put a little rain somewhere in the block, and above it in storms when the draws can't produce rain across the whole block at once.
+
+| version | single cell, below | single cell, inside | single cell, above | block mean, below | block mean, inside | block mean, above |
+| --- | --- | --- | --- | --- | --- | --- |
+| v2.0 | 0.002 | 0.954 | 0.045 | 0.201 | 0.722 | 0.078 |
+| target | 0.05 | 0.90 | 0.05 | 0.05 | 0.90 | 0.05 |
+
+### Block mean and variogram score
+
+The block mean is the rain over the whole 225 km² block each hour. The watershed itself is only 9.6 km², about one cell, so the focal-cell scores already stand for it. The block mean matters for larger catchments and grows with the block. The variogram score (Scheuerer and Hamill 2015) compares how different each pair of cells is in the draws and in the observations, weighted by one over the distance between them. Both skills are against climatology, whose members are whole observed hours and so have the right spatial pattern by construction.
+
+| forecast | block-mean CRPS (mm) | skill | variogram score | skill |
+| --- | --- | --- | --- | --- |
+| climatology | 0.224 | 0 | 12.73 | 0 |
+| raw HRRR |  |  | 20.02 | -0.572 |
+| v2.0 | 0.243 | -0.082 | 16.47 | -0.294 |
+
+## Across time
+
+Successive hours at a cell, from successive HRRR runs at the 12 h lead. These are what a copula across time should improve.
+
+![Across time](images/time_validation.png)
+
+## Diagnostics
+
+### By HRRR amount
+
+Why the model misfits, rather than how well it scores. Model over observed for three parts of the forecast, split by the HRRR amount at the cell, on a log scale where 1 is right, with 90% intervals from resampling whole days. Training is the main series, since it has about twice the storms of 2024, and 2024 (open) is the check. Training is where the model was fitted, so misfit there won't go away with more data.
+
+Hours where HRRR is dry at the cell are split by the largest HRRR amount within 5 cells (15 km) in the same hour, the neighbourhood v2.4 uses. "Rain nearby" means at least 0.1 mm there, so HRRR has a storm close by. "Dry nearby" means none, so any rain is a storm HRRR missed. The day counts under the right-hand panel are the training days with an observed heavy hour in each band. Few storms sit behind those points, so a single storm can move them a long way.
+
+![By HRRR amount](images/hrrr_bands_validation.png)
+
+<details><summary>Values behind the figure, training</summary>
+
+Each column is model / observed.
+
+| HRRR (mm) | hours | days with heavy rain | chance of rain | wet-hour mean (mm) | share of wet hours > 7.6 mm |
 | --- | --- | --- | --- | --- | --- |
-| -2, +2 | 0.175 | 0.183 | 9 | 14.5 | 56.6 |
-| -1, +2 | 0.177 | 0.182 | 10 | 13.2 | 60.8 |
-| +0, +2 | 0.186 | 0.208 | 9 | 19.8 | 46.9 |
-| +1, +2 | 0.197 | 0.204 | 10 | 22.1 | 50.5 |
-| +2, +2 | 0.197 | 0.214 | 14 | 22 | 54.3 |
-| -2, +1 | 0.158 | 0.193 | 10 | 16.7 | 55.4 |
-| -1, +1 | 0.165 | 0.202 | 8 | 22.8 | 47 |
-| +0, +1 | 0.17 | 0.173 | 10 | 26.5 | 53.1 |
-| +1, +1 | 0.176 | 0.19 | 12 | 22.1 | 49.5 |
-| +2, +1 | 0.178 | 0.198 | 13 | 31.8 | 56.7 |
-| -2, +0 | 0.148 | 0.189 | 11 | 29.9 | 53.6 |
-| -1, +0 | 0.149 | 0.188 | 10 | 27.1 | 47.5 |
-| +0, +0 | 0.158 | 0.168 | 10 | 25.8 | 56.3 |
-| +1, +0 | 0.169 | 0.179 | 12 | 26.4 | 46.7 |
-| +2, +0 | 0.165 | 0.192 | 15 | 39.2 | 67.8 |
-| -2, -1 | 0.137 | 0.174 | 14 | 27.5 | 64.1 |
-| -1, -1 | 0.14 | 0.146 | 13 | 26.9 | 65.7 |
-| +0, -1 | 0.146 | 0.148 | 12 | 27.3 | 51.8 |
-| +1, -1 | 0.167 | 0.175 | 13 | 25.3 | 48.6 |
-| +2, -1 | 0.168 | 0.193 | 12 | 33.4 | 56.7 |
-| -2, -2 | 0.134 | 0.155 | 14 | 26.8 | 66.5 |
-| -1, -2 | 0.143 | 0.155 | 12 | 28.5 | 53.9 |
-| +0, -2 | 0.155 | 0.168 | 11 | 25.3 | 51.6 |
-| +1, -2 | 0.171 | 0.178 | 11 | 26.1 | 60.2 |
-| +2, -2 | 0.179 | 0.196 | 13 | 33.2 | 70.4 |
+| 0, dry nearby | 121,867 | 15 | 0.057 / 0.027 | 1.51 / 1.55 | 0.007 / 0.036 |
+| 0, rain nearby | 7,232 | 7 | 0.093 / 0.153 | 1.73 / 1.59 | 0.013 / 0.041 |
+| trace to 0.1 | 16,138 | 12 | 0.106 / 0.215 | 1.80 / 1.39 | 0.015 / 0.015 |
+| 0.1-1 | 10,580 | 17 | 0.178 / 0.398 | 1.94 / 1.63 | 0.019 / 0.020 |
+| 1-3 | 4,304 | 20 | 0.432 / 0.550 | 2.28 / 2.37 | 0.034 / 0.058 |
+| 3-10 | 2,555 | 17 | 0.736 / 0.615 | 2.77 / 2.64 | 0.063 / 0.061 |
+| above 10 | 474 | 4 | 0.928 / 0.652 | 3.75 / 2.39 | 0.128 / 0.016 |
+
+</details>
+
+<details><summary>Values behind the figure, 2024</summary>
+
+| HRRR (mm) | hours | days with heavy rain | chance of rain | wet-hour mean (mm) | share of wet hours > 7.6 mm |
+| --- | --- | --- | --- | --- | --- |
+| 0, dry nearby | 39,487 | 3 | 0.060 / 0.032 | 1.53 / 1.41 | 0.008 / 0.024 |
+| 0, rain nearby | 2,580 | 3 | 0.103 / 0.212 | 1.78 / 2.47 | 0.014 / 0.075 |
+| trace to 0.1 | 5,716 | 5 | 0.115 / 0.208 | 1.86 / 1.33 | 0.017 / 0.018 |
+| 0.1-1 | 4,144 | 8 | 0.188 / 0.378 | 2.06 / 1.50 | 0.026 / 0.011 |
+| 1-3 | 1,599 | 5 | 0.442 / 0.536 | 2.45 / 1.99 | 0.045 / 0.016 |
+| 3-10 | 923 | 7 | 0.754 / 0.675 | 3.01 / 3.97 | 0.079 / 0.122 |
+| above 10 | 326 | 5 | 0.948 / 0.748 | 4.31 / 6.92 | 0.167 / 0.365 |
 
 </details>
