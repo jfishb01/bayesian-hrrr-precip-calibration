@@ -1,6 +1,7 @@
 // Hurdle model for hourly precipitation over a block of cells at one lead time. v2.3 (per-cell
 // intercepts, partially pooled and correlated) with J standardized neighbourhood predictors Z in
-// both parts: the HRRR max and wet share in three rings, and the distance to the nearest rain.
+// both parts: the HRRR max and wet share in three rings, and the distance to the nearest rain,
+// in the same hour and in the hours before and after.
 // They overlap, so they enter through a QR decomposition (Z = Q R) and the sampler works on
 // theta = R * nbhd; the priors are on nbhd, the coefficients per sd of each predictor.
 // Both parts use the v1.3 blended amount, log1p(w * radar + (1 - w) * hrrr), each with its own
@@ -12,7 +13,8 @@
 // predicted as exactly 0 mm.
 // The chance of rain uses Stan's GLM likelihood, whose gradient is hand-coded, and both parts
 // build each lead's linear predictor with one matrix product instead of copying the coefficients
-// to every row. Same log density as v2.5, about 1.8x faster per gradient. Single lead only.
+// to every row. With v2.5's predictors this gives v2.5's log density about 1.8x faster per
+// gradient. Single lead only.
 // Each part's likelihood is summed in parallel with reduce_sum_static, whose fixed chunking gives
 // the same draws for any number of threads. Predictive draws are made in Python
 // (ModelV26.simulate) so every row of every draw isn't written to CSV.

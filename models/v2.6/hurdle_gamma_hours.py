@@ -26,7 +26,11 @@ DIST_CAP = 30
 RING_MAX = [f"hrrr_ring{i}_max" for i in range(len(RINGS))]
 RING_SHARE = [f"hrrr_ring{i}_share" for i in range(len(RINGS))]
 NEAR_RAIN = "hrrr_near_rain_distance"
-NEIGHBOURHOOD = RING_MAX + RING_SHARE + [NEAR_RAIN]
+SAME_HOUR = RING_MAX + RING_SHARE + [NEAR_RAIN]
+# The same seven from the hours before and after (the same run's leads 1 h shorter and longer),
+# as the wetter of the two hours (the nearer rain for the distance)
+NEARBY_HOURS = [f"{v}_nearby_hours" for v in SAME_HOUR]
+NEIGHBOURHOOD = SAME_HOUR + NEARBY_HOURS
 # Rows per reduce_sum_static chunk: fixed so draws don't depend on the thread count
 GRAINSIZE = 500
 
@@ -81,10 +85,26 @@ def neighbourhood_predictors(amount: xr.DataArray) -> dict:
     return out
 
 
+def nearby_hours_predictors(amount: xr.DataArray, lead_h: int) -> dict:
+    """The SAME_HOUR predictors from each run's leads lead_h - 1 and lead_h + 1, combined, labelled
+    with lead_h. amount has dims (init_time, lead_time, y, x) and holds every lead."""
+    def at(h):
+        a = amount.sel(lead_time=amount.lead_time.values == np.timedelta64(h, "h"))
+        a = a.drop_vars([c for c in a.coords if c not in a.dims])
+        a = a.assign_coords(lead_time=np.array([lead_h], dtype="timedelta64[h]").astype(a.lead_time.dtype))
+        return neighbourhood_predictors(a)
+    before, after = at(lead_h - 1), at(lead_h + 1)
+    return {
+        f"{v}_nearby_hours": np.fmin(before[v], after[v]) if v == NEAR_RAIN else np.fmax(before[v], after[v])
+        for v in SAME_HOUR
+    }
+
+
 class ModelV26(PrecipitationForecastModel):
-    """v2.3 with neighbourhood predictors in both parts: the HRRR max and the share of cells with
-    1 mm or more in three rings (within 15 km, 15-45 km and 45-114 km), and the distance to the
-    nearest HRRR rain. Chosen with scratch/radius_check/.
+    """v2.5 plus its seven neighbourhood predictors from the hours before and after (the same
+    run's leads 1 h shorter and longer), for storms HRRR puts slightly off in time. Chosen with
+    scratch/radius_check/check_hours.py. The Stan program uses the GLM likelihood for the chance
+    of rain, and a full fit starts its warmup from the quick fit's metric.
     """
 
     threaded = True
@@ -171,9 +191,12 @@ class ModelV26(PrecipitationForecastModel):
         self, X: Dataset[ForecastVariables]
     ) -> Dataset[ForecastVariables]:
         leads = np.array(LEAD_TIMES_H, dtype="timedelta64[h]").astype(X.lead_time.dtype)
+        amount = X[AMOUNT].transpose("init_time", "lead_time", "y", "x")
+        nearby = [nearby_hours_predictors(amount, h) for h in LEAD_TIMES_H]
         X = X.sel(lead_time=leads)
         # Over the full grid first, so cells at the block's edge see beyond it
         X = X.assign(neighbourhood_predictors(X[AMOUNT].transpose(..., "y", "x")))
+        X = X.assign({v: xr.concat([n[v] for n in nearby], dim="lead_time") for v in NEARBY_HOURS})
         return self.filter_block(X, self.block_cells)
 
     def restrict_quick(self) -> None:
