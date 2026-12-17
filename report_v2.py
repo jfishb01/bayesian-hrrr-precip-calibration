@@ -795,8 +795,9 @@ class _Report:
         c = cov[new]
         line = (f"- **The block mean is {head} climatology.** Its skill is {sk:+.3f} (90% interval "
                 f"{interval(slo, shi)}), where above 0 is the target. {c['block_in']:.0%} of hours fall inside the "
-                f"draws' 90% range against a target of 90%. {c['block_below']:.0%} fall below it, mostly dry hours "
-                f"where the draws still put rain somewhere, and {c['block_above']:.0%} above it.")
+                f"draws' 90% range against a target of 90%. {c['block_below']:.0%} fall below it"
+                + (", mostly dry hours where the draws still put rain somewhere," if c["block_below"] >= 0.05 else "")
+                + f" and {c['block_above']:.0%} above it.")
         if old:
             d, (lo, hi) = _boot_skill_change(h[f"block {new}"], h[f"block {old}"], h["block clim"], day, self.rng)
             line += f" The change from {old} is {d:+.3f} ({interval(lo, hi)}), {verdict(lo, hi)}."
@@ -808,7 +809,14 @@ class _Report:
                    f"(90% interval {lo:.2f} to {hi:.2f}) and {tr:.2f} times in training ({tlo:.2f} to {thi:.2f}), "
                    f"where 1 is the target.{rules} {self.season}'s heavy hours come from few storms, so its interval "
                    "is wide.")
-        out.append(f"- **Cells and hours move together less than observed.** Rain at cells {CELL_KM:g} km apart "
+        # within 0.05 of observed counts as a match
+        cells_low = lines[new][0] < lines["observed"][0] - 0.05
+        hours_low = lag[new][0] < lag["observed"][0] - 0.05
+        head = {(True, True): "Cells and hours move together less than observed.",
+                (False, True): "Cells move together as observed, but hours less so.",
+                (True, False): "Hours move together as observed, but cells less so.",
+                (False, False): "Cells and hours move together as observed."}[(cells_low, hours_low)]
+        out.append(f"- **{head}** Rain at cells {CELL_KM:g} km apart "
                    f"correlates at {lines[new][0]:.2f} in the draws against {lines['observed'][0]:.2f} observed, and "
                    f"from one hour to the next at {lag[new][0]:.2f} against {lag['observed'][0]:.2f}.")
         return "\n".join(out)

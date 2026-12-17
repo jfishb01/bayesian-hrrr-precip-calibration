@@ -31,3 +31,7 @@
 ### [v2.6](../v2.6/validation.md)
 
 ![v2.6 Storm size](../v2.6/images/storm_size_validation.png)
+
+### [v2.8](../v2.8/validation.md)
+
+![v2.8 Storm size](../v2.8/images/storm_size_validation.png)
