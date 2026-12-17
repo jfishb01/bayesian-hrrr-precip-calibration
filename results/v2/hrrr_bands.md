@@ -23,3 +23,7 @@
 ### [v2.4](../v2.4/validation.md)
 
 ![v2.4 Hrrr bands](../v2.4/images/hrrr_bands_validation.png)
+
+### [v2.5](../v2.5/validation.md)
+
+![v2.5 Hrrr bands](../v2.5/images/hrrr_bands_validation.png)

@@ -23,3 +23,7 @@
 ### [v2.4](../v2.4/validation.md)
 
 ![v2.4 Storm size](../v2.4/images/storm_size_validation.png)
+
+### [v2.5](../v2.5/validation.md)
+
+![v2.5 Storm size](../v2.5/images/storm_size_validation.png)
