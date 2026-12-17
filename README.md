@@ -24,9 +24,11 @@ v2 fits the v1.6 gamma hurdle over a 5 x 5 block of cells centred on the watersh
 - **Per-cell intercepts** for the chance of rain and the amount, partially pooled across cells and correlated with each other.
 - **HRRR coefficient by cell** (optional), only if the cells' calibration against HRRR fans out as HRRR rises once the intercepts vary by cell. After the per-cell intercepts it doesn't, so this step is skipped.
 - **Curved HRRR effect**, since every cell's draws give too much rain when HRRR is dry or heavy and too little in between, even in training. Tried and shelved, since the curve mostly stands in for storms HRRR puts slightly off in place or time.
-- **Neighbourhood HRRR predictors** (the max or mean over nearby cells in the same hour), for storms HRRR puts slightly in the wrong place. v3 also looks at the hours before and after.
-- **Spatial copula** that links the cells in each draw, so watershed totals are realistic.
-- **Larger block**, as v1 went from six lead times to all 18.
+- **Neighbourhood HRRR predictors** (the max or mean over nearby cells in the same hour), for storms HRRR puts slightly in the wrong place. v2.5 uses the max and wet share in three rings out to 114 km and the distance to the nearest HRRR rain.
+- **HRRR in the hours before and after** (the 11 h and 13 h leads of the same run), for storms HRRR puts slightly off in time. Of the heavy hours where the cell's HRRR is dry, 55% had HRRR rain nearby within an hour but only 22% in the same hour.
+- **A heavier amount tail**, such as a gamma bulk with a GPD tail above about 5 mm, with the tail shape bounded or given a firm prior so it can't run away as in v2.1. The draws still have about 0.7 times the observed heavy hours.
+- **Spatial copula** that links the cells in each draw, so watershed totals are realistic. It comes after the tail is fixed, since a copula on a light-tailed forecast understates joint extremes.
+- **Larger block**, as v1 went from six lead times to all 18. The outer cells need HRRR beyond the 40-cell cache. A precipitation-only store at the leads in use is far cheaper than a full re-download, since every HRRR field is fetched CONUS-wide whatever the number of cells kept.
 - **Elevation as a cell-level predictor**, so new cells start from a sensible value.
 
 The focal cell at 12 h is compared against v1.8 at 12 h.
