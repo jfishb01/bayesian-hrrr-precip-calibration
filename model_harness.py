@@ -1203,6 +1203,7 @@ def main(
     if quick:
         # v1: exact for models with no pooling across leads. v2: a smaller block.
         model.restrict_quick()
+        model.is_quick = True
     t_start = time.perf_counter()
     timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
