@@ -94,6 +94,11 @@ class PrecipitationForecastModel(ABC):
     threaded = False
     # Extra CmdStanModel.sample settings for this version (e.g. metric, adapt_delta)
     sampler_options: dict = {}
+    # Start a full fit's warmup from this version's quick fit (results/<version>/fit_quick): its
+    # adapted metric and step size. Saves the slow early warmup when parameter scales differ a lot.
+    metric_from_quick_fit = False
+    # Set by the harness for --quick runs
+    is_quick = False
 
     @staticmethod
     def from_version(model_version: str) -> "PrecipitationForecastModel":
@@ -313,6 +318,40 @@ class PrecipitationForecastModel(ABC):
         that fit one lead override it (e.g. v2 fits a smaller block)."""
         self.restrict_leads(model_config.QUICK_LEAD_TIMES)
 
+    def quick_fit_metric(self, init: dict, fit_dir: Optional[Path] = None):
+        """The quick fit's adapted diagonal metric (averaged over chains) and step size, laid out
+        for a fit whose parameters have the sizes in `init` (one chain's starting values). A
+        parameter that is larger here, e.g. one per cell, takes the mean of its quick fit values.
+        None if there's no quick fit. Assumes every parameter's unconstrained size equals its
+        constrained size (true for bounded scalars, vectors and matrices)."""
+        if fit_dir is None:
+            fit_dir = MODELS_DIR.parent / "results" / self.model_dir().name / "fit_quick"
+        csvs = sorted(Path(fit_dir).glob("*.csv"))
+        if not csvs:
+            return None
+        metrics, steps = [], []
+        for f in csvs:
+            lines = f.read_text().splitlines()
+            i = lines.index("# Diagonal elements of inverse mass matrix:")
+            metrics.append([float(v) for v in lines[i + 1][2:].split(",")])
+            steps.append(float(lines[i - 1].split("=")[1]))
+        quick = np.mean(metrics, axis=0)
+        header = next(line for line in lines if not line.startswith("#")).split(",")
+        names = list(self.stan_model().src_info()["parameters"])
+        quick_sizes = [sum(c == n or c.startswith(n + ".") for c in header) for n in names]
+        if sum(quick_sizes) != quick.size:
+            raise ValueError(
+                f"The quick fit's metric has {quick.size} entries but its parameters have "
+                f"{sum(quick_sizes)}; refit the quick fit"
+            )
+        out, at = [], 0
+        for name, size in zip(names, quick_sizes):
+            block = quick[at:at + size]
+            at += size
+            full = int(np.size(init[name]))
+            out.append(block if full == size else np.full(full, block.mean()))
+        return {"inv_metric": np.concatenate(out).tolist()}, float(np.mean(steps))
+
     def initial_values(self, data: dict, chains: int) -> Optional[list]:
         """Starting values for each chain of a posterior fit, given the Stan data dict, or None for
         Stan's random inits. Override when random starts can land in the wrong mode."""
@@ -379,6 +418,15 @@ class PrecipitationForecastModel(ABC):
                 sample_kwargs["inits"] = inits
         if use_likelihood:
             sample_kwargs = {**self.sampler_options, **sample_kwargs}
+        if (use_likelihood and self.metric_from_quick_fit and not self.is_quick
+                and "metric" not in sample_kwargs and sample_kwargs.get("inits")):
+            found = self.quick_fit_metric(sample_kwargs["inits"][0])
+            if found is None:
+                print("No quick fit found, so warmup starts from Stan's default metric")
+            else:
+                sample_kwargs["metric"], step = found
+                sample_kwargs.setdefault("step_size", step)
+                print("Warmup starts from the quick fit's metric and step size")
         if self.threaded and "threads_per_chain" not in sample_kwargs:
             chains = sample_kwargs.get("chains", 4)
             sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
