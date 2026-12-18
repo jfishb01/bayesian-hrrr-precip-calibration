@@ -2,15 +2,15 @@
 
 [← All results](../README.md)
 
-**v1.6 fitted to a 5 x 5 block of cells around the focal cell at a 12 h lead time, with one set of parameters shared by every cell.** Pooling 25 cells costs nothing at the focal cell, where scores match v1.8 at 12 h (CRPS 0.206 mm for both), and every cell beats climatology (CRPS skill 0.13-0.20). The fit takes 16 minutes with no divergences. The tail is still too light. With 288 heavy hours across the block, the draws have 0.67 times as many hours above 7.6 mm as observed in 2024, close to v1.8's 0.67 in training at 12 h, so the shortfall comes from the model's form and not from too few heavy hours at one cell. The typical wettest hour at the focal cell is 15 mm vs 25.8 mm observed
+**v1.6 fitted to a 5 x 5 block of cells around the focal cell at a 12 h lead time, with one set of parameters shared by every cell.** Pooling 25 cells costs nothing at the focal cell, where scores match v1.8 at 12 h (CRPS 0.206 mm for both), and every cell beats climatology (CRPS skill 0.13-0.20). The fit takes 17 minutes with no divergences. The tail is still too light. With 288 heavy hours across the block, the draws have 0.67 times as many hours above 7.6 mm as observed, both in 2024 and in training, the same as v1.8 in training at 12 h. So the shortfall comes from the model's form and not from too few heavy hours at one cell. The typical wettest hour at the focal cell is 15 mm vs 25.8 mm observed
 
 *Interim report. The v2 metrics and plots are still to be chosen, so this page lists the saved scores only.*
 
-Generated 2026-12-14 10:11. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31 over a 5 x 5 block of cells around the focal cell at lead 12 h; scored on 2024-06-01 to 2024-08-31.
+Generated 2026-12-14 11:56. Fitted on 2021-06-01 to 2021-08-31, 2022-06-01 to 2022-08-31, 2023-06-01 to 2023-08-31 over a 5 x 5 block of cells around the focal cell at lead 12 h; scored on 2024-06-01 to 2024-08-31.
 
 ## Fit health
 
-Worst R-hat 1.0019, smallest bulk ESS 1547 and tail ESS 2328 across 10 parameters. 0 divergences, 0 draws at the max tree depth, 13.4 leapfrog steps per draw. Fit 16 min, predict 0.7 min.
+Worst R-hat 1.0019, smallest bulk ESS 1547 and tail ESS 2328 across 10 parameters. 0 divergences, 0 draws at the max tree depth, 13.4 leapfrog steps per draw. Fit 17 min, predict 1.1 min.
 
 ## Focal cell
 

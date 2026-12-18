@@ -122,6 +122,8 @@ def save_draws(pred, X, y, path: Path, seed: int) -> None:
         hrrr=hrrr.isel(member=0).transpose("init_time", "lead_time", ...).values.astype(np.float32),
         init_time=fcst.init_time.values,
         lead_time_h=(fcst.lead_time.values / np.timedelta64(1, "h")).astype(int),
+        y=fcst.y.values,
+        x=fcst.x.values,
     )
 
 

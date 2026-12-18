@@ -1248,10 +1248,16 @@ def main(
     }
     if by_cell and kind != "prior":
         del scored
+        # Same fit, new predictive draws: is the largest draw stable or luck?
+        t = time.perf_counter()
+        pred_seed2 = model.predict(fit, X_train, X, y, seed=report_v1.SECOND_SEED)
+        timings["seed_check"] = time.perf_counter() - t
         timings["total"] = time.perf_counter() - t_start
-        report_v2.save_interim_report(
-            model, fit_diagnostics, scores, kind, scored_windows, sampler_stats(fit, timings), pred, X, y
+        report_v2.save_run(
+            model, fit, fit_diagnostics, scores, kind, scored_windows, sampler_stats(fit, timings),
+            pred, pred_seed2, pred_train, X, y, X_train, y_train,
         )
+        report_v2.write_report(model.model_dir().name, kind)
         results.build_index()
         return
     if report_v1.uses_v1_report(model.model_dir().name) and kind != "prior":
@@ -1369,6 +1375,12 @@ if __name__ == "__main__":
         help="Download any data missing from the cache for the windows used first",
     )
     parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Rebuild a v2 version's report from its saved files without refitting (with --test "
+        "for the test report)",
+    )
+    parser.add_argument(
         "--quick",
         action="store_true",
         help="Fit only model_config.QUICK_LEAD_TIMES (v1) or a QUICK_BLOCK_CELLS block (v2) and "
@@ -1382,6 +1394,12 @@ if __name__ == "__main__":
         raise SystemExit
     if args.model is None:
         parser.error("--model is required unless --index-only is given")
+    if args.report_only:
+        if not report_v2.uses_v2_report(args.model):
+            parser.error("--report-only applies to v2 versions, which save what their report needs")
+        report_v2.write_report(args.model, "test" if args.test else "validation")
+        results.build_index()
+        raise SystemExit
     main(
         args.model,
         use_prior_predictive=args.use_prior_predictive,

@@ -1,7 +1,7 @@
 {
   "version": "v2.0",
   "kind": "validation",
-  "generated": "2026-12-14 10:11",
+  "generated": "2026-12-14 11:56",
   "watershed": "ranch_brook",
   "train_windows": [
     [
@@ -27,16 +27,173 @@
     "leapfrog_per_draw": 13.4,
     "divergences": 0,
     "max_treedepth_draws": 0,
-    "chain_seconds": 764,
-    "fit_seconds": 930,
-    "predict_seconds": 44,
-    "total_seconds": 1381
+    "chain_seconds": 794,
+    "fit_seconds": 992,
+    "predict_seconds": 63,
+    "seed_check_seconds": 60,
+    "total_seconds": 1562
   },
   "fit_health": {
     "max_rhat": 1.0019,
     "min_ess_bulk": 1547.16,
     "min_ess_tail": 2327.84
   },
+  "fit_summary": [
+    {
+      "parameter": "lp__",
+      "Mean": -67154.6,
+      "MCSE": 0.0578389,
+      "StdDev": 2.26372,
+      "MAD": 2.13124,
+      "5%": -67158.8,
+      "50%": -67154.2,
+      "95%": -67151.5,
+      "ESS_bulk": 1547.16,
+      "ESS_tail": 2488.5,
+      "ESS_bulk/s": 1.44011,
+      "R_hat": 1.00011
+    },
+    {
+      "parameter": "alpha_hurdle[1]",
+      "Mean": -2.79699,
+      "MCSE": 0.000170242,
+      "StdDev": 0.0117314,
+      "MAD": 0.0116134,
+      "5%": -2.81615,
+      "50%": -2.79705,
+      "95%": -2.77776,
+      "ESS_bulk": 4767.08,
+      "ESS_tail": 3414.55,
+      "ESS_bulk/s": 4.43725,
+      "R_hat": 1.0019
+    },
+    {
+      "parameter": "coef_hurdle[1]",
+      "Mean": 1.86207,
+      "MCSE": 0.000334808,
+      "StdDev": 0.0230443,
+      "MAD": 0.0228193,
+      "5%": 1.82446,
+      "50%": 1.86204,
+      "95%": 1.90025,
+      "ESS_bulk": 4763.38,
+      "ESS_tail": 2856.41,
+      "ESS_bulk/s": 4.4338,
+      "R_hat": 1.00005
+    },
+    {
+      "parameter": "weight_hurdle[1]",
+      "Mean": 0.0539811,
+      "MCSE": 0.00012268,
+      "StdDev": 0.00838952,
+      "MAD": 0.00846558,
+      "5%": 0.040635,
+      "50%": 0.0539667,
+      "95%": 0.0682016,
+      "ESS_bulk": 4637.69,
+      "ESS_tail": 2327.84,
+      "ESS_bulk/s": 4.31681,
+      "R_hat": 1.00004
+    },
+    {
+      "parameter": "beta_hurdle[1,1]",
+      "Mean": 0.786356,
+      "MCSE": 0.000136584,
+      "StdDev": 0.00967936,
+      "MAD": 0.00969652,
+      "5%": 0.770201,
+      "50%": 0.786713,
+      "95%": 0.802015,
+      "ESS_bulk": 5032.64,
+      "ESS_tail": 2888.11,
+      "ESS_bulk/s": 4.68444,
+      "R_hat": 1.001
+    },
+    {
+      "parameter": "alpha_amount[1]",
+      "Mean": 0.190415,
+      "MCSE": 0.000201711,
+      "StdDev": 0.0118225,
+      "MAD": 0.0119251,
+      "5%": 0.171105,
+      "50%": 0.190316,
+      "95%": 0.210252,
+      "ESS_bulk": 3550.08,
+      "ESS_tail": 2442.95,
+      "ESS_bulk/s": 3.30446,
+      "R_hat": 1.00034
+    },
+    {
+      "parameter": "coef_amount[1]",
+      "Mean": 0.31189,
+      "MCSE": 0.000258738,
+      "StdDev": 0.0179052,
+      "MAD": 0.0176858,
+      "5%": 0.282568,
+      "50%": 0.311821,
+      "95%": 0.341108,
+      "ESS_bulk": 4811.59,
+      "ESS_tail": 2994.74,
+      "ESS_bulk/s": 4.47868,
+      "R_hat": 1.00012
+    },
+    {
+      "parameter": "weight_amount[1]",
+      "Mean": 0.400792,
+      "MCSE": 0.000679509,
+      "StdDev": 0.0492487,
+      "MAD": 0.0494193,
+      "5%": 0.317347,
+      "50%": 0.401712,
+      "95%": 0.479455,
+      "ESS_bulk": 5336.7,
+      "ESS_tail": 3069.5,
+      "ESS_bulk/s": 4.96746,
+      "R_hat": 1.00011
+    },
+    {
+      "parameter": "beta_amount[1,1]",
+      "Mean": 0.250737,
+      "MCSE": 0.00015736,
+      "StdDev": 0.00968171,
+      "MAD": 0.00961087,
+      "5%": 0.234671,
+      "50%": 0.250905,
+      "95%": 0.266505,
+      "ESS_bulk": 3842.43,
+      "ESS_tail": 2806.2,
+      "ESS_bulk/s": 3.57658,
+      "R_hat": 0.999736
+    },
+    {
+      "parameter": "spread[1]",
+      "Mean": 0.987576,
+      "MCSE": 0.000178472,
+      "StdDev": 0.0107128,
+      "MAD": 0.0106019,
+      "5%": 0.970277,
+      "50%": 0.987349,
+      "95%": 1.00533,
+      "ESS_bulk": 3605.82,
+      "ESS_tail": 2808.95,
+      "ESS_bulk/s": 3.35633,
+      "R_hat": 1.00093
+    },
+    {
+      "parameter": "power[1]",
+      "Mean": 1.00259,
+      "MCSE": 0.000301671,
+      "StdDev": 0.0180366,
+      "MAD": 0.0177186,
+      "5%": 0.972506,
+      "50%": 1.00313,
+      "95%": 1.0323,
+      "ESS_bulk": 3567.15,
+      "ESS_tail": 2401.49,
+      "ESS_bulk/s": 3.32034,
+      "R_hat": 1.00123
+    }
+  ],
   "block": {
     "cells": 25,
     "side": 5,
@@ -1177,7 +1334,8 @@
       }
     ]
   },
-  "report": "v2-interim",
+  "second_seed": 6301,
+  "report": "v2",
   "scores": {
     "domain": {
       "model": {
