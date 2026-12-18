@@ -31,3 +31,7 @@
 ### [v2.6](../v2.6/validation.md)
 
 ![v2.6 Cell skill](../v2.6/images/cell_skill_validation.png)
+
+### [v2.8](../v2.8/validation.md)
+
+![v2.8 Cell skill](../v2.8/images/cell_skill_validation.png)

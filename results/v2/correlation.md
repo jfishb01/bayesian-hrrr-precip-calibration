@@ -31,3 +31,7 @@
 ### [v2.6](../v2.6/validation.md)
 
 ![v2.6 Correlation](../v2.6/images/correlation_validation.png)
+
+### [v2.8](../v2.8/validation.md)
+
+![v2.8 Correlation](../v2.8/images/correlation_validation.png)
