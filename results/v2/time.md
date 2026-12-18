@@ -23,3 +23,7 @@
 ### [v2.4](../v2.4/validation.md)
 
 ![v2.4 Time](../v2.4/images/time_validation.png)
+
+### [v2.5](../v2.5/validation.md)
+
+![v2.5 Time](../v2.5/images/time_validation.png)

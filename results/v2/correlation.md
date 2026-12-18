@@ -23,3 +23,7 @@
 ### [v2.4](../v2.4/validation.md)
 
 ![v2.4 Correlation](../v2.4/images/correlation_validation.png)
+
+### [v2.5](../v2.5/validation.md)
+
+![v2.5 Correlation](../v2.5/images/correlation_validation.png)
