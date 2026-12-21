@@ -43,6 +43,10 @@ TEST_WINDOWS = [_summer(2025), _summer(2026)]
 FOCAL_PLOT_START = datetime(2024, 7, 8)
 FOCAL_PLOT_END = datetime(2024, 7, 15)
 
+# Most cores a fit uses. Running all 16 for hours made the Mac throttle itself for heat (CPU
+# speed cut to 20%), which is slower than leaving some idle.
+MAX_CORES = 12
+
 SEED = 6300  # every random step in the harness (sampling, generated quantities)
 # CmdStan release every fit uses; utils/install_cmdstan.py installs it. Draws for a given seed
 # can change between releases, so pin it for exact reproducibility.
