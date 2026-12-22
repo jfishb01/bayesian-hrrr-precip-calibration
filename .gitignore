@@ -21,3 +21,4 @@ results/*/draws_*.npz
 # Saved CmdStan fits (report_v2) stay local
 results/*/fit/
 results/*/fit_quick/
+results/*/fit_noncentred/
