@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:12 from the run of 2026-12-22 07:12.
+Generated 2026-12-23 17:17 from the run of 2026-12-22 07:12.
 
 ## About this model
 
@@ -136,7 +136,7 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.1 | $\color{#b0b0b0}{\blacksq
 - **Forecast storms are too short-lived.** Lag-1 correlation along a run comes out at 0.49 to 0.78 of observed, and wet hours in spells of 3 h or more at 0.43 to 0.67. v1.8 reaches 1.00 to 1.05 on lag-1 at the focal cell. *Shown by the lag-1 correlation and wet hours in spells rows of tables 1 and 3, and by the persistence figure.*
 - **Too few heavy hours at long leads and too large a wettest hour at short leads.** Hours above 7.6 mm come out at 0.67 to 0.80 of the observed count from 12 to 18 h, and at 0.88 to 1.12 up to 6 h. The wettest hour in a 15 km window is 52 to 72 mm up to 6 h against 39 mm observed. Over leads 1, 2, 3, 6 and 7 it is 52 to 67 mm, against 38 to 45 mm for v3.0. *Shown by the hours > 7.6 mm and wettest hour rows of table 1, and by the tail figure.*
 - **The block's eastern column gets the fewest heavy hours.** Its cells come out at 0.45 to 0.94 of the observed count at the leads shown. *Shown by the bottom row of the per-cell figure.*
-- **Single cells are better than raw HRRR and climatology at every lead.** CRPS skill against climatology runs from 0.412 at 1 h to 0.168 at 18 h and averages 0.251. Against raw HRRR it runs from 0.323 to 0.461 and averages 0.455. *Shown by the skill-by-lead figure.*
+- **Single cells are better than raw HRRR and climatology at every lead.** CRPS skill against climatology runs from 0.412 at 1 h to 0.168 at 18 h and averages 0.251. Against raw HRRR it runs from 0.323 at 1 h to 0.504 at 7 h and averages 0.455. *Shown by the skill-by-lead figure.*
 - **The 15 km mean beats climatology at most leads and the spatial pattern beats it at few leads.** Skill of the 15 km mean goes from +0.338 at 1 h to -0.044 at 18 h and is above 0 at 15 of 18 leads. Variogram skill is above 0 at 1 of 18 leads (1 h). *Shown by the 15 km mean row of table 1 and by the area skill figure.*
 
 ## Fit health

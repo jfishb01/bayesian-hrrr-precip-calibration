@@ -12,8 +12,8 @@ Model versions are categorized as follows:
 
 - **v0.***: Models for a single cell at a single lead time
 - **v1.***: Models for a single cell at all lead times
-- **v2.***: Models for all cells at a single lead time (current stage)
-- **v3.***: Models for all cells at all lead times (future work)
+- **v2.***: Models for all cells at a single lead time
+- **v3.***: Models for all cells at all lead times (current stage)
 - **v4+.***: Any significant model re-work for follow-up improvements (future work)
 
 Quick tests of new modeling ideas use the `--quick` mode. For v1 it fits lead times 1 and 12 h only, and for v2 a 3 x 3 block of cells instead of 5 x 5. v1.8, the per-lead gamma hurdle with draws linked across lead times, is the recommended v1 model. The censored shifted gamma (v0.8, v1.0-v1.3) was replaced once the radar term showed it could not use HRRR's short-lead skill, and it was also slower to fit.
@@ -33,7 +33,7 @@ v2 fits the v1.6 gamma hurdle over a 5 x 5 block of cells centred on the watersh
 
 The focal cell at 12 h is compared against v1.8 at 12 h.
 
-v3 then combines v1 and v2. One v3 version will share across lead times the parameters that barely change with lead in v1.7 (the gamma spread and power and the other predictors' coefficients), and let only the intercepts, the HRRR coefficient and the radar weight vary by lead. This matters most in v3, where the parameter count grows with the number of cells.
+v3 then combines v1 and v2, fitting all 25 cells of the block at every lead time. Each lead is its own fit with its own parameters. v3.0 fits v2.6 this way, but its ring predictors overlap and their effects jump from lead to lead, and its blend of HRRR and radar kept two leads from converging. v3.1 replaces the rings with a few features of the nearest HRRR storm and drops radar. Its draws are still made for each cell and hour on their own, so linking them across cells and hours, as v2.8 and v1.8 do, is left for a later version.
 
 Fit time grows with the number of rows, so two options are held in reserve for when more cells are added. Fast approximations of the posterior (Pathfinder or Laplace) could be used for exploratory fits, with full sampling kept for committed versions. Fits over many cells could use a subsample of cells or hours and predict over the full grid.
 
@@ -42,6 +42,9 @@ Near the final model stage, bootstrap confidence intervals on the score differen
 <!-- results:start -->
 | Version | Description | Brier | CRPS (mm) | Obs max (mm) | Model max (mm) | Largest draw (mm) | Takeaways | Reports |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **v3** | **Block of cells, 1-18 h lead times** |  |  |  |  |  | Scores are given by lead in each version's report, so the score columns are blank here |  |
+| [v3.1](results/v3.1/validation.md) | Modifies v3.0 to replace the rings with features of the nearest HRRR storm (distance, size, intensity and the 30 km total), with a separate set for each part, and to drop the radar blend. Fitted at every lead time from 1 to 18 h |  |  |  |  |  | Every lead converges, though three narrowly miss the strict fit rule. Beats raw HRRR and climatology at every lead for single cells, with CRPS skill against climatology going from 0.41 at 1 h to 0.17 at 18 h. Scores match v3.0's overall but the chance of rain and heavy rain are slightly worse at 1 h. Storms are still too small, too patchy and too short-lived, since cells and hours are drawn on their own. The wettest hour is too large at short leads and there are too few heavy hours at long leads | [validation](results/v3.1/validation.md) |
+| [v3.0](results/v3.0/validation.md) | v2.6 fitted at every lead time from 1 to 7 h instead of 12 h only, with every parameter separate by lead |  |  |  |  |  | Beats raw HRRR and climatology at every lead for single cells, with CRPS skill against climatology going from 0.42 at 1 h to 0.25 at 7 h. The fits at 4 and 5 h didn't converge, since the amount part couldn't settle on how much to rely on radar or HRRR. The ring predictors overlap, so their effects trade off and jump between leads. The full run was stopped after 7 h for these reasons | [validation](results/v3.0/validation.md) |
 | [**v2**](results/v2/) | **Block of cells, 12 h lead time** |  |  |  |  |  |  |  |
 | *HRRR baseline* | *Raw HRRR forecast on the v2 scoring set* | *0.122* | *0.335* | *39.2* | *41.7* | *41.7* |  |  |
 | [v2.8](results/v2.8/validation.md) | Modifies v2.6 to link the predictive draws across cells with a Gaussian copula, so each hour's draws have realistic storm sizes and block totals. The correlation between cells d km apart is exp(-(d / L)^a), with L and a chosen after the fit so the training draws' correlation by distance matches the observations' | 0.0729 | 0.176 | 39.2 | 22.4 (15.3-37.1) | 76.8 | The fitted copula is exp(-(d / 49 km)^1.3). Smaller powers can't reach the observed 0.94 correlation at 3 km and a power of 2 breaks the Cholesky, so a runs from 1.0 to 1.5. The draws now match observed correlation within 0.02 from 3 to 17 km, against about 0.26 for v2.6's independent draws. Each cell's scores are unchanged (block Brier 0.0729, CRPS 0.176 mm). The block mean goes from no better than climatology to a skill of +0.236 (+0.168 to +0.294), the variogram skill from -0.276 to +0.263, and hours with 13 or more cells wet from 0.50 to 0.87 times observed. 95% of block means fall inside the draws' 90% range, a little wide. The block's typical wettest hour falls from 32 to 22 mm against 39 mm observed, since linked cells give fewer separate chances at a big value and the gamma's tail is light. Rain from one hour to the next still correlates less than observed, which the time copula in v3 should fix | [validation](results/v2.8/validation.md) |

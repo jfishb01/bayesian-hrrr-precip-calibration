@@ -2098,7 +2098,8 @@ class _V3Report:
                    "not better than both baselines at every lead")
         out.append(f"- **Single cells are {verdict}.** CRPS skill against climatology runs from {sc[0]:.3f} at "
                    f"{self.leads[0]} h to {sc[-1]:.3f} at {self.leads[-1]} h and averages {np.mean(sc):.3f}. Against "
-                   f"raw HRRR it runs from {sh[0]:.3f} to {sh[-1]:.3f} and averages {np.mean(sh):.3f}. *Shown by the "
+                   f"raw HRRR it runs from {min(sh):.3f} at {self.leads[np.argmin(sh)]} h to {max(sh):.3f} at "
+                   f"{self.leads[np.argmax(sh)]} h and averages {np.mean(sh):.3f}. *Shown by the "
                    "skill-by-lead figure.*")
         area, vario = self.skill_by_lead(AREA_REF_KM), self.skill_by_lead("vario")
         a, b = self.leads[0], self.leads[-1]

@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:12 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 17:17 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -109,7 +109,7 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#b0b0b0}{\blacksq
 - **Forecast storms are too short-lived.** Lag-1 correlation along a run comes out at 0.63 to 0.73 of observed. v1.8 reaches 1.04 to 1.05 on lag-1 at the focal cell. *Shown by the lag-1 correlation row of tables 1 and 3, and by the persistence figure.*
 - **Too few heavy hours at short leads.** Hours above 7.6 mm come out at 0.72 to 0.96 of the observed count up to 6 h. The wettest hour in a 15 km window is 38 to 45 mm up to 6 h against 39 mm observed. *Shown by the hours > 7.6 mm and wettest hour rows of table 1, and by the tail figure.*
 - **The block's eastern column gets the fewest heavy hours.** Its cells come out at 0.53 to 0.92 of the observed count at the leads shown. *Shown by the bottom row of the per-cell figure.*
-- **Single cells are better than raw HRRR and climatology at every lead.** CRPS skill against climatology runs from 0.420 at 1 h to 0.254 at 7 h and averages 0.297. Against raw HRRR it runs from 0.332 to 0.500 and averages 0.416. *Shown by the skill-by-lead figure.*
+- **Single cells are better than raw HRRR and climatology at every lead.** CRPS skill against climatology runs from 0.420 at 1 h to 0.254 at 7 h and averages 0.297. Against raw HRRR it runs from 0.332 at 1 h to 0.500 at 7 h and averages 0.416. *Shown by the skill-by-lead figure.*
 - **The 15 km mean beats climatology at every lead and the spatial pattern beats it at few leads.** Skill of the 15 km mean goes from +0.345 at 1 h to +0.071 at 7 h and is above 0 at every lead. Variogram skill is above 0 at 1 of 7 leads (1 h). *Shown by the 15 km mean row of table 1 and by the area skill figure.*
 
 ## Fit health
