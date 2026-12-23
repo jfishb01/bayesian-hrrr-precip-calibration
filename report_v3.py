@@ -838,10 +838,12 @@ class _V3Report:
                     zero = CLIM_COLOR if against == "climatology" else HRRR_COLOR
                     ax.axhline(0, color=zero, lw=1.4)
                     items.append((self.leads[-1], 0, CLIM if against == "climatology" else HRRR, zero))
-                    if against == "climatology":
-                        hr = np.array([self.skill(self.version, h, "hrrr", key) for h in self.leads])
-                        ax.plot(self.leads, np.clip(hr, *ylim), "-", color=HRRR_COLOR, lw=1.4)
-                        items.append((self.leads[-1], np.clip(hr[-1], *ylim), HRRR, HRRR_COLOR))
+                    # The other baseline, as a line
+                    who, name, color = (("hrrr", HRRR, HRRR_COLOR) if against == "climatology"
+                                        else ("climatology", CLIM, CLIM_COLOR))
+                    ys = np.clip([self.skill(self.version, h, who, key, against=against) for h in self.leads], *ylim)
+                    ax.plot(self.leads, ys, "-", color=color, lw=1.4)
+                    items.append((self.leads[-1], ys[-1], name, color))
                     for v in self.versions:
                         ls = [h for h in self.leads if self.has(v, h)]
                         ys = np.clip([self.skill(v, h, key=key, against=against) for h in ls], *ylim)
@@ -2158,7 +2160,8 @@ class _V3Report:
             "## Skill by lead",
             res["skill"],
             "Skill is 1 minus the forecast's score over the baseline's, so 0 is no better than the baseline and 1 is "
-            "perfect. Lines past the fixed axes are clipped, and hollow points are leads whose fit didn't converge.",
+            "perfect. The baseline itself is always at 0 because it is compared with itself, which doesn't mean its "
+            "error is 0. Lines past the fixed axes are clipped, and hollow points are leads whose fit didn't converge.",
             f"![Skill by lead]({self.plot_skill()})",
             (f"Change in skill against climatology from {old}, at the leads both fitted and converged, with 90% "
              f"intervals from resampling whole days of {season}. A verdict is better or worse when its interval "

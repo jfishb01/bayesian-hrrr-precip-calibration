@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:01 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 17:07 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -136,7 +136,7 @@ The rule is R-hat below 1.01 and ESS above 400 for every parameter. Each lead ra
 
 **Result.** Single-cell CRPS skill goes from 0.42 at 1 h to 0.25 at 7 h, better than climatology and raw HRRR at every lead.
 
-Skill is 1 minus the forecast's score over the baseline's, so 0 is no better than the baseline and 1 is perfect. Lines past the fixed axes are clipped, and hollow points are leads whose fit didn't converge.
+Skill is 1 minus the forecast's score over the baseline's, so 0 is no better than the baseline and 1 is perfect. The baseline itself is always at 0 because it is compared with itself, which doesn't mean its error is 0. Lines past the fixed axes are clipped, and hollow points are leads whose fit didn't converge.
 
 ![Skill by lead](images/skill_by_lead_validation.png)
 
