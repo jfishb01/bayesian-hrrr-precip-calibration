@@ -1491,7 +1491,7 @@ class _V3Report:
     def picture(self, name, title, rows, names, cols):
         """The compact table drawn as an image, with one column per forecast under each lead and the best
         value filled in. GitHub can't shade table cells. The text version is folded below."""
-        label_w, col_w, gap, row_h, head_h = 2.8, 0.47, 0.13, 0.3, 0.56
+        label_w, col_w, gap, row_h, head_h = 3.35, 0.47, 0.13, 0.3, 0.56
         group_w = col_w * len(names)
         width = label_w + len(rows) * (group_w + gap)
         height = head_h + row_h * len(cols)
@@ -1513,7 +1513,7 @@ class _V3Report:
                 top = head_h + i * row_h
                 y = top + row_h / 2
                 ax.plot([0, width], [top, top], color="#dddddd", lw=0.6, zorder=0)
-                ax.text(0.02, y, textwrap.fill(label, 52), ha="left", va="center", fontsize=8, linespacing=1.0,
+                ax.text(0.02, y, textwrap.fill(label, 60), ha="left", va="center", fontsize=8, linespacing=1.0,
                         color=INK)
                 for (_, v), x0 in zip(rows, lefts):
                     vals = {n: v.get(c, {}).get(n) for n in names}
@@ -1564,9 +1564,9 @@ class _V3Report:
             rows.append((str(h), vals))
         cols = [("heavy", f"heavy-rain frequency, {self.season} (target 1)", ("ratio", 1), "{:.2f}"),
                 ("train", "heavy-rain frequency, training (target 1)", ("ratio", 1), "{:.2f}"),
-                ("max", f"wettest hour in a {WINDOW_KM} km window, mm (observed {obs_max:.0f})", ("ratio", obs_max),
+                ("max", f"wettest hour in a {WINDOW_KM} km window, mm (target {obs_max:.0f})", ("ratio", obs_max),
                  "{:.0f}"),
-                ("skill", "heavy-rain CRPS skill (higher is better)", "high", "{:+.3f}")]
+                ("skill", "heavy-rain CRPS skill (target 1)", "high", "{:+.3f}")]
         return self.legend(names) + "\n\n" + self.compact("lead (h)", rows, names, cols)
 
     # 7. Coverage table
@@ -1699,9 +1699,9 @@ class _V3Report:
                 vals.setdefault("vario", {})[n] = st["vario"].mean()
                 vals.setdefault("vario skill", {})[n] = 1 - st["vario"].sum() / c["vario"].sum()
             rows.append((str(h), vals))
-        cols = [(km, f"{km} km mean CRPS skill (higher is better)", "high", "{:+.3f}") for km, _ in self.scales]
-        cols += [("vario", "variogram score per pair (lower is better)", "low", "{:.3f}"),
-                 ("vario skill", "variogram skill (higher is better)", "high", "{:+.3f}")]
+        cols = [(km, f"{km} km mean CRPS skill (target 1)", "high", "{:+.3f}") for km, _ in self.scales]
+        cols += [("vario", "variogram score per pair (target 0)", "low", "{:.3f}"),
+                 ("vario skill", "variogram skill (target 1)", "high", "{:+.3f}")]
         return self.legend(names) + "\n\n" + self.compact("lead (h)", rows, names, cols)
 
     # 2. Summary tables
@@ -1766,14 +1766,14 @@ class _V3Report:
                     put("area", n, s["coverage"]["area"]["in"])
             rows.append((str(h), vals))
         r1 = ("ratio", 1)
-        cols = [(f"skill {CELL_KM:g}", "CRPS skill, single cells (higher is better)", "high", "{:+.3f}"),
-                (f"skill {AREA_REF_KM:g}", f"CRPS skill, {AREA_REF_KM} km mean (higher is better)", "high", "{:+.3f}"),
-                ("heavy", f"hours > {HEAVY:g} mm", r1, "{:.2f}"),
-                ("max", f"wettest hour in a {WINDOW_KM} km window", r1, "{:.2f}"),
-                ("rain", f"hours with rain anywhere in a {WINDOW_KM} km window", r1, "{:.2f}"),
-                ("n13", f"hours with half or more of a {WINDOW_KM} km window wet", r1, "{:.2f}"),
-                ("corr", f"correlation at {CELL_KM:g} km", r1, "{:.2f}"), ("lag1", "lag-1 correlation", r1, "{:.2f}"),
-                ("spell", "wet hours in spells of 3 h or more", r1, "{:.2f}"),
+        cols = [(f"skill {CELL_KM:g}", "CRPS skill, single cells (target 1)", "high", "{:+.3f}"),
+                (f"skill {AREA_REF_KM:g}", f"CRPS skill, {AREA_REF_KM} km mean (target 1)", "high", "{:+.3f}"),
+                ("heavy", f"hours > {HEAVY:g} mm (target 1)", r1, "{:.2f}"),
+                ("max", f"wettest hour in a {WINDOW_KM} km window (target 1)", r1, "{:.2f}"),
+                ("rain", f"hours with rain anywhere in a {WINDOW_KM} km window (target 1)", r1, "{:.2f}"),
+                ("n13", f"hours with half or more of a {WINDOW_KM} km window wet (target 1)", r1, "{:.2f}"),
+                ("corr", f"correlation at {CELL_KM:g} km (target 1)", r1, "{:.2f}"), ("lag1", "lag-1 correlation (target 1)", r1, "{:.2f}"),
+                ("spell", "wet hours in spells of 3 h or more (target 1)", r1, "{:.2f}"),
                 ("area", f"inside 90% range, {AREA_REF_KM} km mean (target 0.90)", ("near", 0.9), "{:.2f}")]
         return self.picture("table_1", "Table 1", rows, names, cols)
 
@@ -1796,12 +1796,12 @@ class _V3Report:
             vals.setdefault("corr", {})[n] = self.ratio(s["corr"][0], o["corr"][0])
             vals.setdefault("cov", {})[n] = s["coverage"]["area"]["in"]
         r1 = ("ratio", 1)
-        cols = [("crps", "CRPS skill, single cells", "high", "{:+.3f}"),
-                ("area", f"{AREA_REF_KM} km mean CRPS skill", "high", "{:+.3f}"),
-                ("vario", "variogram skill", "high", "{:+.3f}"),
-                ("rain", f"hours with rain anywhere in a {WINDOW_KM} km window", r1, "{:.2f}"),
-                ("n13", f"hours with half or more of a {WINDOW_KM} km window wet", r1, "{:.2f}"),
-                ("corr", f"correlation at {CELL_KM:g} km", r1, "{:.2f}"),
+        cols = [("crps", "CRPS skill, single cells (target 1)", "high", "{:+.3f}"),
+                ("area", f"{AREA_REF_KM} km mean CRPS skill (target 1)", "high", "{:+.3f}"),
+                ("vario", "variogram skill (target 1)", "high", "{:+.3f}"),
+                ("rain", f"hours with rain anywhere in a {WINDOW_KM} km window (target 1)", r1, "{:.2f}"),
+                ("n13", f"hours with half or more of a {WINDOW_KM} km window wet (target 1)", r1, "{:.2f}"),
+                ("corr", f"correlation at {CELL_KM:g} km (target 1)", r1, "{:.2f}"),
                 ("cov", f"inside 90% range, {AREA_REF_KM} km mean (target 0.90)", ("near", 0.9), "{:.2f}")]
         return self.picture("table_2", "Table 2", [(str(h), vals)], names, cols)
 
@@ -1823,8 +1823,8 @@ class _V3Report:
                 vals.setdefault("spell", {})[n] = self.ratio(_at_lead(path[n], "share3", h), _at_lead(obs, "share3", h))
             rows.append((str(h), vals))
         r1 = ("ratio", 1)
-        cols = [("skill", "focal-cell CRPS skill", "high", "{:+.3f}"), ("heavy", f"hours > {HEAVY:g} mm", r1, "{:.2f}"),
-                ("lag1", "lag-1 correlation", r1, "{:.2f}"), ("spell", "wet hours in spells of 3 h or more", r1, "{:.2f}")]
+        cols = [("skill", "focal-cell CRPS skill (target 1)", "high", "{:+.3f}"), ("heavy", f"hours > {HEAVY:g} mm (target 1)", r1, "{:.2f}"),
+                ("lag1", "lag-1 correlation (target 1)", r1, "{:.2f}"), ("spell", "wet hours in spells of 3 h or more (target 1)", r1, "{:.2f}")]
         return self.picture("table_3", "Table 3", rows, names, cols)
 
     # Findings, used by the bullets and by each section's Result line

@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:00 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 17:01 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -56,7 +56,7 @@ Skill is against climatology, where 0 is no better and 1 is perfect. The other r
 
 The filled block is the value closest to the target, and nothing is filled when they all tie.
 
-<img src="images/table_1_validation.png" alt="Table 1" width="529">
+<img src="images/table_1_validation.png" alt="Table 1" width="579">
 
 <details><summary>Table 1 as text</summary>
 
@@ -64,15 +64,15 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| CRPS skill, single cells (higher is better) | ★ $\color{#00b894}{\textsf{\textbf{+0.418}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.250}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| CRPS skill, 15 km mean (higher is better) | ★ $\color{#00b894}{\textsf{\textbf{+0.345}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.072}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| hours > 7.6 mm | ★ $\color{#00b894}{\textsf{\textbf{0.72}}}$ \| $\color{#6b6b6b}{\textsf{0.68}}$ \| $\color{#f2a600}{\textsf{0.66}}$ | ★ $\color{#00b894}{\textsf{\textbf{0.96}}}$ \| $\color{#6b6b6b}{\textsf{1.29}}$ \| $\color{#f2a600}{\textsf{0.66}}$ |
-| wettest hour in a 15 km window | $\color{#00b894}{\textsf{1.14}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.96}}}$ \| – | $\color{#00b894}{\textsf{1.10}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.98}}}$ \| – |
-| hours with rain anywhere in a 15 km window | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.90}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.97}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
-| hours with half or more of a 15 km window wet | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.86}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.96}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
-| correlation at 3 km | $\color{#00b894}{\textsf{0.58}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{1.00}}}$ \| $\color{#f2a600}{\textsf{0.98}}$ | $\color{#00b894}{\textsf{0.38}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.98}}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.98}}}$ |
-| lag-1 correlation | $\color{#00b894}{\textsf{0.73}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.91}}}$ \| – | $\color{#00b894}{\textsf{0.63}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.94}}}$ \| – |
-| wet hours in spells of 3 h or more | – \| – \| – | – \| – \| – |
+| CRPS skill, single cells (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.418}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.250}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| CRPS skill, 15 km mean (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.345}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.072}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| hours > 7.6 mm (target 1) | ★ $\color{#00b894}{\textsf{\textbf{0.72}}}$ \| $\color{#6b6b6b}{\textsf{0.68}}$ \| $\color{#f2a600}{\textsf{0.66}}$ | ★ $\color{#00b894}{\textsf{\textbf{0.96}}}$ \| $\color{#6b6b6b}{\textsf{1.29}}$ \| $\color{#f2a600}{\textsf{0.66}}$ |
+| wettest hour in a 15 km window (target 1) | $\color{#00b894}{\textsf{1.14}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.96}}}$ \| – | $\color{#00b894}{\textsf{1.10}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.98}}}$ \| – |
+| hours with rain anywhere in a 15 km window (target 1) | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.90}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.97}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
+| hours with half or more of a 15 km window wet (target 1) | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.86}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.96}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
+| correlation at 3 km (target 1) | $\color{#00b894}{\textsf{0.58}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{1.00}}}$ \| $\color{#f2a600}{\textsf{0.98}}$ | $\color{#00b894}{\textsf{0.38}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.98}}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.98}}}$ |
+| lag-1 correlation (target 1) | $\color{#00b894}{\textsf{0.73}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.91}}}$ \| – | $\color{#00b894}{\textsf{0.63}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.94}}}$ \| – |
+| wet hours in spells of 3 h or more (target 1) | – \| – \| – | – \| – \| – |
 | inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ |
 
 </details>
@@ -87,7 +87,7 @@ v1.8 is the recommended v1 model. It forecasts the focal cell only and links its
 
 The filled block is the value closest to the target, and nothing is filled when they all tie.
 
-<img src="images/table_3_validation.png" alt="Table 3" width="445">
+<img src="images/table_3_validation.png" alt="Table 3" width="494">
 
 <details><summary>Table 3 as text</summary>
 
@@ -95,10 +95,10 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#b0b0b0}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| focal-cell CRPS skill | ★ $\color{#00b894}{\textsf{\textbf{+0.427}}}$ \| $\color{#b0b0b0}{\textsf{+0.340}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.248}}}$ \| $\color{#b0b0b0}{\textsf{+0.192}}$ |
-| hours > 7.6 mm | ★ $\color{#00b894}{\textsf{\textbf{1.00}}}$ \| $\color{#b0b0b0}{\textsf{1.19}}$ | $\color{#00b894}{\textsf{1.35}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.10}}}$ |
-| lag-1 correlation | $\color{#00b894}{\textsf{0.77}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.05}}}$ | $\color{#00b894}{\textsf{0.64}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.04}}}$ |
-| wet hours in spells of 3 h or more | – \| $\color{#b0b0b0}{\textsf{0.95}}$ | – \| $\color{#b0b0b0}{\textsf{0.88}}$ |
+| focal-cell CRPS skill (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.427}}}$ \| $\color{#b0b0b0}{\textsf{+0.340}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.248}}}$ \| $\color{#b0b0b0}{\textsf{+0.192}}$ |
+| hours > 7.6 mm (target 1) | ★ $\color{#00b894}{\textsf{\textbf{1.00}}}$ \| $\color{#b0b0b0}{\textsf{1.19}}$ | $\color{#00b894}{\textsf{1.35}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.10}}}$ |
+| lag-1 correlation (target 1) | $\color{#00b894}{\textsf{0.77}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.05}}}$ | $\color{#00b894}{\textsf{0.64}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.04}}}$ |
+| wet hours in spells of 3 h or more (target 1) | – \| $\color{#b0b0b0}{\textsf{0.95}}$ | – \| $\color{#b0b0b0}{\textsf{0.88}}$ |
 
 </details>
 
@@ -228,8 +228,8 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0. ★ marks the value closes
 | --- | --- | --- |
 | heavy-rain frequency, 2024 (target 1) | $\color{#00b894}{\textsf{0.72}}$ | $\color{#00b894}{\textsf{0.96}}$ |
 | heavy-rain frequency, training (target 1) | $\color{#00b894}{\textsf{0.89}}$ | $\color{#00b894}{\textsf{0.83}}$ |
-| wettest hour in a 15 km window, mm (observed 39) | $\color{#00b894}{\textsf{45}}$ | $\color{#00b894}{\textsf{43}}$ |
-| heavy-rain CRPS skill (higher is better) | $\color{#00b894}{\textsf{+0.105}}$ | $\color{#00b894}{\textsf{+0.067}}$ |
+| wettest hour in a 15 km window, mm (target 39) | $\color{#00b894}{\textsf{45}}$ | $\color{#00b894}{\textsf{43}}$ |
+| heavy-rain CRPS skill (target 1) | $\color{#00b894}{\textsf{+0.105}}$ | $\color{#00b894}{\textsf{+0.067}}$ |
 
 </details>
 
@@ -249,7 +249,7 @@ Share of observed 15 km means inside, below and above the draws' 90% range. Sing
 
 The filled block is the value closest to the target, and nothing is filled when they all tie.
 
-<img src="images/table_coverage_validation.png" alt="Coverage table" width="445">
+<img src="images/table_coverage_validation.png" alt="Coverage table" width="494">
 
 <details><summary>Coverage table as text</summary>
 
@@ -358,9 +358,9 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| 3 km mean CRPS skill (higher is better) | ★ $\color{#00b894}{\textsf{\textbf{+0.418}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.250}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| 15 km mean CRPS skill (higher is better) | ★ $\color{#00b894}{\textsf{\textbf{+0.345}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.072}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| variogram score per pair (lower is better) | $\color{#00b894}{\textsf{0.032}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.028}}}$ \| $\color{#f2a600}{\textsf{0.042}}$ | $\color{#00b894}{\textsf{0.057}}$ \| $\color{#6b6b6b}{\textsf{0.056}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.042}}}$ |
-| variogram skill (higher is better) | $\color{#00b894}{\textsf{+0.236}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{+0.331}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\textsf{-0.339}}$ \| $\color{#6b6b6b}{\textsf{-0.319}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{+0.000}}}$ |
+| 3 km mean CRPS skill (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.418}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.250}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| 15 km mean CRPS skill (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.345}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.072}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| variogram score per pair (target 0) | $\color{#00b894}{\textsf{0.032}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.028}}}$ \| $\color{#f2a600}{\textsf{0.042}}$ | $\color{#00b894}{\textsf{0.057}}$ \| $\color{#6b6b6b}{\textsf{0.056}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.042}}}$ |
+| variogram skill (target 1) | $\color{#00b894}{\textsf{+0.236}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{+0.331}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\textsf{-0.339}}$ \| $\color{#6b6b6b}{\textsf{-0.319}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{+0.000}}}$ |
 
 </details>
