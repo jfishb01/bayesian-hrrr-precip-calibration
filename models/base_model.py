@@ -429,7 +429,7 @@ class PrecipitationForecastModel(ABC):
                 print("Warmup starts from the quick fit's metric and step size")
         if self.threaded and "threads_per_chain" not in sample_kwargs:
             chains = sample_kwargs.get("chains", 4)
-            sample_kwargs["threads_per_chain"] = max(1, (os.cpu_count() or 1) // chains)
+            sample_kwargs["threads_per_chain"] = max(1, min(os.cpu_count() or 1, model_config.MAX_CORES) // chains)
         fit = self.stan_model().sample(data=data, **sample_kwargs)
         if use_likelihood:
             self.fit_dependence(self._params(fit), data, np.random.default_rng(sample_kwargs.get("seed")))

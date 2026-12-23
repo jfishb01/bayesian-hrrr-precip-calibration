@@ -18,6 +18,7 @@ from pandera.typing.xarray import Dataset
 import results
 import report_v1
 import report_v2
+import report_v3
 from models.base_model import PrecipitationForecastModel
 from datatypes import ForecastVariables, Observations, Predictions
 
@@ -135,12 +136,15 @@ def _score_ensemble(
         keep_dims=False,
     )
 
-    rows = [
-        dict(
-            scale="focal",
-            **_row(_scores(None, focal_subset), model_config.FOCAL_LEAD_TIME),
+    rows = []
+    # v3 scores one lead at a time, so the focal lead may be missing
+    if np.timedelta64(model_config.FOCAL_LEAD_TIME, "h") in fcst.lead_time.values:
+        rows.append(
+            dict(
+                scale="focal",
+                **_row(_scores(None, focal_subset), model_config.FOCAL_LEAD_TIME),
+            )
         )
-    ]
     by_lead = _scores(["lead_time"])
     for lt in by_lead["n"].lead_time.values:
         rows.append(
@@ -1204,6 +1208,13 @@ def main(
         # v1: exact for models with no pooling across leads. v2: a smaller block.
         model.restrict_quick()
         model.is_quick = True
+    if report_v3.uses_v3_report(model.model_dir().name):
+        if use_prior_predictive:
+            raise NotImplementedError("v3 runs have no prior predictive workflow yet")
+        kind = "test" if test else "quick" if quick else "validation"
+        windows = model_config.TEST_WINDOWS if test else model_config.VALIDATION_WINDOWS
+        report_v3.run(model, kind, windows)
+        return
     t_start = time.perf_counter()
     timings = {}
     X_train, y_train = model.load_data(assume_downloaded=assume_downloaded)
