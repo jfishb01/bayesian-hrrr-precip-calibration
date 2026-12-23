@@ -1439,7 +1439,7 @@ class _V3Report:
 
     def legend(self, names):
         return ("Each cell reads " + " | ".join(self.name(n) for n in names)
-                + ". The boxed value is closest to the target, and nothing is boxed when they all tie.")
+                + ". ★ marks the value closest to the target, and nothing is marked when they all tie.")
 
     def best(self, vals, rule, fmt):
         """Names whose value is best under rule: "high", "low", ("ratio", t), ("near", t), or a
@@ -1474,8 +1474,8 @@ class _V3Report:
                 continue
             t = fmt.format(v) if isinstance(fmt, str) else fmt(v)
             if n in best:
-                # GitHub's math doesn't allow colorbox, so the box is an outline
-                parts.append(f"$\\color{{{self.colors[n]}}}{{\\boxed{{\\textsf{{\\textbf{{{t}}}}}}}}}$")
+                # A plain star, since GitHub's math renders neither colorbox nor boxed
+                parts.append(f"★ $\\color{{{self.colors[n]}}}{{\\textsf{{\\textbf{{{t}}}}}}}$")
             else:
                 parts.append(f"$\\color{{{self.colors[n]}}}{{\\textsf{{{t}}}}}$")
         return " \\| ".join(parts)
@@ -1570,7 +1570,7 @@ class _V3Report:
         for key, label in labels.items():
             cells = [label]
             for _, vals in rows:
-                # closest to the observed value at the same lead, observed itself not boxed
+                # closest to the observed value at the same lead, observed itself not marked
                 o = vals[key][OBS]
                 cells.append(self.cell(vals[key], names, lambda n, v, o=o: None if n == OBS else abs(v - o),
                                        length if key.endswith("len") else "{:.2f}"))
@@ -1626,7 +1626,7 @@ class _V3Report:
                             _f(obs[self.version], "{:.2f}") if obs[self.version] is not None else "–",
                             _f(get(ts[OBS_FOCAL])) if OBS_FOCAL in ts else "–"])
         why = [f"{n} ({'focal cell only' if n == TIME_REF else 'fewer leads'})" for n in apart]
-        note = f" {_words(why)} {'is' if len(why) == 1 else 'are'} never boxed, since the target differs." if why else ""
+        note = f" {_words(why)} {'is' if len(why) == 1 else 'are'} never marked, since the target differs." if why else ""
         return (self.legend(names) + note + "\n\n"
                 + results._table(["measure", "whole run", "observed", "observed, focal cell"], out))
 
