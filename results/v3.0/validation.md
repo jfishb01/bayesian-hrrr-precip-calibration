@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 14:06 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 17:00 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -54,6 +54,12 @@ Colours match the figures. $\color{#00b894}{\blacksquare}$ v3.0 · $\color{#6b6b
 
 Skill is against climatology, where 0 is no better and 1 is perfect. The other rows are the forecast's value over the observed value, so 1 is right, except coverage, where 0.90 is right. A dash marks a measure that doesn't apply. Tables use the saved subset of draws, so skill can differ from the figures in the third decimal.
 
+The filled block is the value closest to the target, and nothing is filled when they all tie.
+
+<img src="images/table_1_validation.png" alt="Table 1" width="529">
+
+<details><summary>Table 1 as text</summary>
+
 Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksquare}$ raw HRRR | $\color{#f2a600}{\blacksquare}$ climatology. ★ marks the value closest to the target, and nothing is marked when they all tie.
 
 | measure | 1 h | 6 h |
@@ -69,6 +75,8 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 | wet hours in spells of 3 h or more | – \| – \| – | – \| – \| – |
 | inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ |
 
+</details>
+
 ### Table 2. Against v2.8 (linking across cells)
 
 v2.8 is fitted at 12 h only and v3.0 isn't, so there is nothing to compare.
@@ -76,6 +84,12 @@ v2.8 is fitted at 12 h only and v3.0 isn't, so there is nothing to compare.
 ### Table 3. Against v1.8 (linking across hours)
 
 v1.8 is the recommended v1 model. It forecasts the focal cell only and links its draws across leads with a copula, so it shows what linking hours buys. Both models are scored at the focal cell. CRPS skill is against climatology, and the rest are over observed.
+
+The filled block is the value closest to the target, and nothing is filled when they all tie.
+
+<img src="images/table_3_validation.png" alt="Table 3" width="445">
+
+<details><summary>Table 3 as text</summary>
 
 Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#b0b0b0}{\blacksquare}$ v1.8. ★ marks the value closest to the target, and nothing is marked when they all tie.
 
@@ -85,6 +99,8 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#b0b0b0}{\blacksq
 | hours > 7.6 mm | ★ $\color{#00b894}{\textsf{\textbf{1.00}}}$ \| $\color{#b0b0b0}{\textsf{1.19}}$ | $\color{#00b894}{\textsf{1.35}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.10}}}$ |
 | lag-1 correlation | $\color{#00b894}{\textsf{0.77}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.05}}}$ | $\color{#00b894}{\textsf{0.64}}$ \| ★ $\color{#b0b0b0}{\textsf{\textbf{1.04}}}$ |
 | wet hours in spells of 3 h or more | – \| $\color{#b0b0b0}{\textsf{0.95}}$ | – \| $\color{#b0b0b0}{\textsf{0.88}}$ |
+
+</details>
 
 ### Supporting bullets
 
@@ -231,6 +247,12 @@ Where each observed wet amount falls among the wet draws. Flat is calibrated, a 
 
 Share of observed 15 km means inside, below and above the draws' 90% range. Single cells are left out because most hours are dry, which puts them near the target whatever the model does.
 
+The filled block is the value closest to the target, and nothing is filled when they all tie.
+
+<img src="images/table_coverage_validation.png" alt="Coverage table" width="445">
+
+<details><summary>Coverage table as text</summary>
+
 Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#f2a600}{\blacksquare}$ climatology. ★ marks the value closest to the target, and nothing is marked when they all tie.
 
 | measure | 1 h | 6 h |
@@ -238,6 +260,8 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#f2a600}{\blacksq
 | 15 km mean, inside (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ |
 | 15 km mean, below (target 0.05) | $\color{#00b894}{\textsf{0.10}}$ \| $\color{#f2a600}{\textsf{0.00}}$ | $\color{#00b894}{\textsf{0.15}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.00}}}$ |
 | 15 km mean, above (target 0.05) | $\color{#00b894}{\textsf{0.06}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.05}}}$ | $\color{#00b894}{\textsf{0.07}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.05}}}$ |
+
+</details>
 
 ## Per cell
 

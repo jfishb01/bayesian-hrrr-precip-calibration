@@ -12,6 +12,7 @@ import os
 import re
 import warnings
 import time
+import textwrap
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -1487,6 +1488,60 @@ class _V3Report:
         heads = [f"{r} h" if r.isdigit() else r for r, _ in rows]
         return results._table(["measure", *heads], out)
 
+    def picture(self, name, title, rows, names, cols):
+        """The compact table drawn as an image, with one column per forecast under each lead and the best
+        value filled in. GitHub can't shade table cells. The text version is folded below."""
+        label_w, col_w, gap, row_h, head_h = 2.8, 0.47, 0.13, 0.3, 0.56
+        group_w = col_w * len(names)
+        width = label_w + len(rows) * (group_w + gap)
+        height = head_h + row_h * len(cols)
+        short = {HRRR: "HRRR", CLIM: "clim."}
+        with plt.rc_context(STYLE):
+            fig = plt.figure(figsize=(width, height))
+            ax = fig.add_axes([0, 0, 1, 1])
+            ax.set(xlim=(0, width), ylim=(height, 0))
+            ax.axis("off")
+            lefts = [label_w + gap + i * (group_w + gap) for i in range(len(rows))]
+            for (lead, _), x0 in zip(rows, lefts):
+                ax.text(x0 + group_w / 2, 0.14, f"{lead} h", ha="center", va="center", fontsize=9.5,
+                        fontweight="bold", color=INK)
+                ax.plot([x0, x0 + group_w], [0.27, 0.27], color=INK, lw=0.7)
+                for j, n in enumerate(names):
+                    ax.text(x0 + (j + 0.5) * col_w, 0.41, short.get(n, n), ha="center", va="center", fontsize=8.5,
+                            fontweight="bold", color=self.text_color(n))
+            for i, (c, label, rule, fmt) in enumerate(cols):
+                top = head_h + i * row_h
+                y = top + row_h / 2
+                ax.plot([0, width], [top, top], color="#dddddd", lw=0.6, zorder=0)
+                ax.text(0.02, y, textwrap.fill(label, 52), ha="left", va="center", fontsize=8, linespacing=1.0,
+                        color=INK)
+                for (_, v), x0 in zip(rows, lefts):
+                    vals = {n: v.get(c, {}).get(n) for n in names}
+                    best = self.best(vals, rule, fmt)
+                    for j, n in enumerate(names):
+                        x = vals[n]
+                        there = x is not None and np.isfinite(x)
+                        if n in best:
+                            ax.add_patch(plt.Rectangle((x0 + j * col_w + 0.01, top + 0.02), col_w - 0.02,
+                                                       row_h - 0.04, color=self.colors[n], lw=0))
+                        ax.text(x0 + (j + 0.5) * col_w, y, fmt.format(x).lstrip("+") if there else "–", ha="center",
+                                va="center", fontsize=8.5, fontweight="bold" if n in best else "normal",
+                                color=self.on_fill(n) if n in best else self.text_color(n) if there else "#999999")
+            ax.plot([0, width], [height, height], color="#dddddd", lw=0.6)
+            path = self.save(fig, name)
+        # Same display scale for every table, whatever its number of columns
+        img = f'<img src="{path}" alt="{title}" width="{round(width * 90)}">'
+        return "\n\n".join([
+            "The filled block is the value closest to the target, and nothing is filled when they all tie.", img,
+            _details(f"{title} as text", self.legend(names), self.compact("lead (h)", rows, names, cols))])
+
+    def text_color(self, n):
+        """The forecast's colour, darkened where it is too pale to read as text."""
+        return {CLIM_COLOR: "#a87300", REF_COLOR: "#777777"}.get(self.colors[n], self.colors[n])
+
+    def on_fill(self, n):
+        return INK if self.colors[n] in (CLIM_COLOR, REF_COLOR) else "white"
+
     def ratio(self, a, b):
         return None if a is None or b is None or not np.isfinite(a) or not np.isfinite(b) or b == 0 else a / b
 
@@ -1535,7 +1590,7 @@ class _V3Report:
         cols = [("in", f"{what}, inside (target 0.90)", ("near", 0.9), "{:.2f}"),
                 ("below", f"{what}, below (target 0.05)", ("near", 0.05), "{:.2f}"),
                 ("above", f"{what}, above (target 0.05)", ("near", 0.05), "{:.2f}")]
-        return self.legend(names) + "\n\n" + self.compact("lead (h)", rows, names, cols)
+        return self.picture("table_coverage", "Coverage table", rows, names, cols)
 
     # 9-10. Correlation and storm tables
 
@@ -1720,7 +1775,7 @@ class _V3Report:
                 ("corr", f"correlation at {CELL_KM:g} km", r1, "{:.2f}"), ("lag1", "lag-1 correlation", r1, "{:.2f}"),
                 ("spell", "wet hours in spells of 3 h or more", r1, "{:.2f}"),
                 ("area", f"inside 90% range, {AREA_REF_KM} km mean (target 0.90)", ("near", 0.9), "{:.2f}")]
-        return self.legend(names) + "\n\n" + self.compact("lead (h)", rows, names, cols)
+        return self.picture("table_1", "Table 1", rows, names, cols)
 
     def table_space(self):
         h = model_config.FOCAL_LEAD_TIME
@@ -1748,7 +1803,7 @@ class _V3Report:
                 ("n13", f"hours with half or more of a {WINDOW_KM} km window wet", r1, "{:.2f}"),
                 ("corr", f"correlation at {CELL_KM:g} km", r1, "{:.2f}"),
                 ("cov", f"inside 90% range, {AREA_REF_KM} km mean (target 0.90)", ("near", 0.9), "{:.2f}")]
-        return self.legend(names) + "\n\n" + self.compact("lead (h)", [(str(h), vals)], names, cols)
+        return self.picture("table_2", "Table 2", [(str(h), vals)], names, cols)
 
     def table_time(self, ts):
         if TIME_REF not in ts:
@@ -1770,7 +1825,7 @@ class _V3Report:
         r1 = ("ratio", 1)
         cols = [("skill", "focal-cell CRPS skill", "high", "{:+.3f}"), ("heavy", f"hours > {HEAVY:g} mm", r1, "{:.2f}"),
                 ("lag1", "lag-1 correlation", r1, "{:.2f}"), ("spell", "wet hours in spells of 3 h or more", r1, "{:.2f}")]
-        return self.legend(names) + "\n\n" + self.compact("lead (h)", rows, names, cols)
+        return self.picture("table_3", "Table 3", rows, names, cols)
 
     # Findings, used by the bullets and by each section's Result line
 
