@@ -22,3 +22,6 @@ results/*/draws_*.npz
 results/*/fit/
 results/*/fit_quick/
 results/*/fit_noncentred/
+
+# Report stats cache (report_v3), rebuilt from the draws
+results/*/report_stats_*.pkl

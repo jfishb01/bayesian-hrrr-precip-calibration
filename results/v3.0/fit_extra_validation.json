@@ -1,0 +1,37 @@
+{
+ "1": {
+  "worst_param": "z_amount[1,12]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "2": {
+  "worst_param": "z_hurdle[1,1]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "3": {
+  "worst_param": "z_amount[1,11]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "4": {
+  "worst_param": "weight_amount[1]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "5": {
+  "worst_param": "coef_amount[1]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "6": {
+  "worst_param": "z_amount[1,13]",
+  "chains": 4,
+  "warmup": 1000
+ },
+ "7": {
+  "worst_param": "rho_cell[1]",
+  "chains": 4,
+  "warmup": 1000
+ }
+}
