@@ -1406,9 +1406,12 @@ if __name__ == "__main__":
         raise SystemExit
     if args.model is None:
         parser.error("--model is required unless --index-only is given")
+    if args.report_only and report_v3.uses_v3_report(args.model):
+        report_v3.write_report(args.model, "test" if args.test else "validation")
+        raise SystemExit
     if args.report_only:
         if not report_v2.uses_v2_report(args.model):
-            parser.error("--report-only applies to v2 versions, which save what their report needs")
+            parser.error("--report-only applies to v2 and v3 versions, which save what their report needs")
         report_v2.write_report(args.model, "test" if args.test else "validation")
         results.build_index()
         raise SystemExit

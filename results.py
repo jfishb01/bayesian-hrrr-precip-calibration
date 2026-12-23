@@ -135,7 +135,7 @@ def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
         gnote = notes["groups"].get(g, {})
         members = [v for v in versions if group_of(v) == g]
         rows.append(
-            [f"[**{g}**]({link_prefix}{g}/)", f"**{gnote.get('title', '')}**"]
+            [f"[**{g}**]({link_prefix}{g}/)" if version_dir(g).exists() else f"**{g}**", f"**{gnote.get('title', '')}**"]
             + [""] * score_cols
             + [gnote.get("takeaways", ""), ""]
         )
@@ -186,7 +186,7 @@ def _leaderboard(runs, notes, link_prefix: str, heavy: bool) -> str:
                 for k in KINDS
                 if (version_dir(v) / f"{k}.md").exists()
             )
-            name = f"[{v}]({link_prefix}{v}/validation.md)" if run else v
+            name = f"[{v}]({link_prefix}{v}/validation.md)" if (version_dir(v) / "validation.md").exists() else v
             rows.append(
                 [name, vnote.get("description", "")]
                 + cells
