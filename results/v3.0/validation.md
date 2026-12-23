@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 13:32 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 14:04 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -58,16 +58,16 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| CRPS skill, single cells (higher is better) | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.418}}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.250}}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| CRPS skill, 15 km mean (higher is better) | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.345}}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.072}}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| hours > 7.6 mm | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{0.72}}}}$ \| $\color{#6b6b6b}{\textsf{0.68}}$ \| $\color{#f2a600}{\textsf{0.66}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{0.96}}}}$ \| $\color{#6b6b6b}{\textsf{1.29}}$ \| $\color{#f2a600}{\textsf{0.66}}$ |
-| wettest hour in a 15 km window | $\color{#00b894}{\textsf{1.14}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.96}}}}$ \| – | $\color{#00b894}{\textsf{1.10}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.98}}}}$ \| – |
-| hours with rain anywhere in a 15 km window | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.90}}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.97}}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
-| hours with half or more of a 15 km window wet | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.86}}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
-| correlation at 3 km | $\color{#00b894}{\textsf{0.58}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{1.00}}}}$ \| $\color{#f2a600}{\textsf{0.98}}$ | $\color{#00b894}{\textsf{0.38}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.98}}}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.98}}}}$ |
-| lag-1 correlation | $\color{#00b894}{\textsf{0.73}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.91}}}}$ \| – | $\color{#00b894}{\textsf{0.63}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.94}}}}$ \| – |
+| CRPS skill, single cells (higher is better) | $\color{#00b894}{\boxed{\textsf{\textbf{+0.418}}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{+0.250}}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| CRPS skill, 15 km mean (higher is better) | $\color{#00b894}{\boxed{\textsf{\textbf{+0.345}}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{+0.072}}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| hours > 7.6 mm | $\color{#00b894}{\boxed{\textsf{\textbf{0.72}}}}$ \| $\color{#6b6b6b}{\textsf{0.68}}$ \| $\color{#f2a600}{\textsf{0.66}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{0.96}}}}$ \| $\color{#6b6b6b}{\textsf{1.29}}$ \| $\color{#f2a600}{\textsf{0.66}}$ |
+| wettest hour in a 15 km window | $\color{#00b894}{\textsf{1.14}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.96}}}}$ \| – | $\color{#00b894}{\textsf{1.10}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.98}}}}$ \| – |
+| hours with rain anywhere in a 15 km window | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.90}}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.97}}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
+| hours with half or more of a 15 km window wet | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.86}}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
+| correlation at 3 km | $\color{#00b894}{\textsf{0.58}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{1.00}}}}$ \| $\color{#f2a600}{\textsf{0.98}}$ | $\color{#00b894}{\textsf{0.38}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.98}}}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.98}}}}$ |
+| lag-1 correlation | $\color{#00b894}{\textsf{0.73}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.91}}}}$ \| – | $\color{#00b894}{\textsf{0.63}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.94}}}}$ \| – |
 | wet hours in spells of 3 h or more | – \| – \| – | – \| – \| – |
-| inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| – \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.95}}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| – \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.95}}}}$ |
+| inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| – \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.95}}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| – \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.95}}}}$ |
 
 ### Table 2. Against v2.8 (linking across cells)
 
@@ -81,9 +81,9 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#b0b0b0}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| focal-cell CRPS skill | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.427}}}}$ \| $\color{#b0b0b0}{\textsf{+0.340}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.248}}}}$ \| $\color{#b0b0b0}{\textsf{+0.192}}$ |
-| hours > 7.6 mm | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{1.00}}}}$ \| $\color{#b0b0b0}{\textsf{1.19}}$ | $\color{#00b894}{\textsf{1.35}}$ \| $\colorbox{#b0b0b0}{\textcolor{white}{\textsf{\textbf{1.10}}}}$ |
-| lag-1 correlation | $\color{#00b894}{\textsf{0.77}}$ \| $\colorbox{#b0b0b0}{\textcolor{white}{\textsf{\textbf{1.05}}}}$ | $\color{#00b894}{\textsf{0.64}}$ \| $\colorbox{#b0b0b0}{\textcolor{white}{\textsf{\textbf{1.04}}}}$ |
+| focal-cell CRPS skill | $\color{#00b894}{\boxed{\textsf{\textbf{+0.427}}}}$ \| $\color{#b0b0b0}{\textsf{+0.340}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{+0.248}}}}$ \| $\color{#b0b0b0}{\textsf{+0.192}}$ |
+| hours > 7.6 mm | $\color{#00b894}{\boxed{\textsf{\textbf{1.00}}}}$ \| $\color{#b0b0b0}{\textsf{1.19}}$ | $\color{#00b894}{\textsf{1.35}}$ \| $\color{#b0b0b0}{\boxed{\textsf{\textbf{1.10}}}}$ |
+| lag-1 correlation | $\color{#00b894}{\textsf{0.77}}$ \| $\color{#b0b0b0}{\boxed{\textsf{\textbf{1.05}}}}$ | $\color{#00b894}{\textsf{0.64}}$ \| $\color{#b0b0b0}{\boxed{\textsf{\textbf{1.04}}}}$ |
 | wet hours in spells of 3 h or more | – \| $\color{#b0b0b0}{\textsf{0.95}}$ | – \| $\color{#b0b0b0}{\textsf{0.88}}$ |
 
 ### Supporting bullets
@@ -235,9 +235,9 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#f2a600}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| 15 km mean, inside (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.95}}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.95}}}}$ |
-| 15 km mean, below (target 0.05) | $\color{#00b894}{\textsf{0.10}}$ \| $\color{#f2a600}{\textsf{0.00}}$ | $\color{#00b894}{\textsf{0.15}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.00}}}}$ |
-| 15 km mean, above (target 0.05) | $\color{#00b894}{\textsf{0.06}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.05}}}}$ | $\color{#00b894}{\textsf{0.07}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.05}}}}$ |
+| 15 km mean, inside (target 0.90) | $\color{#00b894}{\textsf{0.84}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.95}}}}$ | $\color{#00b894}{\textsf{0.78}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.95}}}}$ |
+| 15 km mean, below (target 0.05) | $\color{#00b894}{\textsf{0.10}}$ \| $\color{#f2a600}{\textsf{0.00}}$ | $\color{#00b894}{\textsf{0.15}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.00}}}}$ |
+| 15 km mean, above (target 0.05) | $\color{#00b894}{\textsf{0.06}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.05}}}}$ | $\color{#00b894}{\textsf{0.07}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.05}}}}$ |
 
 ## Per cell
 
@@ -261,12 +261,12 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| amounts, 3 km | $\color{#00b894}{\textsf{0.55}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.94}}$ \| $\color{#1f1f1f}{\textsf{0.96}}$ | $\color{#00b894}{\textsf{0.37}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.94}}}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.94}}}}$ \| $\color{#1f1f1f}{\textsf{0.96}}$ |
-| amounts, 17 km | $\color{#00b894}{\textsf{0.50}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.71}}}}$ \| $\color{#f2a600}{\textsf{0.63}}$ \| $\color{#1f1f1f}{\textsf{0.70}}$ | $\color{#00b894}{\textsf{0.36}}$ \| $\color{#6b6b6b}{\textsf{0.57}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.64}}}}$ \| $\color{#1f1f1f}{\textsf{0.70}}$ |
-| amounts, distance where correlation falls to 0.5 (km) | $\color{#00b894}{\textsf{16.6}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{> 17}}}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{> 17}}}}$ \| $\color{#1f1f1f}{\textsf{> 17}}$ | $\color{#00b894}{\textsf{< 3}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{> 17}}}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{> 17}}}}$ \| $\color{#1f1f1f}{\textsf{> 17}}$ |
-| wet or dry, 3 km | $\color{#00b894}{\textsf{0.42}}$ \| $\color{#6b6b6b}{\textsf{0.77}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.73}}}}$ \| $\color{#1f1f1f}{\textsf{0.74}}$ | $\color{#00b894}{\textsf{0.31}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.74}}}}$ \| $\color{#f2a600}{\textsf{0.73}}$ \| $\color{#1f1f1f}{\textsf{0.74}}$ |
-| wet or dry, 17 km | $\color{#00b894}{\textsf{0.36}}$ \| $\color{#6b6b6b}{\textsf{0.34}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.29}}}}$ \| $\color{#1f1f1f}{\textsf{0.28}}$ | $\color{#00b894}{\textsf{0.30}}$ \| $\color{#6b6b6b}{\textsf{0.30}}$ \| $\color{#f2a600}{\textsf{0.30}}$ \| $\color{#1f1f1f}{\textsf{0.28}}$ |
-| wet or dry, distance where correlation falls to 0.5 (km) | $\color{#00b894}{\textsf{< 3}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{9.0}}}}$ \| $\color{#f2a600}{\textsf{7.4}}$ \| $\color{#1f1f1f}{\textsf{8.3}}$ | $\color{#00b894}{\textsf{< 3}}$ \| $\color{#6b6b6b}{\textsf{6.8}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{7.5}}}}$ \| $\color{#1f1f1f}{\textsf{8.3}}$ |
+| amounts, 3 km | $\color{#00b894}{\textsf{0.55}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.94}}$ \| $\color{#1f1f1f}{\textsf{0.96}}$ | $\color{#00b894}{\textsf{0.37}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.94}}}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.94}}}}$ \| $\color{#1f1f1f}{\textsf{0.96}}$ |
+| amounts, 17 km | $\color{#00b894}{\textsf{0.50}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.71}}}}$ \| $\color{#f2a600}{\textsf{0.63}}$ \| $\color{#1f1f1f}{\textsf{0.70}}$ | $\color{#00b894}{\textsf{0.36}}$ \| $\color{#6b6b6b}{\textsf{0.57}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.64}}}}$ \| $\color{#1f1f1f}{\textsf{0.70}}$ |
+| amounts, distance where correlation falls to 0.5 (km) | $\color{#00b894}{\textsf{16.6}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{> 17}}}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{> 17}}}}$ \| $\color{#1f1f1f}{\textsf{> 17}}$ | $\color{#00b894}{\textsf{< 3}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{> 17}}}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{> 17}}}}$ \| $\color{#1f1f1f}{\textsf{> 17}}$ |
+| wet or dry, 3 km | $\color{#00b894}{\textsf{0.42}}$ \| $\color{#6b6b6b}{\textsf{0.77}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.73}}}}$ \| $\color{#1f1f1f}{\textsf{0.74}}$ | $\color{#00b894}{\textsf{0.31}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.74}}}}$ \| $\color{#f2a600}{\textsf{0.73}}$ \| $\color{#1f1f1f}{\textsf{0.74}}$ |
+| wet or dry, 17 km | $\color{#00b894}{\textsf{0.36}}$ \| $\color{#6b6b6b}{\textsf{0.34}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.29}}}}$ \| $\color{#1f1f1f}{\textsf{0.28}}$ | $\color{#00b894}{\textsf{0.30}}$ \| $\color{#6b6b6b}{\textsf{0.30}}$ \| $\color{#f2a600}{\textsf{0.30}}$ \| $\color{#1f1f1f}{\textsf{0.28}}$ |
+| wet or dry, distance where correlation falls to 0.5 (km) | $\color{#00b894}{\textsf{< 3}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{9.0}}}}$ \| $\color{#f2a600}{\textsf{7.4}}$ \| $\color{#1f1f1f}{\textsf{8.3}}$ | $\color{#00b894}{\textsf{< 3}}$ \| $\color{#6b6b6b}{\textsf{6.8}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{7.5}}}}$ \| $\color{#1f1f1f}{\textsf{8.3}}$ |
 
 </details>
 
@@ -286,12 +286,12 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| hours with rain anywhere in a 15 km window (target 1) | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.90}}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.97}}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
-| hours with half or more of a 15 km window wet (target 1) | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.86}}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
-| hours with all of a 15 km window wet (target 1) | $\color{#00b894}{\textsf{0.22}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.88}}}}$ \| $\color{#f2a600}{\textsf{0.83}}$ | $\color{#00b894}{\textsf{0.03}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{1.01}}}}$ \| $\color{#f2a600}{\textsf{0.84}}$ |
-| hours with any of a 15 km window above 7.6 mm (target 1) | $\color{#00b894}{\textsf{1.74}}$ \| $\color{#6b6b6b}{\textsf{0.67}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.78}}}}$ | $\color{#00b894}{\textsf{3.55}}$ \| $\color{#6b6b6b}{\textsf{1.43}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.77}}}}$ |
-| hours with a fifth or more of a 15 km window above 7.6 mm (target 1) | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{1.00}}}}$ \| $\color{#6b6b6b}{\textsf{0.76}}$ \| $\color{#f2a600}{\textsf{0.65}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{1.01}}}}$ \| $\color{#6b6b6b}{\textsf{1.41}}$ \| $\color{#f2a600}{\textsf{0.65}}$ |
-| mean area of a connected wet region (target 1) | $\color{#00b894}{\textsf{0.26}}$ \| $\color{#6b6b6b}{\textsf{0.96}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.97}}}}$ | $\color{#00b894}{\textsf{0.18}}$ \| $\color{#6b6b6b}{\textsf{1.05}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.98}}}}$ |
+| hours with rain anywhere in a 15 km window (target 1) | $\color{#00b894}{\textsf{1.95}}$ \| $\color{#6b6b6b}{\textsf{0.87}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.90}}}}$ | $\color{#00b894}{\textsf{2.73}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.97}}}}$ \| $\color{#f2a600}{\textsf{0.90}}$ |
+| hours with half or more of a 15 km window wet (target 1) | $\color{#00b894}{\textsf{0.70}}$ \| $\color{#6b6b6b}{\textsf{0.78}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.86}}}}$ | $\color{#00b894}{\textsf{0.60}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.96}}}}$ \| $\color{#f2a600}{\textsf{0.86}}$ |
+| hours with all of a 15 km window wet (target 1) | $\color{#00b894}{\textsf{0.22}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.88}}}}$ \| $\color{#f2a600}{\textsf{0.83}}$ | $\color{#00b894}{\textsf{0.03}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{1.01}}}}$ \| $\color{#f2a600}{\textsf{0.84}}$ |
+| hours with any of a 15 km window above 7.6 mm (target 1) | $\color{#00b894}{\textsf{1.74}}$ \| $\color{#6b6b6b}{\textsf{0.67}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.78}}}}$ | $\color{#00b894}{\textsf{3.55}}$ \| $\color{#6b6b6b}{\textsf{1.43}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.77}}}}$ |
+| hours with a fifth or more of a 15 km window above 7.6 mm (target 1) | $\color{#00b894}{\boxed{\textsf{\textbf{1.00}}}}$ \| $\color{#6b6b6b}{\textsf{0.76}}$ \| $\color{#f2a600}{\textsf{0.65}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{1.01}}}}$ \| $\color{#6b6b6b}{\textsf{1.41}}$ \| $\color{#f2a600}{\textsf{0.65}}$ |
+| mean area of a connected wet region (target 1) | $\color{#00b894}{\textsf{0.26}}$ \| $\color{#6b6b6b}{\textsf{0.96}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.97}}}}$ | $\color{#00b894}{\textsf{0.18}}$ \| $\color{#6b6b6b}{\textsf{1.05}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.98}}}}$ |
 
 </details>
 
@@ -311,10 +311,10 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | whole run | observed | observed, focal cell |
 | --- | --- | --- | --- |
-| lag-1 correlation | $\color{#00b894}{\textsf{0.41}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.54}}}}$ \| $\color{#b0b0b0}{\textsf{0.59}}$ | 0.59 | 0.57 |
-| lag-3 correlation | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{0.27}}}}$ \| $\color{#6b6b6b}{\textsf{0.23}}$ \| $\color{#b0b0b0}{\textsf{0.29}}$ | 0.26 | 0.27 |
-| lag-6 correlation | $\color{#00b894}{\textsf{0.14}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.18}}}}$ \| $\color{#b0b0b0}{\textsf{0.15}}$ | 0.16 | 0.16 |
-| chance the next hour is wet, after a wet hour | $\color{#00b894}{\textsf{0.45}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.63}}}}$ \| $\color{#b0b0b0}{\textsf{0.54}}$ | 0.61 | 0.61 |
+| lag-1 correlation | $\color{#00b894}{\textsf{0.41}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.54}}}}$ \| $\color{#b0b0b0}{\textsf{0.59}}$ | 0.59 | 0.57 |
+| lag-3 correlation | $\color{#00b894}{\boxed{\textsf{\textbf{0.27}}}}$ \| $\color{#6b6b6b}{\textsf{0.23}}$ \| $\color{#b0b0b0}{\textsf{0.29}}$ | 0.26 | 0.27 |
+| lag-6 correlation | $\color{#00b894}{\textsf{0.14}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.18}}}}$ \| $\color{#b0b0b0}{\textsf{0.15}}$ | 0.16 | 0.16 |
+| chance the next hour is wet, after a wet hour | $\color{#00b894}{\textsf{0.45}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.63}}}}$ \| $\color{#b0b0b0}{\textsf{0.54}}$ | 0.61 | 0.61 |
 | share of wet spells of 3 h or more | – \| – \| $\color{#b0b0b0}{\textsf{0.24}}$ | – | 0.33 |
 | share of wet spells of 6 h or more | – \| – \| $\color{#b0b0b0}{\textsf{0.05}}$ | – | 0.07 |
 
@@ -334,9 +334,9 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 
 | measure | 1 h | 6 h |
 | --- | --- | --- |
-| 3 km mean CRPS skill (higher is better) | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.418}}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.250}}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| 15 km mean CRPS skill (higher is better) | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.345}}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\colorbox{#00b894}{\textcolor{white}{\textsf{\textbf{+0.072}}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
-| variogram score per pair (lower is better) | $\color{#00b894}{\textsf{0.032}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{0.028}}}}$ \| $\color{#f2a600}{\textsf{0.042}}$ | $\color{#00b894}{\textsf{0.057}}$ \| $\color{#6b6b6b}{\textsf{0.056}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{0.042}}}}$ |
-| variogram skill (higher is better) | $\color{#00b894}{\textsf{+0.236}}$ \| $\colorbox{#6b6b6b}{\textcolor{white}{\textsf{\textbf{+0.331}}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\textsf{-0.339}}$ \| $\color{#6b6b6b}{\textsf{-0.319}}$ \| $\colorbox{#f2a600}{\textcolor{white}{\textsf{\textbf{+0.000}}}}$ |
+| 3 km mean CRPS skill (higher is better) | $\color{#00b894}{\boxed{\textsf{\textbf{+0.418}}}}$ \| $\color{#6b6b6b}{\textsf{+0.131}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{+0.250}}}}$ \| $\color{#6b6b6b}{\textsf{-0.315}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| 15 km mean CRPS skill (higher is better) | $\color{#00b894}{\boxed{\textsf{\textbf{+0.345}}}}$ \| $\color{#6b6b6b}{\textsf{+0.183}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\boxed{\textsf{\textbf{+0.072}}}}$ \| $\color{#6b6b6b}{\textsf{-0.226}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| variogram score per pair (lower is better) | $\color{#00b894}{\textsf{0.032}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{0.028}}}}$ \| $\color{#f2a600}{\textsf{0.042}}$ | $\color{#00b894}{\textsf{0.057}}$ \| $\color{#6b6b6b}{\textsf{0.056}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{0.042}}}}$ |
+| variogram skill (higher is better) | $\color{#00b894}{\textsf{+0.236}}$ \| $\color{#6b6b6b}{\boxed{\textsf{\textbf{+0.331}}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | $\color{#00b894}{\textsf{-0.339}}$ \| $\color{#6b6b6b}{\textsf{-0.319}}$ \| $\color{#f2a600}{\boxed{\textsf{\textbf{+0.000}}}}$ |
 
 </details>

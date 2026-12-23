@@ -1474,7 +1474,8 @@ class _V3Report:
                 continue
             t = fmt.format(v) if isinstance(fmt, str) else fmt(v)
             if n in best:
-                parts.append(f"$\\colorbox{{{self.colors[n]}}}{{\\textcolor{{white}}{{\\textsf{{\\textbf{{{t}}}}}}}}}$")
+                # GitHub's math doesn't allow colorbox, so the box is an outline
+                parts.append(f"$\\color{{{self.colors[n]}}}{{\\boxed{{\\textsf{{\\textbf{{{t}}}}}}}}}$")
             else:
                 parts.append(f"$\\color{{{self.colors[n]}}}{{\\textsf{{{t}}}}}$")
         return " \\| ".join(parts)
