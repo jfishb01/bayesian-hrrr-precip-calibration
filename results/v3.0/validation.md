@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:07 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 17:12 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -237,7 +237,7 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0. ★ marks the value closes
 
 **Result.** The 90% range of the 15 km mean holds 0.78 to 0.84 of observations, so it is too narrow. Given rain, 0.13 to 0.16 of observed amounts fall in the lowest tenth of the draws, where 0.10 is right.
 
-Forecast chance against how often the event happened. Points below the diagonal happened less often than forecast, the amber point is climatology, and points over short grey bars rest on few hours.
+Forecast chance against how often the event happened. Points below the diagonal happened less often than forecast. The amber point is climatology, and the grey squares are raw HRRR, whose chance is always 0 or 1. The light grey bars along the bottom show how many cell-hours the model gave each chance, on a log scale, so points over short bars rest on few hours.
 
 ![Calibration](images/calibration_validation.png)
 

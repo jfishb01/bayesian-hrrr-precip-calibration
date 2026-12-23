@@ -1130,6 +1130,14 @@ class _V3Report:
 
     # 7. Calibration
 
+    def hrrr_reliability(self, h):
+        """Raw HRRR's chance is 0 or 1, so each threshold gives up to two points."""
+        def make():
+            d = self.draws(self.version, h)
+            return {t: self.reliability(d["hrrr"][None], d["obs"], t) for t in THRESHOLDS}
+
+        return self.cached(f"hrrr reliability:{h}", self.draws_path(self.version, h), make)
+
     def plot_calibration(self):
         centres = (PROB_EDGES[:-1] + np.minimum(PROB_EDGES[1:], 1)) / 2
         widths = np.diff(np.minimum(PROB_EDGES, 1))
@@ -1152,7 +1160,10 @@ class _V3Report:
                             share = np.where(n > 0, np.log10(np.maximum(n, 1)) / np.log10(max(n.max(), 10)), 0)
                             ax.bar(centres, 0.08 * share, width=widths * 0.85, bottom=0, color="#d0d0d0", lw=0)
                     cx, cy = self.base_stats(h)["clim"]["reliability"][t]
-                    ax.plot([cx], [cy], "o", ms=6, color=CLIM_COLOR)
+                    ax.plot([cx], [cy], "o", ms=5, color=CLIM_COLOR, clip_on=False, zorder=5)
+                    px, ox, n, _ = self.hrrr_reliability(h)[t]
+                    keep = n >= MIN_BIN
+                    ax.plot(px[keep], ox[keep], "s", ms=7, color=HRRR_COLOR, clip_on=False, zorder=4)
                     name = "rain (0.1 mm or more)" if t == WET else f"more than {t:g} mm"
                     ax.set_title(f"{h} h, {name}\n{events:,} observed cell-hours", fontsize=9)
                     ax.set(xlim=(0, 1), ylim=(0, 1), xticks=[0, 0.5, 1], yticks=[0, 0.5, 1])
@@ -2189,7 +2200,9 @@ class _V3Report:
             "## Calibration",
             res["cal"],
             "Forecast chance against how often the event happened. Points below the diagonal happened less often than "
-            "forecast, the amber point is climatology, and points over short grey bars rest on few hours.",
+            "forecast. The amber point is climatology, and the grey squares are raw HRRR, whose chance is always 0 or "
+            "1. The light grey bars along the bottom show how many cell-hours the model gave each chance, on a log "
+            "scale, so points over short bars rest on few hours.",
             f"![Calibration]({self.plot_calibration()})",
             "Where each observed wet amount falls among the wet draws. Flat is calibrated, a U means the range is too "
             "narrow, a hump too wide, and a slope down to the right means the forecast amounts are too high.",
