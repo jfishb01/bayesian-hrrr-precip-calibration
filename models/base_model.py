@@ -87,7 +87,8 @@ class FlatData:
 
 class PrecipitationForecastModel(ABC):
     """Base class for a model version. Each version lives in models/<version>/ with exactly one
-    .py file (defining one subclass of this class) and one .stan file."""
+    .py file (defining one subclass of this class) and one .stan file. A version that reuses another
+    version's fits has no .stan file and overrides stan_model."""
 
     # True for Stan programs that parallelize within a chain (reduce_sum); they compile with
     # STAN_THREADS and get the machine's cores split across chains.
@@ -99,6 +100,9 @@ class PrecipitationForecastModel(ABC):
     metric_from_quick_fit = False
     # Set by the harness for --quick runs
     is_quick = False
+    # Set by the v3 harness before each simulate, so models that link leads know which draws to
+    # carry on from: "train", "scored" or "second seed"
+    stream = "scored"
 
     @staticmethod
     def from_version(model_version: str) -> "PrecipitationForecastModel":

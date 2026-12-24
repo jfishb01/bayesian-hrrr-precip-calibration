@@ -130,6 +130,13 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
     out_dir = results.version_dir(version)
     out_dir.mkdir(parents=True, exist_ok=True)
     fit_root = out_dir / ("fit_quick" if kind == "quick" else "fit")
+    # A version that only changes how draws are made reuses an earlier version's fits
+    source = None if kind == "quick" else getattr(model, "fits_from", None)
+    if source:
+        fit_root = results.version_dir(source) / "fit"
+        missing = [h for h in model.lead_hours if not (fit_root / f"lead{h}" / "seconds.json").exists()]
+        if missing:
+            raise FileNotFoundError(f"{version} reuses {source}'s fits, but leads {missing} are missing")
     t0 = time.perf_counter()
     X_train, y_train = model.load_data()
     X_train = model.select_forecasts(X_train)
@@ -164,6 +171,19 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
     # Sum of the leads' own fit times, so leads reused from an earlier run still count
     t_fit = sum(seconds for _, seconds in fitted.values())
 
+    dependence = None
+    if hasattr(model, "fit_dependence_by_lead"):
+        t = time.perf_counter()
+        dependence = model.fit_dependence_by_lead(
+            ((h, model._params(fitted[h][0]), model.lead_inputs(X_train, X_train, y_train, h)[2])
+             for h in leads), np.random.default_rng(model_config.SEED))
+        print(f"Dependence fitted in {(time.perf_counter() - t) / 60:.1f} min", flush=True)
+
+    def simulate(stream, params, data, seed):
+        # Each stream's draws carry on from its previous lead when the model links leads
+        model.stream = stream
+        return model.simulate(params, data, np.random.default_rng(seed))
+
     names = model.stan_model().src_info()["parameters"]
     by_lead = []
     for h in leads:
@@ -172,8 +192,8 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
         params = model._params(fit)
 
         Xh_t, flat_t, data_t = model.lead_inputs(X_train, X_train, y_train, h)
-        rng = np.random.default_rng(model_config.SEED + h)
-        pred_train = model.unflatten(model.simulate(params, data_t, rng), flat_t, Xh_t)
+        pred_train = model.unflatten(
+            simulate("train", params, data_t, model_config.SEED + h), flat_t, Xh_t)
         train_ratio = heavy_ratio(pred_train, y_train)
         report_v1.save_draws(pred_train, Xh_t, y_train, out_dir / f"draws_{kind}_train_lead{h}.npz",
                              model_config.SEED)
@@ -181,7 +201,7 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
 
         Xh, flat, data = model.lead_inputs(X, X_train, y, h)
         pred = model.unflatten(
-            model.simulate(params, data, np.random.default_rng(model_config.SEED + h)), flat, Xh)
+            simulate("scored", params, data, model_config.SEED + h), flat, Xh)
         scores = _score_lead(pred, Xh, y, y_train)
         record = {
             "lead_time_h": h,
@@ -192,11 +212,12 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
         report_v1.save_draws(pred, Xh, y, out_dir / f"draws_{kind}_lead{h}.npz", model_config.SEED)
         del pred
         # Same fit, new predictive draws: is the largest draw stable or luck?
-        pred2 = model.unflatten(model.simulate(
-            params, data, np.random.default_rng(report_v1.SECOND_SEED + h)), flat, Xh)
+        pred2 = model.unflatten(
+            simulate("second seed", params, data, report_v1.SECOND_SEED + h), flat, Xh)
         record["second_seed"] = _max_summary(pred2)
         del pred2
-        summary.to_csv(fit_root / f"lead{h}" / "summary.csv")
+        if not source:
+            summary.to_csv(fit_root / f"lead{h}" / "summary.csv")
         by_lead.append(record)
         print(f"Lead {h} h scored", flush=True)
 
@@ -208,6 +229,8 @@ def run(model, kind: str, scored_windows, **sample_kwargs) -> dict:
         "scored_windows": [[f"{pd.Timestamp(t):%Y-%m-%d}" for t in w] for w in scored_windows],
         "timings_min": {"data": t_data / 60, "fit": t_fit / 60,
                         "total": (time.perf_counter() - t0) / 60},
+        "fits_from": source,
+        "dependence": dependence,
         "by_lead": by_lead,
     }
     # Not scores_<kind>.json, so the v0-v2 results index doesn't pick it up
@@ -290,6 +313,8 @@ EXCEED = np.geomspace(1, 50, 40)
 PIT_BINS = 10
 # Draws used for the persistence section, which loads every lead at once
 TIME_DRAWS = 50
+# Lead ranges summed for the multi-hour totals
+TOTALS_H = [(1, 3), (1, 6), (7, 12), (13, 18)]
 # Bump when what the stats cache holds changes
 STATS_VERSION = 5
 FEATURE_LABELS = {
@@ -766,13 +791,18 @@ class _V3Report:
 
     # 2. Fit health
 
+    def fit_root(self, v):
+        """Where a version's fits are, which is another version's folder if it reused them."""
+        source = self.meta[v].get("fits_from") or v
+        return results.version_dir(source) / ("fit_quick" if self.kind == "quick" else "fit")
+
     def fit_extra(self, v):
         """The parameter with the worst R-hat, and the sampler settings, per lead. Read from the
         local fits once and cached, so the report rebuilds without them."""
         cache = results.version_dir(v) / f"fit_extra_{self.kind}.json"
         if cache.exists():
             return {int(h): x for h, x in json.loads(cache.read_text()).items()}
-        root = results.version_dir(v) / ("fit_quick" if self.kind == "quick" else "fit")
+        root = self.fit_root(v)
         out = {}
         for h in sorted(self.rec[v]):
             lead_dir = root / f"lead{h}"
@@ -819,6 +849,9 @@ class _V3Report:
         if self.old:
             n_old = len(self.rec[self.old])
             old = f", against {self.meta[self.old]['timings_min']['fit']:.0f} min for {self.old}'s {n_old} leads"
+        source = self.meta[self.version].get("fits_from")
+        if source:
+            old = f". They are {source}'s fits, reused, since {self.version} only changes how draws are made"
         return (f"The rule is R-hat below {RULE_RHAT} and ESS above {RULE_ESS} for every parameter.{settings} "
                 f"The fits took {t:.0f} min summed over {len(self.leads)} leads{old}. Values that miss the rule "
                 "are red and bold.")
@@ -920,10 +953,15 @@ class _V3Report:
     def feature_names(self, v):
         import sys
 
-        mod = sys.modules[type(PrecipitationForecastModel.from_version(v)).__module__]
-        hurdle = getattr(mod, "HURDLE_FEATURES", getattr(mod, "NEIGHBOURHOOD", None))
-        amount = getattr(mod, "AMOUNT_FEATURES", getattr(mod, "NEIGHBOURHOOD", None))
-        return {"hurdle": hurdle, "amount": amount}
+        # A version built on another's fits inherits its feature lists too
+        for cls in type(PrecipitationForecastModel.from_version(v)).__mro__:
+            mod = sys.modules[cls.__module__]
+            shared = getattr(mod, "NEIGHBOURHOOD", None)
+            hurdle = getattr(mod, "HURDLE_FEATURES", shared)
+            amount = getattr(mod, "AMOUNT_FEATURES", shared)
+            if hurdle or amount:
+                return {"hurdle": hurdle, "amount": amount}
+        return {"hurdle": None, "amount": None}
 
     def label(self, col, names):
         """(plain label, group, per sd) for a fit CSV column such as nbhd_hurdle.1.2."""
@@ -948,7 +986,7 @@ class _V3Report:
     def coefs(self, v):
         """Median and 5-95% of every per-lead scalar parameter, by lead, read from the fits and
         cached by column name. Returns {label: {lead: [q05, q50, q95]}} plus each label's group."""
-        root = results.version_dir(v) / ("fit_quick" if self.kind == "quick" else "fit")
+        root = self.fit_root(v)
         cache = results.version_dir(v) / f"coefs_{self.kind}.json"
         raw = None
         if cache.exists():
@@ -1049,7 +1087,8 @@ class _V3Report:
                         _range_frame(ax, x=[1, 18])
                 for ax in axes[r, len(labs):]:
                     ax.set_visible(False)
-                axes[r, 0].set_ylabel({"chance": "Chance of rain", "amount": "Amount", "other": "Other"}[g])
+                axes[r, 0].set_ylabel({"chance": "Chance of rain", "amount": "Amount",
+                                       "other": "Spread and cell offsets"}[g])
         return self.save(fig, "coefficients")
 
     def steadiness(self):
@@ -1478,6 +1517,100 @@ class _V3Report:
         top = min(d.values())
         return {n for n, x in d.items() if np.isclose(x, top)}
 
+    def totals_stats(self, v, first, last):
+        """CRPS skill and 90% coverage of a version's totals over leads first..last, for single
+        cells and the AREA_REF mean, over runs with every lead. None if a lead isn't fitted."""
+        hours = range(first, last + 1)
+        if not all(self.usable(v, h) for h in hours):
+            return None
+
+        def make():
+            draws = obs = 0
+            train = 0
+            for h in hours:
+                # Missing hours are NaN, so they drop the whole run
+                d = report_v2._load_draws(self.draws_path(v, h))
+                draws, obs = draws + d["draws"], obs + d["obs"]
+                o = np.load(self.out_dir / f"draws_{self.kind}_train_lead{h}.npz")["observed"]
+                train = train + o[:, 0].reshape(o.shape[0], -1)
+            ok = ~np.isnan(obs).any(1) & ~np.isnan(draws[0]).any(1)
+            draws, obs, train = draws[:, ok], obs[ok], train[~np.isnan(train).any(1)]
+            out = {}
+            for name, w in (("cell", 1), ("area", self.ref_w)):
+                x, o, t = (_window_means(a, self.side, w) for a in (draws, obs, train))
+                clim = np.mean([_crps_members(t[:, i], o[:, i]).mean() for i in range(o.shape[1])])
+                lo, hi = np.quantile(x, [0.05, 0.95], axis=0)
+                clo, chi = np.quantile(t, [0.05, 0.95], axis=0)
+                out[name] = {"skill": 1 - _crps(x, o).mean() / clim,
+                             "cover": ((o >= lo) & (o <= hi)).mean(),
+                             "clim_cover": ((o >= clo) & (o <= chi)).mean()}
+            return out
+
+        return self.cached(f"totals:{v}:{first}-{last}", self.draws_path(v, last), make)
+
+    def totals_table(self):
+        """Totals over several hours, and the Result line. None unless every lead is fitted."""
+        rows, new, old = [], {}, {}
+        for first, last in TOTALS_H:
+            s = self.totals_stats(self.version, first, last)
+            if s is None:
+                continue
+            p = self.totals_stats(self.old, first, last) if self.old else None
+            vals = {}
+            for name in ("cell", "area"):
+                vals[name] = {self.version: s[name]["skill"], CLIM: 0.0}
+                vals[f"{name} cover"] = {self.version: s[name]["cover"], CLIM: s[name]["clim_cover"]}
+                if p:
+                    vals[name][self.old] = p[name]["skill"]
+                    vals[f"{name} cover"][self.old] = p[name]["cover"]
+            new[(first, last)], old[(first, last)] = s, p
+            rows.append((f"{first} to {last} h", vals))
+        if not rows:
+            return None, None
+        names = [n for n in (self.version, self.old, CLIM) if n]
+        cols = [("cell", "CRPS skill, single cells (target 1)", "high", "{:+.3f}"),
+                ("area", f"CRPS skill, {AREA_REF_KM} km mean (target 1)", "high", "{:+.3f}"),
+                ("cell cover", "inside 90% range, single cells (target 0.90)", ("near", 0.9), "{:.2f}"),
+                ("area cover", f"inside 90% range, {AREA_REF_KM} km mean (target 0.90)", ("near", 0.9), "{:.2f}")]
+
+        def span(d, key, fmt):
+            xs = [x["area"][key] for x in d.values() if x]
+            if not xs:
+                return None
+            lo, hi = fmt.format(min(xs)), fmt.format(max(xs))
+            return lo if lo == hi else f"{lo} to {hi}"
+
+        res = (f"**Result.** For totals of the {AREA_REF_KM} km mean, CRPS skill is {span(new, 'skill', '{:+.2f}')} and "
+               f"the 90% range holds {span(new, 'cover', '{:.2f}')} of observations")
+        if span(old, "skill", "{:+.2f}"):
+            res += f", against {span(old, 'skill', '{:+.2f}')} and {span(old, 'cover', '{:.2f}')} for {self.old}"
+            had = [f"{a} to {b} h" for (a, b), x in old.items() if x]
+            if len(had) < len(old):
+                res += f", which only has {_words(had)}"
+        return res + ".", self.picture("table_totals", "Totals table", rows, names, cols)
+
+    def dependence_section(self):
+        """The copula's settings and how its training draws compare with the observations."""
+        dep = self.meta[self.version].get("dependence")
+        if not dep:
+            return []
+
+        def table(rows):
+            head = list(rows[0])
+            return results._table(head, [[f"{r[c]:g}" if i == 0 else f"{r[c]:.3f}" for i, c in enumerate(head)]
+                                         for r in rows])
+
+        return [
+            "## How the draws are linked",
+            f"**Result.** Cells d km apart correlate at exp(-(d / {dep['range_km']:g} km)^{dep['power']:g}) in the latent "
+            f"field, which carries over to the next hour with correlation {dep['rho']:.2f}.",
+            "These were chosen on the training summers, the first two so the draws match the observed correlation at "
+            "every distance and the last so they match it one hour apart. The longer lags weren't fitted, so they "
+            "check the form.",
+            _details("Training correlation between cells", table(dep["space"])),
+            _details("Training correlation between hours", table(dep["time"])),
+        ]
+
     def cell(self, vals, names, rule, fmt="{:.2f}"):
         best = self.best({n: vals.get(n) for n in names}, rule, fmt)
         parts = []
@@ -1516,7 +1649,7 @@ class _V3Report:
             ax.axis("off")
             lefts = [label_w + gap + i * (group_w + gap) for i in range(len(rows))]
             for (lead, _), x0 in zip(rows, lefts):
-                ax.text(x0 + group_w / 2, 0.14, f"{lead} h", ha="center", va="center", fontsize=9.5,
+                ax.text(x0 + group_w / 2, 0.14, f"{lead} h" if lead.isdigit() else lead, ha="center", va="center", fontsize=9.5,
                         fontweight="bold", color=INK)
                 ax.plot([x0, x0 + group_w], [0.27, 0.27], color=INK, lw=0.7)
                 for j, n in enumerate(names):
@@ -2040,7 +2173,11 @@ class _V3Report:
             out.append(line + " *Shown by the skill-by-lead figure and the change table.*")
         st = self.structure(ts)
         last = self.show[-1]
-        line = (f"- **Forecast storms are too small and too patchy.** Cells {CELL_KM:g} km apart correlate at "
+        patchy = max(a / b for a, b in st["corr"]) < 0.9 and max(st["half"]) < 0.9
+        claim = ("too small and too patchy" if patchy else "close to the observed size and pattern"
+                 if min(a / b for a, b in st["corr"]) >= 0.9 and min(st["half"]) >= 0.9
+                 else "still partly off in size or pattern")
+        line = (f"- **Forecast storms are {claim}.** Cells {CELL_KM:g} km apart correlate at "
                 f"{st['corr'][-1][0]:.2f} against {st['corr'][-1][1]:.2f} observed at {last} h, and hours with half or "
                 f"more of a {WINDOW_KM} km window wet come out at {span(st['half'])} of the observed count.")
         h12 = model_config.FOCAL_LEAD_TIME
@@ -2053,7 +2190,10 @@ class _V3Report:
             tables = "tables 1 and 2"
         out.append(line + f" *Shown by the correlation at {CELL_KM:g} km and half or more of a {WINDOW_KM} km window "
                           f"wet rows of {tables}, and by the correlation and storm size figures.*")
-        line = (f"- **Forecast storms are too short-lived.** Lag-1 correlation along a run comes out at "
+        lasting = st["lag1"] + st["spell"]
+        claim = ("too short-lived" if max(lasting) < 0.9 else "about as long-lived as observed"
+                 if min(lasting) >= 0.9 else "still partly off in how long they last")
+        line = (f"- **Forecast storms are {claim}.** Lag-1 correlation along a run comes out at "
                 f"{span(st['lag1'])} of observed")
         line += f", and wet hours in spells of 3 h or more at {span(st['spell'])}." if st["spell"] else "."
         tables = "table 1"
@@ -2134,6 +2274,7 @@ class _V3Report:
         ts = self.time_stats()
         res = self.result_lines(shared, jumps, ts)
         m = self.meta[new]
+        totals_line, totals = self.totals_table()
         space, time_ref = self.table_space(), self.table_time(ts)
         refs = ", ".join(n for n, t in ((SPACE_REF, space), (TIME_REF, time_ref)) if t)
         key = " · ".join(self.name(n) for n in (new, old, HRRR, CLIM, OBS) if n) + (
@@ -2169,6 +2310,7 @@ class _V3Report:
             res["fit"],
             self.fit_intro(),
             _details("Fit health by lead", self.fit_table()),
+            *self.dependence_section(),
             "## Skill by lead",
             res["skill"],
             "Skill is 1 minus the forecast's score over the baseline's, so 0 is no better than the baseline and 1 is "
@@ -2184,7 +2326,10 @@ class _V3Report:
             res["coefs"],
             "Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation "
             "for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its "
-            "band is a coefficient the data can't pin down.",
+            "band is a coefficient the data can't pin down. The last row isn't effects of inputs. Spread and power set how "
+            "wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and "
+            "the cell offset panels show how much cells differ from the block average and whether cells that are wet more "
+            "often also get more rain.",
             f"![Coefficients by lead]({self.plot_coefs()})",
             _details("Coefficient medians and steadiness",
                      "Back-and-forth is how far the median moves between neighbouring leads beyond its net change, "
@@ -2242,6 +2387,10 @@ class _V3Report:
             _details("Persistence values",
                      "A version fitted at fewer leads only counts the pairs of leads it has, and its wet spells are "
                      "left out because they would be cut short.", self.time_table(ts)),
+            *(["## Totals over several hours", totals_line,
+               "Rain summed over consecutive leads of the same run, which is closer to what drives flash floods than any "
+               "one hour. Draws made for each cell and hour on their own give totals with too narrow a range.",
+               totals] if totals else []),
             "## Skill by area and variogram score",
             res["area"],
             "The area panels score the mean over a square window, where draws made for each cell on its own lose skill "
