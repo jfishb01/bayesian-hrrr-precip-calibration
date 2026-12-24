@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:17 from the run of 2026-12-22 07:12.
+Generated 2026-12-23 22:12 from the run of 2026-12-22 07:12.
 
 ## About this model
 
@@ -218,7 +218,7 @@ Change in skill against climatology from v3.0, at the leads both fitted and conv
 
 **Result.** The chance part's effects don't zigzag from lead to lead, and the amount part's storm intensity, storm size and 30 km total zigzag.
 
-Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its band is a coefficient the data can't pin down.
+Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its band is a coefficient the data can't pin down. The last row isn't effects of inputs. Spread and power set how wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and the cell offset panels show how much cells differ from the block average and whether cells that are wet more often also get more rain.
 
 ![Coefficients by lead](images/coefficients_validation.png)
 
@@ -376,6 +376,29 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.1 | $\color{#257de0}{\blacksq
 | chance the next hour is wet, after a wet hour | $\color{#00b894}{\textsf{0.39}}$ \| $\color{#257de0}{\textsf{0.45}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.66}}}$ \| $\color{#b0b0b0}{\textsf{0.54}}$ | 0.61 | 0.61 |
 | share of wet spells of 3 h or more | $\color{#00b894}{\textsf{0.13}}$ \| – \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.34}}}$ \| $\color{#b0b0b0}{\textsf{0.24}}$ | 0.32 | 0.33 |
 | share of wet spells of 6 h or more | ★ $\color{#00b894}{\textsf{\textbf{0.02}}}$ \| – \| $\color{#6b6b6b}{\textsf{0.10}}$ \| $\color{#b0b0b0}{\textsf{0.05}}$ | 0.06 | 0.07 |
+
+</details>
+
+## Totals over several hours
+
+**Result.** For totals of the 15 km mean, CRPS skill is +0.18 to +0.37 and the 90% range holds 0.50 to 0.69 of observations, against +0.35 and 0.71 for v3.0, which only has 1 to 3 h.
+
+Rain summed over consecutive leads of the same run, which is closer to what drives flash floods than any one hour. Draws made for each cell and hour on their own give totals with too narrow a range.
+
+The filled block is the value closest to the target, and nothing is filled when they all tie.
+
+<img src="images/table_totals_validation.png" alt="Totals table" width="856">
+
+<details><summary>Totals table as text</summary>
+
+Each cell reads $\color{#00b894}{\blacksquare}$ v3.1 | $\color{#257de0}{\blacksquare}$ v3.0 | $\color{#f2a600}{\blacksquare}$ climatology. ★ marks the value closest to the target, and nothing is marked when they all tie.
+
+| measure | 1 to 3 h | 1 to 6 h | 7 to 12 h | 13 to 18 h |
+| --- | --- | --- | --- | --- |
+| CRPS skill, single cells (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.442}}}$ \| $\color{#257de0}{\textsf{+0.437}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.480}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.405}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.340}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| CRPS skill, 15 km mean (target 1) | $\color{#00b894}{\textsf{+0.344}}$ \| ★ $\color{#257de0}{\textsf{\textbf{+0.349}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.374}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.251}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ | ★ $\color{#00b894}{\textsf{\textbf{+0.184}}}$ \| – \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| inside 90% range, single cells (target 0.90) | $\color{#00b894}{\textsf{0.96}}$ \| $\color{#257de0}{\textsf{0.95}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.94}}}$ | ★ $\color{#00b894}{\textsf{\textbf{0.94}}}$ \| – \| $\color{#f2a600}{\textsf{0.95}}$ | ★ $\color{#00b894}{\textsf{\textbf{0.94}}}$ \| – \| $\color{#f2a600}{\textsf{0.95}}$ | ★ $\color{#00b894}{\textsf{\textbf{0.93}}}$ \| – \| $\color{#f2a600}{\textsf{0.94}}$ |
+| inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.69}}$ \| $\color{#257de0}{\textsf{0.71}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.94}}}$ | $\color{#00b894}{\textsf{0.56}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ | $\color{#00b894}{\textsf{0.53}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.95}}}$ | $\color{#00b894}{\textsf{0.50}}$ \| – \| ★ $\color{#f2a600}{\textsf{\textbf{0.94}}}$ |
 
 </details>
 

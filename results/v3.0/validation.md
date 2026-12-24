@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 17:17 from the run of 2026-12-21 11:54.
+Generated 2026-12-23 22:12 from the run of 2026-12-21 11:54.
 
 ## About this model
 
@@ -158,7 +158,7 @@ Skill is 1 minus the forecast's score over the baseline's, so 0 is no better tha
 
 **Result.** Too few neighbouring leads converged to measure how steady the coefficients are.
 
-Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its band is a coefficient the data can't pin down.
+Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its band is a coefficient the data can't pin down. The last row isn't effects of inputs. Spread and power set how wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and the cell offset panels show how much cells differ from the block average and whether cells that are wet more often also get more rain.
 
 ![Coefficients by lead](images/coefficients_validation.png)
 
@@ -341,6 +341,29 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#6b6b6b}{\blacksq
 | chance the next hour is wet, after a wet hour | $\color{#00b894}{\textsf{0.45}}$ \| ★ $\color{#6b6b6b}{\textsf{\textbf{0.63}}}$ \| $\color{#b0b0b0}{\textsf{0.54}}$ | 0.61 | 0.61 |
 | share of wet spells of 3 h or more | – \| – \| $\color{#b0b0b0}{\textsf{0.24}}$ | – | 0.33 |
 | share of wet spells of 6 h or more | – \| – \| $\color{#b0b0b0}{\textsf{0.05}}$ | – | 0.07 |
+
+</details>
+
+## Totals over several hours
+
+**Result.** For totals of the 15 km mean, CRPS skill is +0.35 and the 90% range holds 0.71 of observations.
+
+Rain summed over consecutive leads of the same run, which is closer to what drives flash floods than any one hour. Draws made for each cell and hour on their own give totals with too narrow a range.
+
+The filled block is the value closest to the target, and nothing is filled when they all tie.
+
+<img src="images/table_totals_validation.png" alt="Totals table" width="398">
+
+<details><summary>Totals table as text</summary>
+
+Each cell reads $\color{#00b894}{\blacksquare}$ v3.0 | $\color{#f2a600}{\blacksquare}$ climatology. ★ marks the value closest to the target, and nothing is marked when they all tie.
+
+| measure | 1 to 3 h |
+| --- | --- |
+| CRPS skill, single cells (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.437}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| CRPS skill, 15 km mean (target 1) | ★ $\color{#00b894}{\textsf{\textbf{+0.349}}}$ \| $\color{#f2a600}{\textsf{+0.000}}$ |
+| inside 90% range, single cells (target 0.90) | $\color{#00b894}{\textsf{0.95}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.94}}}$ |
+| inside 90% range, 15 km mean (target 0.90) | $\color{#00b894}{\textsf{0.71}}$ \| ★ $\color{#f2a600}{\textsf{\textbf{0.94}}}$ |
 
 </details>
 
