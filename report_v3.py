@@ -983,9 +983,46 @@ class _V3Report:
         group = part if part and stem != "tau" else "other"
         return (f"{what} ({part})" if part else what), group, stem in ("nbhd", "beta")
 
+    def day_resampling(self, v):
+        """What coef_bootstrap.py saved for the version's fits, or {} if it wasn't run on them."""
+        path = self.fit_root(v).parent / f"coef_intervals_{self.kind}.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def day_intervals(self, v):
+        """90% intervals from resampling days, as distances from the median."""
+        return self.day_resampling(v).get("intervals", {})
+
+    def change_test_table(self):
+        """The largest change between neighbouring leads of each coefficient, against chance."""
+        d, names, rows = self.day_resampling(self.version), self.feature_names(self.version), []
+        for c, t in d["tests"].items():
+            rows.append([self.label(c, names)[0], f"{t['change']:+.2f}", f"{t['lead']} to {t['lead'] + 1} h",
+                         _f(t["sds"], "{:.1f}"), _f(t["p"]), f"{t['outside']} of {t['steps']}"])
+        return results._table(["coefficient", "largest change", "between", "size in standard deviations",
+                               "chance of one this large", "changes outside their 90% range"], rows)
+
+    def change_claim(self):
+        """What the test of changes between leads says, as (claim, detail)."""
+        d, names = self.day_resampling(self.version), self.feature_names(self.version)
+        tests, first = d["tests"], d["first_lead"]
+        ps = d["part_p"]
+        real = [p for p in ("hurdle", "amount") if ps[p] < 0.05]
+        words = {"hurdle": "chance", "amount": "amount"}
+        claim = (f"From {first} h on, the coefficients change from lead to lead by no more than chance would explain"
+                 if not real else f"From {first} h on, the {_words(words[p] for p in real)} part's coefficients "
+                 "change from lead to lead by more than chance would explain")
+        detail = (f"Taking each part's coefficients together, chance alone gives a change as large as the largest one "
+                  f"seen {100 * ps['hurdle']:.0f}% of the time in the chance part and {100 * ps['amount']:.0f}% in the "
+                  "amount part.")
+        near = [self.label(c, names)[0] for c, t in tests.items() if t["p"] < 0.1]
+        if near:
+            detail += f" The closest calls are {_words(near)}."
+        return claim, detail
+
     def coefs(self, v):
         """Median and 5-95% of every per-lead scalar parameter, by lead, read from the fits and
-        cached by column name. Returns {label: {lead: [q05, q50, q95]}} plus each label's group."""
+        cached by column name. The interval comes from resampling days where there is one. Returns
+        {label: {lead: [q05, q50, q95]}} plus each label's group."""
         root = self.fit_root(v)
         cache = results.version_dir(v) / f"coefs_{self.kind}.json"
         raw = None
@@ -1010,10 +1047,12 @@ class _V3Report:
                     raw.setdefault(c, {})[str(h)] = [float(x) for x in df[c].quantile([0.05, 0.5, 0.95])]
             cache.write_text(json.dumps(raw))
         names = self.feature_names(v)
+        wide = self.day_intervals(v)
         out, info = {}, {}
         for c, d in raw.items():
             lab, group, per_sd = self.label(c, names)
-            out[lab] = {int(h): q for h, q in d.items()}
+            out[lab] = {int(h): [q[1] + wide[c][h][0], q[1], q[1] + wide[c][h][1]] if h in wide.get(c, {}) else q
+                        for h, q in d.items()}
             info[lab] = (group, per_sd)
         return out, info
 
@@ -1094,6 +1133,8 @@ class _V3Report:
     def steadiness(self):
         co, info, groups = self.coef_order()
         old = self.coefs(self.old)[0] if self.old else {}
+        if self.old and bool(self.day_intervals(self.old)) != bool(self.day_intervals(self.version)):
+            old = {}  # different kinds of interval, so not comparable
         rows, jumps = [], {}
         for g in ("chance", "amount", "other"):
             for lab in groups[g]:
@@ -1105,6 +1146,46 @@ class _V3Report:
         header = ["coefficient", *[f"median at {h} h" for h in self.show], "back-and-forth",
                   f"{self.old} back-and-forth" if self.old else "previous back-and-forth"]
         return results._table(header, rows), jumps
+
+    def coef_text(self, steady_table):
+        """The coefficients section below its result line."""
+        last_row = ("The last row isn't effects of inputs. Spread and power set how "
+                    "wide the amount distribution is, with a standard deviation of spread times the mean raised to the "
+                    "power, and the cell offset panels show how much cells differ from the block average and whether "
+                    "cells that are wet more often also get more rain.")
+        figure = f"![Coefficients by lead]({self.plot_coefs()})"
+        if not self.day_resampling(self.version):
+            return [
+                "Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation "
+                "for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its "
+                f"band is a coefficient the data can't pin down. {last_row}", figure,
+                _details("Coefficient medians and steadiness",
+                         "Back-and-forth is how far the median moves between neighbouring leads beyond its net change, "
+                         "per step, in widths of the 90% interval. 0 means it moves one way only and above 1 is a "
+                         "zigzag. It is blank with fewer than 6 steps between neighbouring converged leads.",
+                         steady_table)]
+        n = len(model_config.TRAIN_WINDOWS)
+        old_bands = (f", and so does {self.old} everywhere, so its bands look narrower than they should"
+                     if self.old and not self.day_resampling(self.old) else "")
+        return [
+            "Each panel is one coefficient, per standard deviation for storm features and moisture. The line is the "
+            "posterior median from Stan. The band is a 90% bootstrap confidence interval from resampling the training "
+            "days in 3-day blocks, not a posterior interval. Stan's own intervals are several times narrower, because "
+            "the model treats every cell and hour as independent when one storm often wets most of the block for hours. "
+            f"The cell offset panels keep Stan's intervals{old_bands}. {last_row}", figure,
+            "The bands show how uncertain each lead is on its own. They aren't a test of changes between leads, since "
+            "the leads share the same storms. The table tests the changes directly, with the same days drawn at every "
+            "lead.", self.change_test_table(),
+            f"The test starts at {self.day_resampling(self.version)['first_lead']} h, chosen after seeing that some "
+            "effects clearly change in the first hours. The chance column is for each coefficient on its own, so with "
+            "several coefficients one low value isn't strong evidence. Finding no more than chance also doesn't show "
+            "that the effects are constant.",
+            f"There are only {n} training summers and days were resampled within each one, so the bands don't fully "
+            "cover how much one summer differs from another and may still be too narrow. The forecasts still use Stan's "
+            "narrower coefficient uncertainty.",
+            _details("Coefficient medians", "Back-and-forth is how far the median moves between neighbouring leads "
+                     "beyond its net change, per step, in widths of the 90% interval. It describes the lines and isn't a "
+                     "test.", steady_table)]
 
     # 6. Tail
 
@@ -2086,7 +2167,8 @@ class _V3Report:
             out["skill"] += f", but {self.exceptions()}." if self.exceptions() else "."
 
         claim = self.steady_claim(jumps)
-        out["coefs"] = f"{claim}." if claim else (
+        tested = bool(self.day_resampling(new))
+        out["coefs"] = "{}. {}".format(*self.change_claim()) if tested else f"{claim}." if claim else (
             "Too few neighbouring leads converged to measure how steady the coefficients are.")
 
         heavy, mx = self.heavy_by_lead(new), self.max_by_lead(new)
@@ -2155,7 +2237,10 @@ class _V3Report:
             return span(js) if js else None
 
         claim = self.steady_claim(jumps)
-        if claim:
+        if self.day_resampling(new):
+            out.append("- **{}.** {} *Shown by the coefficients figure and the change test table.*".format(
+                *self.change_claim()))
+        elif claim:
             line = (f"- **{claim}.** Back-and-forth movement is {back('chance')} in the chance part and "
                     f"{back('amount')} in the amount part, where 0 is moving one way only and above 1 a zigzag.")
             if old and back("chance", 2):
@@ -2324,18 +2409,7 @@ class _V3Report:
             _details("Scores by lead", self.score_table()),
             "## Coefficients by lead",
             res["coefs"],
-            "Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation "
-            "for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its "
-            "band is a coefficient the data can't pin down. The last row isn't effects of inputs. Spread and power set how "
-            "wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and "
-            "the cell offset panels show how much cells differ from the block average and whether cells that are wet more "
-            "often also get more rain.",
-            f"![Coefficients by lead]({self.plot_coefs()})",
-            _details("Coefficient medians and steadiness",
-                     "Back-and-forth is how far the median moves between neighbouring leads beyond its net change, "
-                     "per step, in widths of the 90% interval. 0 means it moves one way only and above 1 is a zigzag. "
-                     "It is blank with fewer than 6 steps between neighbouring converged leads.",
-                     steady_table),
+            *self.coef_text(steady_table),
             "## Tail",
             res["tail"],
             f"In the top left 1 is right, and a solid line below its dashed training line means {season} had more "

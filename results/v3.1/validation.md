@@ -2,7 +2,7 @@
 
 [← All results](../README.md)
 
-Generated 2026-12-23 22:12 from the run of 2026-12-22 07:12.
+Generated 2026-12-24 11:00 from the run of 2026-12-22 07:12.
 
 ## About this model
 
@@ -37,7 +37,7 @@ v3.0's rings overlapped heavily, so their effects traded off against each other 
 
 ### Did it work
 
-Mostly. Every hour ahead now converges, though three narrowly miss our strict rule, and the effects in the chance part change smoothly with hours ahead. Overall the scores match v3.0's, but the chance of rain and heavy rain are slightly worse at 1 hour. The storm intensity, storm size and 30 km total effects in the amount part still zigzag.
+Mostly. Every hour ahead now converges, though three narrowly miss our strict rule, and the effects in the chance part change smoothly with hours ahead. Overall the scores match v3.0's, but the chance of rain and heavy rain are slightly worse at 1 hour. The storm intensity, storm size and 30 km total effects in the amount part still move up and down between hours ahead, but by no more than chance would explain.
 
 ### Still underperforming
 
@@ -130,7 +130,7 @@ Each cell reads $\color{#00b894}{\blacksquare}$ v3.1 | $\color{#b0b0b0}{\blacksq
 ### Supporting bullets
 
 - **15 of 18 leads meet the fit rule and the rest miss it narrowly.** The worst R-hat is 1.012 at 3 h, against 1.735 for v3.0 at 5 h. *Shown by the worst R-hat column of the fit health table.*
-- **The chance part's effects don't zigzag from lead to lead, and the amount part's storm intensity, storm size and 30 km total zigzag.** Back-and-forth movement is 0.29 to 0.85 in the chance part and 0.43 to 1.15 in the amount part, where 0 is moving one way only and above 1 a zigzag. *Shown by the coefficients figure and the steadiness table.*
+- **From 3 h on, the coefficients change from lead to lead by no more than chance would explain.** Taking each part's coefficients together, chance alone gives a change as large as the largest one seen 92% of the time in the chance part and 19% in the amount part. The closest calls are storm intensity (amount) and storm size (amount). *Shown by the coefficients figure and the change test table.*
 - **The pooled scores are about the same as v3.0's, with exceptions at single leads.** Over leads 1, 2, 3, 6 and 7, the change in single-cell CRPS skill is +0.006 (90% interval -0.006 to +0.017) and in Brier skill -0.002 (-0.012 to +0.007). Brier and heavy-rain CRPS skill are worse at 1 h and CRPS skill is better at 6 h. *Shown by the skill-by-lead figure and the change table.*
 - **Forecast storms are too small and too patchy.** Cells 3 km apart correlate at 0.26 against 0.96 observed at 18 h, and hours with half or more of a 15 km window wet come out at 0.45 to 0.72 of the observed count. v2.8 at 12 h reaches 0.99 and 0.87 of observed. *Shown by the correlation at 3 km and half or more of a 15 km window wet rows of tables 1 and 2, and by the correlation and storm size figures.*
 - **Forecast storms are too short-lived.** Lag-1 correlation along a run comes out at 0.49 to 0.78 of observed, and wet hours in spells of 3 h or more at 0.43 to 0.67. v1.8 reaches 1.00 to 1.05 on lag-1 at the focal cell. *Shown by the lag-1 correlation and wet hours in spells rows of tables 1 and 3, and by the persistence figure.*
@@ -216,31 +216,51 @@ Change in skill against climatology from v3.0, at the leads both fitted and conv
 
 ## Coefficients by lead
 
-**Result.** The chance part's effects don't zigzag from lead to lead, and the amount part's storm intensity, storm size and 30 km total zigzag.
+**Result.** From 3 h on, the coefficients change from lead to lead by no more than chance would explain. Taking each part's coefficients together, chance alone gives a change as large as the largest one seen 92% of the time in the chance part and 19% in the amount part. The closest calls are storm intensity (amount) and storm size (amount).
 
-Each panel is one coefficient's posterior median (line) and 90% interval (band), per standard deviation for storm features and moisture. A steady effect is a smooth line, and one that jumps by more than its band is a coefficient the data can't pin down. The last row isn't effects of inputs. Spread and power set how wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and the cell offset panels show how much cells differ from the block average and whether cells that are wet more often also get more rain.
+Each panel is one coefficient, per standard deviation for storm features and moisture. The line is the posterior median from Stan. The band is a 90% bootstrap confidence interval from resampling the training days in 3-day blocks, not a posterior interval. Stan's own intervals are several times narrower, because the model treats every cell and hour as independent when one storm often wets most of the block for hours. The cell offset panels keep Stan's intervals, and so does v3.0 everywhere, so its bands look narrower than they should. The last row isn't effects of inputs. Spread and power set how wide the amount distribution is, with a standard deviation of spread times the mean raised to the power, and the cell offset panels show how much cells differ from the block average and whether cells that are wet more often also get more rain.
 
 ![Coefficients by lead](images/coefficients_validation.png)
 
-<details><summary>Coefficient medians and steadiness</summary>
+The bands show how uncertain each lead is on its own. They aren't a test of changes between leads, since the leads share the same storms. The table tests the changes directly, with the same days drawn at every lead.
 
-Back-and-forth is how far the median moves between neighbouring leads beyond its net change, per step, in widths of the 90% interval. 0 means it moves one way only and above 1 is a zigzag. It is blank with fewer than 6 steps between neighbouring converged leads.
+| coefficient | largest change | between | size in standard deviations | chance of one this large | changes outside their 90% range |
+| --- | --- | --- | --- | --- | --- |
+| intercept (chance) | +0.11 | 17 to 18 h | 1.9 | 0.53 | 2 of 15 |
+| moisture (chance) | +0.04 | 17 to 18 h | 1.8 | 0.61 | 1 of 15 |
+| distance to HRRR rain (chance) | +0.10 | 11 to 12 h | 1.9 | 0.52 | 1 of 15 |
+| storm size (chance) | +0.11 | 11 to 12 h | 1.2 | 0.95 | 0 of 15 |
+| 30 km total (chance) | -0.05 | 4 to 5 h | 1.4 | 0.91 | 0 of 15 |
+| intercept (amount) | +0.18 | 4 to 5 h | 2.6 | 0.14 | 1 of 15 |
+| cell's own HRRR (amount) | +0.16 | 9 to 10 h | 1.6 | 0.72 | 0 of 15 |
+| moisture (amount) | +0.02 | 7 to 8 h | 1.4 | 0.88 | 0 of 15 |
+| storm intensity (amount) | +0.12 | 8 to 9 h | 3.0 | 0.05 | 3 of 15 |
+| storm size (amount) | -0.22 | 4 to 5 h | 2.9 | 0.06 | 2 of 15 |
+| 30 km total (amount) | -0.06 | 8 to 9 h | 2.0 | 0.47 | 1 of 15 |
+
+The test starts at 3 h, chosen after seeing that some effects clearly change in the first hours. The chance column is for each coefficient on its own, so with several coefficients one low value isn't strong evidence. Finding no more than chance also doesn't show that the effects are constant.
+
+There are only 3 training summers and days were resampled within each one, so the bands don't fully cover how much one summer differs from another and may still be too narrow. The forecasts still use Stan's narrower coefficient uncertainty.
+
+<details><summary>Coefficient medians</summary>
+
+Back-and-forth is how far the median moves between neighbouring leads beyond its net change, per step, in widths of the 90% interval. It describes the lines and isn't a test.
 
 | coefficient | median at 1 h | median at 6 h | median at 12 h | median at 18 h | back-and-forth | v3.0 back-and-forth |
 | --- | --- | --- | --- | --- | --- | --- |
-| intercept (chance) | -3.97 | -3.48 | -3.48 | -3.36 | 0.29 |  |
-| moisture (chance) | +0.00 | +0.28 | +0.21 | +0.28 | 0.35 |  |
-| distance to HRRR rain (chance) | -1.60 | -0.63 | -0.44 | -0.53 | 0.66 |  |
-| storm size (chance) | +0.24 | +0.92 | +1.16 | +0.90 | 0.85 |  |
-| 30 km total (chance) | +0.51 | +0.35 | +0.32 | +0.31 | 0.33 |  |
-| intercept (amount) | -0.19 | +0.13 | +0.16 | +0.10 | 0.80 |  |
-| cell's own HRRR (amount) | +0.55 | -0.03 | +0.02 | -0.18 | 0.86 |  |
-| moisture (amount) | +0.11 | +0.21 | +0.20 | +0.19 | 0.43 |  |
-| storm intensity (amount) | +0.17 | +0.32 | +0.28 | +0.27 | 1.15 |  |
-| storm size (amount) | -0.12 | -0.30 | -0.23 | -0.14 | 1.08 |  |
-| 30 km total (amount) | +0.08 | +0.09 | +0.06 | +0.10 | 1.11 |  |
-| spread | +0.90 | +0.91 | +0.92 | +0.93 | 0.42 |  |
-| power | +0.94 | +1.07 | +1.10 | +1.07 | 0.43 |  |
+| intercept (chance) | -3.97 | -3.48 | -3.48 | -3.36 | 0.06 |  |
+| moisture (chance) | +0.00 | +0.28 | +0.21 | +0.28 | 0.04 |  |
+| distance to HRRR rain (chance) | -1.60 | -0.63 | -0.44 | -0.53 | 0.12 |  |
+| storm size (chance) | +0.24 | +0.92 | +1.16 | +0.90 | 0.17 |  |
+| 30 km total (chance) | +0.51 | +0.35 | +0.32 | +0.31 | 0.07 |  |
+| intercept (amount) | -0.19 | +0.13 | +0.16 | +0.10 | 0.17 |  |
+| cell's own HRRR (amount) | +0.55 | -0.03 | +0.02 | -0.18 | 0.20 |  |
+| moisture (amount) | +0.11 | +0.21 | +0.20 | +0.19 | 0.06 |  |
+| storm intensity (amount) | +0.17 | +0.32 | +0.28 | +0.27 | 0.18 |  |
+| storm size (amount) | -0.12 | -0.30 | -0.23 | -0.14 | 0.21 |  |
+| 30 km total (amount) | +0.08 | +0.09 | +0.06 | +0.10 | 0.22 |  |
+| spread | +0.90 | +0.91 | +0.92 | +0.93 | 0.11 |  |
+| power | +0.94 | +1.07 | +1.10 | +1.07 | 0.10 |  |
 | sd of cell offsets (chance) | +0.24 | +0.14 | +0.13 | +0.13 | 0.00 |  |
 | sd of cell offsets (amount) | +0.06 | +0.09 | +0.09 | +0.09 | 0.08 |  |
 | cell offset correlation | +0.55 | +0.36 | +0.22 | +0.27 | 0.03 |  |
