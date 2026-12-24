@@ -29,7 +29,7 @@ v3.0's rings overlapped heavily, so their effects traded off against each other 
 
 ### Did it work
 
-Mostly. Every hour ahead now converges, though three narrowly miss our strict rule, and the effects in the chance part change smoothly with hours ahead. Overall the scores match v3.0's, but the chance of rain and heavy rain are slightly worse at 1 hour. The storm intensity, storm size and 30 km total effects in the amount part still zigzag.
+Mostly. Every hour ahead now converges, though three narrowly miss our strict rule, and the effects in the chance part change smoothly with hours ahead. Overall the scores match v3.0's, but the chance of rain and heavy rain are slightly worse at 1 hour. The storm intensity, storm size and 30 km total effects in the amount part still move up and down between hours ahead, but by no more than chance would explain.
 
 ### Still underperforming
 
