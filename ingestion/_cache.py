@@ -52,10 +52,11 @@ def open_zarr(path: Path) -> xr.Dataset:
 
 
 def open_days(
-    cache_dir, product: str, variables: list[str], days, dim: str
+    cache_dir, product: str, variables: list[str], days, dim: str, crop=lambda ds: ds
 ) -> xr.Dataset:
     """Concatenate each variable's day files along `dim` and merge the variables.
 
+    `crop` is applied to each day before concatenating, which reads the data into memory.
     Raises FileNotFoundError listing what's missing; nothing is downloaded.
     """
     missing = missing_days(cache_dir, product, variables, days)
@@ -68,7 +69,7 @@ def open_days(
         )
     per_var = [
         xr.concat(
-            [open_zarr(day_path(cache_dir, product, var, d)) for d in days],
+            [crop(open_zarr(day_path(cache_dir, product, var, d))) for d in days],
             dim=dim,
             data_vars="minimal",
             coords="minimal",

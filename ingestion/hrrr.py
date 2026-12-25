@@ -188,9 +188,15 @@ def load_forecasts(
     attrs = _grid_attrs(cache_dir)
     max_lead = attrs["max_lead_hours"] * ONE_HOUR
     days = _forecast_days(start, end, max_lead)
-    ds = _cache.open_days(cache_dir, PRODUCT, variables, days, dim="init_time")
+    ds = _cache.open_days(
+        cache_dir,
+        PRODUCT,
+        variables,
+        days,
+        dim="init_time",
+        crop=lambda day: _crop_to_buffer(day, attrs, buffer_cells),
+    )
     ds = ds.sel(init_time=slice(start - max_lead, end))
-    ds = _crop_to_buffer(ds, attrs, buffer_cells)
     ds.attrs["buffer_cells"] = buffer_cells
     return ds.load()
 

@@ -103,7 +103,19 @@ This project's python environment and dependencies are managed through `uv`. Act
 
 `./start_env.sh && source .venv/bin/activate && python utils/install_cmdstan.py`
 
-Download [VT_USGS_Streamgage_Layers.zip](https://www.sciencebase.gov/catalog/item/6a216abcb66b0118007399aa) (see the **Attached Files** dropdown) and unzip it so the shapefiles sit in `data/VT_USGS_Streamgage_Layers/`, i.e. `data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp` exists.
+Download [VT_USGS_Streamgage_Layers.zip](https://www.sciencebase.gov/catalog/item/6a216abcb66b0118007399aa) (see the **Attached Files** dropdown) and unzip it so the shapefiles sit in `data/VT_USGS_Streamgage_Layers/`, i.e. `data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp` exists. These hold the Ranch Brook polygon.
+
+To work with the whole Winooski River basin (HUC8 04300103), also download the [Watershed Boundary Dataset 8-digit HU (Subbasin) Vermont](https://geodata.vermont.gov/datasets/5c3d6dc4e20849b7a07e47b6b960954a/explore?location=43.910075%2C-72.514373%2C8) shapefile from the Vermont Open Geodata Portal. Unzip it into `data/` and rename the unzipped folder to `data/VT_HUC8_Subbasins/`. The file names inside can stay as they are.
+
+## Downloading weather data
+
+This downloads the HRRR and MRMS data for a watershed plus a buffer of HRRR cells (40 cells or 120 km for Ranch Brook, 100 cells or 300 km for the Winooski basin), covering every training, validation and test summer. Each watershed has its own cache in `data/hrrr/<watershed>/`. Files that already exist are skipped, so a stopped download can be rerun.
+
+```bash
+python -m ingestion.download -w winooski_river_basin  # or ranch_brook
+```
+
+Add `--start` and `--end` to download a shorter period, e.g. `--start 2024-07-10 --end 2024-07-11`. Watersheds and their buffers are listed in `ingestion/constants.py`. Changing a buffer means downloading that watershed again. The models load `BUFFER_CELLS` (40) of it, set in `model_config.py`. The models still use Ranch Brook, set by `TARGET_WATERSHED` in `model_config.py`.
 
 ## Running a model
 
@@ -139,4 +151,4 @@ python model_harness.py --index-only
 
 # Data sources
 
-Data for HRRR forecasts and MRMS observations are from NOAA NWS NCEP, processed by [dynamical.org](https://dynamical.org) (CC-BY-4.0). Watershed boundaries are from USGS ([ScienceBase](https://www.sciencebase.gov/catalog/item/6a216abcb66b0118007399aa)).
+Data for HRRR forecasts and MRMS observations are from NOAA NWS NCEP, processed by [dynamical.org](https://dynamical.org) (CC-BY-4.0). The Ranch Brook boundary is from USGS ([ScienceBase](https://www.sciencebase.gov/catalog/item/6a216abcb66b0118007399aa)). The Winooski River basin boundary is from the USGS Watershed Boundary Dataset, downloaded from the [Vermont Open Geodata Portal](https://geodata.vermont.gov/datasets/5c3d6dc4e20849b7a07e47b6b960954a/explore?location=43.910075%2C-72.514373%2C8).
