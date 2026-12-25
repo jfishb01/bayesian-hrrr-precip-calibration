@@ -159,7 +159,7 @@ class ModelV26(PrecipitationForecastModel):
         radar = xr.concat(
             [
                 mrms.rate_to_hourly_mm(
-                    mrms.regrid_to_grid(mrms.load(cache_dir, s, e, [RADAR_VAR]), grid)[RADAR_VAR]
+                    mrms.regrid_to_grid(mrms.load(cache_dir, s, e, [RADAR_VAR], grid), grid)[RADAR_VAR]
                 )
                 for s, e in windows
             ],

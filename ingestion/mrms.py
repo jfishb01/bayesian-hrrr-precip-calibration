@@ -19,7 +19,7 @@ import pyproj
 import scipy.sparse
 import xarray as xr
 
-from . import _cache
+from . import _cache, constants
 
 PRODUCT = "mrms"
 SECONDS_PER_HOUR = 3600
@@ -87,24 +87,29 @@ def download(
     for var, missing in todo.items():
         if not missing:
             continue
-        # MRMS chunks span ~27 days, so read the whole missing range at once.
-        first, last = missing[0], missing[-1]
-        sub = (
-            ds[[var]]
-            .isel(box)
-            .sel(time=slice(first, _cache.day_slice(last).stop))
-            .load()
-        )
-        for day in missing:
-            day_ds = sub.sel(time=_cache.day_slice(day))
-            if day_ds.sizes["time"] < 24:
-                print(
-                    f"  skip {var} {day:%Y-%m-%d}: only {day_ds.sizes['time']}/24 hours in the archive yet"
-                )
-                continue
-            _cache.write_zarr(
-                day_ds.drop_encoding(), _cache.day_path(cache_dir, PRODUCT, var, day)
+        # Read one upstream time chunk (~27 days) at a time: fetches each chunk once without
+        # holding a whole summer in memory.
+        chunk_hours = ds[var].encoding["preferred_chunks"]["time"]
+        chunk_of = ds["time"].to_index().searchsorted(missing) // chunk_hours
+        for chunk in np.unique(chunk_of):
+            days = [d for d, c in zip(missing, chunk_of) if c == chunk]
+            sub = (
+                ds[[var]]
+                .isel(box)
+                .sel(time=slice(days[0], _cache.day_slice(days[-1]).stop))
+                .load()
             )
+            for day in days:
+                day_ds = sub.sel(time=_cache.day_slice(day))
+                if day_ds.sizes["time"] < 24:
+                    print(
+                        f"  skip {var} {day:%Y-%m-%d}: only {day_ds.sizes['time']}/24 hours in the archive yet"
+                    )
+                    continue
+                _cache.write_zarr(
+                    day_ds.drop_encoding(),
+                    _cache.day_path(cache_dir, PRODUCT, var, day),
+                )
 
 
 def load(
@@ -112,15 +117,30 @@ def load(
     start: str | pd.Timestamp,
     end: str | pd.Timestamp,
     variables: list[str],
+    grid: xr.Dataset | None = None,
 ) -> xr.Dataset:
     """Cached MRMS for `time` in [start, end] (UTC) on the native (time, latitude, longitude) grid.
+
+    grid: an HRRR grid from `hrrr.load_grid`. If given, only the pixels covering its cells are
+        read, which saves memory when the cache is much wider.
 
     Reads only local files; raises FileNotFoundError if any are missing.
     """
     start, end = pd.Timestamp(start), pd.Timestamp(end)
-    ds = _cache.open_days(
-        cache_dir, PRODUCT, variables, _cache.utc_days(start, end), dim="time"
-    )
+
+    def crop(day: xr.Dataset) -> xr.Dataset:
+        if grid is None:
+            return day
+        box = {}
+        for dim in ("latitude", "longitude"):
+            low = float(grid[dim].min()) - constants.MRMS_MARGIN_DEG
+            high = float(grid[dim].max()) + constants.MRMS_MARGIN_DEG
+            keep = np.flatnonzero((day[dim].values >= low) & (day[dim].values <= high))
+            box[dim] = slice(keep.min(), keep.max() + 1)
+        return day.isel(box)
+
+    days = _cache.utc_days(start, end)
+    ds = _cache.open_days(cache_dir, PRODUCT, variables, days, dim="time", crop=crop)
     return ds.sel(time=slice(start, end)).load()
 
 
@@ -146,11 +166,18 @@ def regrid_to_grid(mrms: xr.Dataset, grid: xr.Dataset) -> xr.Dataset:
     ix = np.rint((px - x[0]) / dx).astype(int)
     iy = np.rint((py - y[0]) / dy).astype(int)
     inside = (ix >= 0) & (ix < x.size) & (iy >= 0) & (iy < y.size)
+    # Drop pixel rows and columns outside the grid, so a small grid on a wide cache stays cheap.
+    inside_2d = inside.reshape(lon2d.shape)
+    rows, cols = inside_2d.any(axis=1), inside_2d.any(axis=0)
+    mrms = mrms.isel(latitude=rows, longitude=cols)
+    kept = np.ix_(rows, cols)
+    inside = inside_2d[kept].ravel()
+    ix, iy = ix.reshape(lon2d.shape)[kept].ravel(), iy.reshape(lon2d.shape)[kept].ravel()
     pixels = np.flatnonzero(inside)
     # Sparse (n_pixels, n_cells) matrix: 1 where a pixel falls in a cell.
     weights = scipy.sparse.csr_matrix(
         (np.ones(pixels.size), (pixels, iy[inside] * x.size + ix[inside])),
-        shape=(lon2d.size, y.size * x.size),
+        shape=(inside.size, y.size * x.size),
     )
 
     out = {}

@@ -17,7 +17,7 @@ from cmdstanpy import CmdStanMCMC, CmdStanModel
 from pandera.typing.xarray import Dataset
 
 import model_config
-from ingestion import constants, watershed_geometries, hrrr, mrms
+from ingestion import constants, download, hrrr, mrms
 from datatypes import (
     FORECAST_DIMS,
     PREDICTION_DIMS,
@@ -526,44 +526,15 @@ class PrecipitationForecastModel(ABC):
         cache_dir = constants.cache_dir(model_config.TARGET_WATERSHED)
 
         if not assume_downloaded:
-            geometries = watershed_geometries.read_watersheds(
-                constants.WATERSHED_SHAPEFILE
-            )
-            target_watershed = watershed_geometries.select_watershed(
-                geometries, "site_no", model_config.TARGET_WATERSHED_SITE_NO
-            )
-            # Downloads always cover the cache's full buffer (fixed per cache_dir); buffer_cells
-            # only crops what is loaded below.
-            hrrr.download_forecasts(
-                constants.HRRR_FORECAST_ID,
-                target_watershed,
-                start,
-                end,
-                constants.HRRR_VARS,
-                cache_dir,
-                constants.CACHE_BUFFER_CELLS,
-            )
-            # MRMS covers the whole cached HRRR grid plus a margin, so any buffer_cells works.
-            bbox = hrrr.latlon_bbox(
-                hrrr.load_grid(cache_dir, constants.CACHE_BUFFER_CELLS),
-                constants.MRMS_MARGIN_DEG,
-            )
-            mrms.download(
-                constants.MRMS_ID,
-                bbox,
-                start,
-                end,
-                constants.MRMS_VARS + constants.MRMS_PREDICTOR_VARS,
-                cache_dir,
-            )
+            download.download_watershed(model_config.TARGET_WATERSHED, start, end)
 
         forecasts = hrrr.load_forecasts(
             cache_dir, start, end, constants.HRRR_VARS, buffer_cells
         )
+        grid = hrrr.load_grid(cache_dir, buffer_cells)
         observations = mrms.rate_to_hourly_mm(
             mrms.regrid_to_grid(
-                mrms.load(cache_dir, start, end, constants.MRMS_VARS),
-                hrrr.load_grid(cache_dir, buffer_cells),
+                mrms.load(cache_dir, start, end, constants.MRMS_VARS, grid), grid
             )
         )
 

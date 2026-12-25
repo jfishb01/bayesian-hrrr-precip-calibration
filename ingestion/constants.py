@@ -1,10 +1,29 @@
 from pathlib import Path
+from typing import NamedTuple
 
-WATERSHED_SHAPEFILE = "data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp"
-# Human-readable watershed names (used for cache directories) -> USGS site numbers (used to
-# select the watershed polygon from the shapefile's site_no column).
-WATERSHED_SITE_NOS = {
-    "ranch_brook": "04288230",
+
+class Watershed(NamedTuple):
+    """A watershed's polygon (the row of `shapefile` where `id_column == id`) and cache size."""
+
+    shapefile: str
+    id_column: str
+    id: str
+    # HRRR cells cached around the polygon; loads can use any buffer up to this. Changing it
+    # means a new cache directory (re-download).
+    cache_buffer_cells: int
+
+
+STREAMGAGE_SHAPEFILE = (
+    "data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp"
+)
+# A directory holding a single shapefile, which geopandas reads directly.
+HUC8_SHAPEFILE = "data/VT_HUC8_Subbasins"
+
+# Keyed by human-readable name, which is also the name of the watershed's cache directory.
+WATERSHEDS = {
+    "ranch_brook": Watershed(STREAMGAGE_SHAPEFILE, "site_no", "04288230", 40),
+    # The whole Winooski River basin, which contains Ranch Brook.
+    "winooski_river_basin": Watershed(HUC8_SHAPEFILE, "huc8", "04300103", 100),
 }
 
 # NOAA HRRR forecasts and NOAA MRMS, repackaged as Icechunk/Zarr by dynamical.org (CC-BY-4.0).
@@ -24,9 +43,6 @@ def gif_dir(watershed: str) -> Path:
     return Path("data/gifs") / watershed
 
 
-# HRRR cells cached around the polygon; loads can use any buffer_cells up to this.
-# Changing it means a new cache directory (re-download).
-CACHE_BUFFER_CELLS = 40
 # Extra margin (degrees) of native MRMS pixels cached around the HRRR cache grid.
 MRMS_MARGIN_DEG = 0.05
 # Native MRMS pixels drawn around the HRRR cells when not regridding (lat, lon degrees).

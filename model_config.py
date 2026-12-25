@@ -7,12 +7,11 @@ from datetime import datetime
 
 from ingestion import constants
 
-# Target watershed, by its human-readable name (a key of constants.WATERSHED_SITE_NOS; also
-# the name of its cache directory). Code selects the watershed by site number.
+# Target watershed, by its human-readable name (a key of constants.WATERSHEDS; also the name
+# of its cache directory).
 TARGET_WATERSHED = "ranch_brook"
-TARGET_WATERSHED_SITE_NO = constants.WATERSHED_SITE_NOS[TARGET_WATERSHED]
-# HRRR cells loaded around the watershed; must be <= constants.CACHE_BUFFER_CELLS.
-BUFFER_CELLS = constants.CACHE_BUFFER_CELLS
+# HRRR cells loaded around the watershed; at most its cache_buffer_cells in constants.WATERSHEDS.
+BUFFER_CELLS = 40
 
 # HRRR cell (projected x, y center) covering the largest share of Ranch Brook (~54% of 9.7 km2).
 FOCAL_CELL_XY = (1946479.9, 932693.8)
