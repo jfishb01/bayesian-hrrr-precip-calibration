@@ -16,6 +16,10 @@ class Watershed(NamedTuple):
 STREAMGAGE_SHAPEFILE = (
     "data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_Watersheds.shp"
 )
+# The gauges themselves, with the same IDs
+STREAMGAGE_POINTS_SHAPEFILE = (
+    "data/VT_USGS_Streamgage_Layers/VT_USGS_Streamgage_PourPoints.shp"
+)
 # A directory holding a single shapefile, which geopandas reads directly.
 HUC8_SHAPEFILE = "data/VT_HUC8_Subbasins"
 
