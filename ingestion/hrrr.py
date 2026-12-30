@@ -201,6 +201,28 @@ def load_forecasts(
     return ds.load()
 
 
+def load_run(
+    cache_dir: str | Path,
+    init_time: str | pd.Timestamp,
+    variables: list[str],
+    buffer_cells: int,
+) -> xr.Dataset:
+    """The cached run started at `init_time` (UTC), on (lead_time, y, x)."""
+    init_time = pd.Timestamp(init_time)
+    attrs = _grid_attrs(cache_dir)
+    ds = _cache.open_days(
+        cache_dir,
+        PRODUCT,
+        variables,
+        _cache.utc_days(init_time, init_time),
+        dim="init_time",
+        crop=lambda day: _crop_to_buffer(day, attrs, buffer_cells).sel(
+            init_time=[init_time]
+        ),
+    )
+    return ds.sel(init_time=init_time).load()
+
+
 def at_lead(
     da: xr.DataArray,
     lead_hours: int,
