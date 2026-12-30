@@ -73,8 +73,8 @@ def save_gif(
             mesh.set_array(np.ma.masked_invalid(grid[i]))
             note = " (no data)" if np.isnan(grid[i]).all() else ""
             ax.set_title(title + note, fontsize=11, loc="left")
-        valid = init_time + pd.Timedelta(hours=i + 1)
-        clock.set_text(f"Lead hour {i + 1}, ending {valid:%b %d %Y %H:%M} UTC")
+        valid = (init_time + pd.Timedelta(hours=i + 1)).tz_localize("UTC").tz_convert("America/New_York")
+        clock.set_text(f"Lead hour {i + 1}, ending {valid:%b %d %Y %-I%p}".replace("AM", "am").replace("PM", "pm") + " ET")
         fig.canvas.draw()
         frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy()))
     plt.close(fig)
