@@ -1,0 +1,11 @@
+{
+  "range_km": 46.6,
+  "power": 1.15,
+  "rho": 0.555,
+  "lag_correlation": [
+    {"lag_h": 1, "observed": 0.59, "draws": 0.59},
+    {"lag_h": 2, "observed": 0.374, "draws": 0.396},
+    {"lag_h": 3, "observed": 0.283, "draws": 0.291},
+    {"lag_h": 6, "observed": 0.163, "draws": 0.152}
+  ]
+}

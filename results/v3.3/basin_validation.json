@@ -1,0 +1,1059 @@
+{
+  "version": "v3.3",
+  "kind": "validation",
+  "generated": "2026-12-30 19:34",
+  "selection": {
+    "inside": 314,
+    "touching": 382,
+    "fitted": 79,
+    "this_pick": {
+      "mean_km_to_fitted": 3.4446778163429004,
+      "max_km_to_fitted": 6.708203932499369,
+      "height_mismatch_m": 8.016282894736866
+    },
+    "random_picks": {
+      "mean_km_to_fitted": 3.8257776831088273,
+      "max_km_to_fitted": 10.45799556722546,
+      "height_mismatch_m": 17.7006144736842
+    }
+  },
+  "copula": {
+    "range_km": 46.6,
+    "power": 1.15,
+    "rho": 0.555,
+    "lag_correlation": [
+      {
+        "lag_h": 1,
+        "observed": 0.59,
+        "draws": 0.59
+      },
+      {
+        "lag_h": 2,
+        "observed": 0.374,
+        "draws": 0.396
+      },
+      {
+        "lag_h": 3,
+        "observed": 0.283,
+        "draws": 0.291
+      },
+      {
+        "lag_h": 6,
+        "observed": 0.163,
+        "draws": 0.152
+      }
+    ]
+  },
+  "by_lead": [
+    {
+      "lead_time_h": 1,
+      "fitted_ratio": 0.6763336550533998,
+      "unfitted_ratio": 0.6838099183611492,
+      "gap_pct": 1.105410510313809,
+      "gap_range_pct": [
+        0.5161244943025445,
+        1.7375200762148535
+      ],
+      "chance_range_pct": [
+        -1.207131577195264,
+        1.199606234331071
+      ],
+      "without_offset_pct": -0.04485001590145421,
+      "all_ratio": 0.6819256125757793,
+      "coverage": {
+        "fitted": 0.9782655165839539,
+        "unfitted": 0.9787447682492207
+      },
+      "rain_ratio": {
+        "fitted": 0.8934198975214467,
+        "unfitted": 0.8859566525347944,
+        "high_fitted": 0.8704242578785198,
+        "high_unfitted": 0.8733077174523721
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.13627465353167206,
+        "v3.2_crps_mm": 0.1357105031812855,
+        "rain_ratio": 0.8327814632581736,
+        "v3.2_rain_ratio": 0.9658504128456116
+      },
+      "fit_health": {
+        "minutes": 126.96380492975004,
+        "max_rhat": 1.01202,
+        "worst": "cell_a[1,53]",
+        "min_ess": 1020.55,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 2,
+      "fitted_ratio": 0.6156549362731771,
+      "unfitted_ratio": 0.624887093932719,
+      "gap_pct": 1.4995669027569436,
+      "gap_range_pct": [
+        0.6478159785070836,
+        2.293398505083959
+      ],
+      "chance_range_pct": [
+        -1.4397111625882797,
+        1.463582004963949
+      ],
+      "without_offset_pct": 0.03934272548429263,
+      "all_ratio": 0.622553080336598,
+      "coverage": {
+        "fitted": 0.9742733507039731,
+        "unfitted": 0.9746758985016072
+      },
+      "rain_ratio": {
+        "fitted": 0.9232020819857467,
+        "unfitted": 0.9207192715847663,
+        "high_fitted": 0.8915339081596122,
+        "high_unfitted": 0.843971078473642
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.15905390675004524,
+        "v3.2_crps_mm": 0.15659840753463677,
+        "rain_ratio": 0.8123980425722541,
+        "v3.2_rain_ratio": 0.9298613667488098
+      },
+      "fit_health": {
+        "minutes": 69.73097328439981,
+        "max_rhat": 1.00962,
+        "worst": "cell_h[1,56]",
+        "min_ess": 1067.74,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 3,
+      "fitted_ratio": 0.6287626570018102,
+      "unfitted_ratio": 0.6299816993926117,
+      "gap_pct": 0.193879578761047,
+      "gap_range_pct": [
+        -1.01307099449141,
+        1.1745605741706553
+      ],
+      "chance_range_pct": [
+        -1.652580017267135,
+        1.597853284067533
+      ],
+      "without_offset_pct": 0.06507030865634533,
+      "all_ratio": 0.6296761316139456,
+      "coverage": {
+        "fitted": 0.9741809127096465,
+        "unfitted": 0.9746467657826505
+      },
+      "rain_ratio": {
+        "fitted": 0.9902194979540573,
+        "unfitted": 0.9890448618144412,
+        "high_fitted": 0.9469479744929978,
+        "high_unfitted": 0.8782452468450507
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.16427250041838956,
+        "v3.2_crps_mm": 0.1633228557190315,
+        "rain_ratio": 0.8622653541798124,
+        "v3.2_rain_ratio": 0.9695579409599304
+      },
+      "fit_health": {
+        "minutes": 72.97938928053324,
+        "max_rhat": 1.01643,
+        "worst": "cell_h[1,10]",
+        "min_ess": 945.505,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 4,
+      "fitted_ratio": 0.6166322741718471,
+      "unfitted_ratio": 0.6184902316263969,
+      "gap_pct": 0.30130720242387277,
+      "gap_range_pct": [
+        -0.5975810799627157,
+        1.177036667601474
+      ],
+      "chance_range_pct": [
+        -1.337900886548572,
+        1.4346212350117435
+      ],
+      "without_offset_pct": 0.1267891513593078,
+      "all_ratio": 0.6180236862865497,
+      "coverage": {
+        "fitted": 0.9756483658695816,
+        "unfitted": 0.9761267079056488
+      },
+      "rain_ratio": {
+        "fitted": 1.0262573604395449,
+        "unfitted": 1.025723993695836,
+        "high_fitted": 0.9794427242291633,
+        "high_unfitted": 0.9006847169806006
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.16324027410555034,
+        "v3.2_crps_mm": 0.16330477637269944,
+        "rain_ratio": 0.9029688853528999,
+        "v3.2_rain_ratio": 1.0030955076217651
+      },
+      "fit_health": {
+        "minutes": 65.64139868109996,
+        "max_rhat": 1.00877,
+        "worst": "cell_h[1,74]",
+        "min_ess": 940.618,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 5,
+      "fitted_ratio": 0.587694535716813,
+      "unfitted_ratio": 0.589849495398715,
+      "gap_pct": 0.36668023112951253,
+      "gap_range_pct": [
+        -0.6176212295764782,
+        1.2260063666848253
+      ],
+      "chance_range_pct": [
+        -1.8864353567740737,
+        1.8894396518767387
+      ],
+      "without_offset_pct": 0.11910150802443287,
+      "all_ratio": 0.5893083208649949,
+      "coverage": {
+        "fitted": 0.9757581359878444,
+        "unfitted": 0.9763655962010934
+      },
+      "rain_ratio": {
+        "fitted": 1.068524774832578,
+        "unfitted": 1.0676173468577095,
+        "high_fitted": 1.0177992729130585,
+        "high_unfitted": 0.9365878220809472
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.16904486507494723,
+        "v3.2_crps_mm": 0.16902668816559635,
+        "rain_ratio": 0.9326714817512619,
+        "v3.2_rain_ratio": 1.082574486732483
+      },
+      "fit_health": {
+        "minutes": 62.2878252221332,
+        "max_rhat": 1.00861,
+        "worst": "cell_h[1,27]",
+        "min_ess": 1087.23,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 6,
+      "fitted_ratio": 0.5611832940744109,
+      "unfitted_ratio": 0.5688751497872441,
+      "gap_pct": 1.370649446277561,
+      "gap_range_pct": [
+        0.5146388899601317,
+        2.163306335585634
+      ],
+      "chance_range_pct": [
+        -1.6047689459508623,
+        1.657355681136734
+      ],
+      "without_offset_pct": 0.12628413238828795,
+      "all_ratio": 0.5669300569983489,
+      "coverage": {
+        "fitted": 0.9765438589396207,
+        "unfitted": 0.9767812229915418
+      },
+      "rain_ratio": {
+        "fitted": 1.066455162362025,
+        "unfitted": 1.066937844768475,
+        "high_fitted": 1.0233087048901561,
+        "high_unfitted": 0.9401762838176327
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.1672513934735163,
+        "v3.2_crps_mm": 0.16739082366220082,
+        "rain_ratio": 0.9248939127143864,
+        "v3.2_rain_ratio": 1.0502972602844238
+      },
+      "fit_health": {
+        "minutes": 84.33977581486675,
+        "max_rhat": 1.00966,
+        "worst": "cell_a[1,71]",
+        "min_ess": 1050.63,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 7,
+      "fitted_ratio": 0.5503980707856833,
+      "unfitted_ratio": 0.5541377912677756,
+      "gap_pct": 0.6794574110250418,
+      "gap_range_pct": [
+        -0.4251737172700404,
+        1.6933112505245396
+      ],
+      "chance_range_pct": [
+        -2.2397726347843068,
+        2.2868919542437203
+      ],
+      "without_offset_pct": 0.20372478690520168,
+      "all_ratio": 0.5531981457237334,
+      "coverage": {
+        "fitted": 0.9766016326860748,
+        "unfitted": 0.9768822164172583
+      },
+      "rain_ratio": {
+        "fitted": 1.0625118505625164,
+        "unfitted": 1.0634957673381744,
+        "high_fitted": 1.0260471894864276,
+        "high_unfitted": 0.9377596320690815
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.1704132962239017,
+        "v3.2_crps_mm": 0.17161568014350487,
+        "rain_ratio": 0.921417413251904,
+        "v3.2_rain_ratio": 1.062203288078308
+      },
+      "fit_health": {
+        "minutes": 60.30666032751687,
+        "max_rhat": 1.01185,
+        "worst": "cell_h[1,75]",
+        "min_ess": 932.264,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 8,
+      "fitted_ratio": 0.5524989850694967,
+      "unfitted_ratio": 0.5551804651147458,
+      "gap_pct": 0.48533664634915485,
+      "gap_range_pct": [
+        -0.513178895965874,
+        1.387035216417367
+      ],
+      "chance_range_pct": [
+        -2.135241409131639,
+        2.185181761267756
+      ],
+      "without_offset_pct": 0.1857789097571505,
+      "all_ratio": 0.5545077793905837,
+      "coverage": {
+        "fitted": 0.9763416508270312,
+        "unfitted": 0.9765034910708217
+      },
+      "rain_ratio": {
+        "fitted": 1.0859045354386334,
+        "unfitted": 1.0866162978762568,
+        "high_fitted": 1.0456876610262924,
+        "high_unfitted": 0.9556618393802928
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.17132470807164465,
+        "v3.2_crps_mm": 0.1723073619603781,
+        "rain_ratio": 0.9379697729194314,
+        "v3.2_rain_ratio": 1.0622965097427368
+      },
+      "fit_health": {
+        "minutes": 63.38931226391675,
+        "max_rhat": 1.00862,
+        "worst": "cell_a[1,17]",
+        "min_ess": 1054.32,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 9,
+      "fitted_ratio": 0.533711666338103,
+      "unfitted_ratio": 0.5351520425089923,
+      "gap_pct": 0.26987908673090644,
+      "gap_range_pct": [
+        -0.4552997960691746,
+        0.94517932733847
+      ],
+      "chance_range_pct": [
+        -1.77173014196268,
+        1.8060216956470598
+      ],
+      "without_offset_pct": 0.16504892626412193,
+      "all_ratio": 0.5347913044512309,
+      "coverage": {
+        "fitted": 0.9766709611818197,
+        "unfitted": 0.9768686211484118
+      },
+      "rain_ratio": {
+        "fitted": 1.0612100247511864,
+        "unfitted": 1.062045314281234,
+        "high_fitted": 1.0198102584913593,
+        "high_unfitted": 0.9391882146672725
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.17647733984728683,
+        "v3.2_crps_mm": 0.1783957612538171,
+        "rain_ratio": 0.9178674908468464,
+        "v3.2_rain_ratio": 1.034605860710144
+      },
+      "fit_health": {
+        "minutes": 84.0115153709834,
+        "max_rhat": 1.01133,
+        "worst": "cell_h[1,1]",
+        "min_ess": 981.927,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 10,
+      "fitted_ratio": 0.5279848742360159,
+      "unfitted_ratio": 0.5328074832930808,
+      "gap_pct": 0.9133990938742453,
+      "gap_range_pct": [
+        -0.06134494544973999,
+        1.729605320091022
+      ],
+      "chance_range_pct": [
+        -1.7012198637738052,
+        1.706957267175738
+      ],
+      "without_offset_pct": 0.13876085529271887,
+      "all_ratio": 0.5315927994096717,
+      "coverage": {
+        "fitted": 0.9748106465459966,
+        "unfitted": 0.9753284714062364
+      },
+      "rain_ratio": {
+        "fitted": 1.0783003890712533,
+        "unfitted": 1.078591528144097,
+        "high_fitted": 1.0409500857090301,
+        "high_unfitted": 0.9583430061821556
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.17725530108604232,
+        "v3.2_crps_mm": 0.1779368907777094,
+        "rain_ratio": 0.9292238021401029,
+        "v3.2_rain_ratio": 1.0388458967208862
+      },
+      "fit_health": {
+        "minutes": 61.12726557061663,
+        "max_rhat": 1.01037,
+        "worst": "cell_a[1,77]",
+        "min_ess": 1087.47,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 11,
+      "fitted_ratio": 0.5431496087411145,
+      "unfitted_ratio": 0.5521220742718985,
+      "gap_pct": 1.651932614216567,
+      "gap_range_pct": [
+        0.5964261235228041,
+        2.570768319394071
+      ],
+      "chance_range_pct": [
+        -1.6894173803634494,
+        1.6885625666586366
+      ],
+      "without_offset_pct": 0.142033387766638,
+      "all_ratio": 0.5498514147577902,
+      "coverage": {
+        "fitted": 0.9736378394929776,
+        "unfitted": 0.973718403138565
+      },
+      "rain_ratio": {
+        "fitted": 1.0280021923509948,
+        "unfitted": 1.0276745554335462,
+        "high_fitted": 0.997431726256095,
+        "high_unfitted": 0.9207092083556363
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.17828301916929457,
+        "v3.2_crps_mm": 0.17894050046632579,
+        "rain_ratio": 0.8764236309673631,
+        "v3.2_rain_ratio": 0.9637733101844788
+      },
+      "fit_health": {
+        "minutes": 63.99485846393339,
+        "max_rhat": 1.01225,
+        "worst": "cell_h[1,46]",
+        "min_ess": 1053.92,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 12,
+      "fitted_ratio": 0.544334582426247,
+      "unfitted_ratio": 0.55086735075679,
+      "gap_pct": 1.2001383967604529,
+      "gap_range_pct": [
+        0.19106185115672636,
+        2.116195674221316
+      ],
+      "chance_range_pct": [
+        -1.8044974502192679,
+        1.903769226461539
+      ],
+      "without_offset_pct": 0.058110136759848,
+      "all_ratio": 0.549218033669725,
+      "coverage": {
+        "fitted": 0.9717833022317999,
+        "unfitted": 0.9719413072822086
+      },
+      "rain_ratio": {
+        "fitted": 0.9862605327939294,
+        "unfitted": 0.9877586078372451,
+        "high_fitted": 0.9587129845200629,
+        "high_unfitted": 0.8819535289458647
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.18035425948928618,
+        "v3.2_crps_mm": 0.17980186231315315,
+        "rain_ratio": 0.8284081001097386,
+        "v3.2_rain_ratio": 0.9254520535469055
+      },
+      "fit_health": {
+        "minutes": 67.97469522006662,
+        "max_rhat": 1.0081,
+        "worst": "cell_h[1,42]",
+        "min_ess": 990.314,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 13,
+      "fitted_ratio": 0.5372184282986933,
+      "unfitted_ratio": 0.5437947724453133,
+      "gap_pct": 1.2241471625324962,
+      "gap_range_pct": [
+        0.2941940662483411,
+        2.0438450749752457
+      ],
+      "chance_range_pct": [
+        -2.128194560857437,
+        2.24232606285947
+      ],
+      "without_offset_pct": 0.07375826692179732,
+      "all_ratio": 0.5421341534480462,
+      "coverage": {
+        "fitted": 0.9712517837644218,
+        "unfitted": 0.9715586975732445
+      },
+      "rain_ratio": {
+        "fitted": 0.9305699952579222,
+        "unfitted": 0.9316808027412531,
+        "high_fitted": 0.9032580531327667,
+        "high_unfitted": 0.8331682792394917
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.18481395563340414,
+        "v3.2_crps_mm": 0.1848778421399452,
+        "rain_ratio": 0.7840355332416444,
+        "v3.2_rain_ratio": 0.883359968662262
+      },
+      "fit_health": {
+        "minutes": 59.12643306454993,
+        "max_rhat": 1.00977,
+        "worst": "cell_a[1,45]",
+        "min_ess": 926.39,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 14,
+      "fitted_ratio": 0.5308726870802889,
+      "unfitted_ratio": 0.5344504908523643,
+      "gap_pct": 0.6739476072412431,
+      "gap_range_pct": [
+        -0.3173494201812388,
+        1.6016504256958242
+      ],
+      "chance_range_pct": [
+        -2.481723544568846,
+        2.5123878294276807
+      ],
+      "without_offset_pct": 0.10866085770790956,
+      "all_ratio": 0.5335503248682386,
+      "coverage": {
+        "fitted": 0.970263852700056,
+        "unfitted": 0.9709585635627374
+      },
+      "rain_ratio": {
+        "fitted": 0.9044887123895378,
+        "unfitted": 0.9047808439453274,
+        "high_fitted": 0.8768281256023064,
+        "high_unfitted": 0.8160126226618544
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.18541985783227619,
+        "v3.2_crps_mm": 0.18461183594458305,
+        "rain_ratio": 0.7629902157745456,
+        "v3.2_rain_ratio": 0.8462982177734375
+      },
+      "fit_health": {
+        "minutes": 59.010043608066674,
+        "max_rhat": 1.01183,
+        "worst": "cell_a[1,70]",
+        "min_ess": 1036.47,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 15,
+      "fitted_ratio": 0.5342261011585678,
+      "unfitted_ratio": 0.5381013943833053,
+      "gap_pct": 0.7254031984459619,
+      "gap_range_pct": [
+        -0.29033011346718984,
+        1.6403600623467316
+      ],
+      "chance_range_pct": [
+        -2.0118485824230703,
+        2.027474222739228
+      ],
+      "without_offset_pct": 0.14093478724388486,
+      "all_ratio": 0.5371260555865944,
+      "coverage": {
+        "fitted": 0.9707202652970437,
+        "unfitted": 0.9706089709352574
+      },
+      "rain_ratio": {
+        "fitted": 0.9072578870329422,
+        "unfitted": 0.9077088414879242,
+        "high_fitted": 0.8779990938818235,
+        "high_unfitted": 0.8116824897398427
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.18485859047234812,
+        "v3.2_crps_mm": 0.18455932974339945,
+        "rain_ratio": 0.7792922500006804,
+        "v3.2_rain_ratio": 0.8575534820556641
+      },
+      "fit_health": {
+        "minutes": 68.02810685153356,
+        "max_rhat": 1.00789,
+        "worst": "cell_a[1,23]",
+        "min_ess": 1102.0,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 16,
+      "fitted_ratio": 0.545143234236376,
+      "unfitted_ratio": 0.550365316495228,
+      "gap_pct": 0.9579284729025916,
+      "gap_range_pct": [
+        -0.14235809814796774,
+        1.9079901426180457
+      ],
+      "chance_range_pct": [
+        -1.6838568650647439,
+        1.7028792209372183
+      ],
+      "without_offset_pct": 0.07192426506033023,
+      "all_ratio": 0.5490478042950658,
+      "coverage": {
+        "fitted": 0.9692354800131724,
+        "unfitted": 0.9696165163094672
+      },
+      "rain_ratio": {
+        "fitted": 0.9182858156012194,
+        "unfitted": 0.919008483113181,
+        "high_fitted": 0.8898228912202437,
+        "high_unfitted": 0.817265355789207
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.1907289775929509,
+        "v3.2_crps_mm": 0.19108556767912305,
+        "rain_ratio": 0.7916466743754008,
+        "v3.2_rain_ratio": 0.8888346552848816
+      },
+      "fit_health": {
+        "minutes": 57.464313430183395,
+        "max_rhat": 1.01034,
+        "worst": "cell_h[1,30]",
+        "min_ess": 1001.38,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 17,
+      "fitted_ratio": 0.5430188571071123,
+      "unfitted_ratio": 0.5465080442207763,
+      "gap_pct": 0.6425535813346706,
+      "gap_range_pct": [
+        -0.5107244841107555,
+        1.7578973290275957
+      ],
+      "chance_range_pct": [
+        -1.7555795995636292,
+        1.8354403156179824
+      ],
+      "without_offset_pct": 0.11707414159538576,
+      "all_ratio": 0.5456304387338086,
+      "coverage": {
+        "fitted": 0.9684670891853324,
+        "unfitted": 0.9688143954475271
+      },
+      "rain_ratio": {
+        "fitted": 0.9093999520816736,
+        "unfitted": 0.9106956550564792,
+        "high_fitted": 0.8814343989088641,
+        "high_unfitted": 0.808800224901439
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.19538256683339195,
+        "v3.2_crps_mm": 0.19491137353351565,
+        "rain_ratio": 0.7789564320785003,
+        "v3.2_rain_ratio": 0.869911789894104
+      },
+      "fit_health": {
+        "minutes": 61.197234601183546,
+        "max_rhat": 1.01153,
+        "worst": "cell_a[1,44]",
+        "min_ess": 1079.48,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    },
+    {
+      "lead_time_h": 18,
+      "fitted_ratio": 0.563892924226687,
+      "unfitted_ratio": 0.5682981568953384,
+      "gap_pct": 0.7812179368437144,
+      "gap_range_pct": [
+        -0.06844801181577598,
+        1.6031501968865622
+      ],
+      "chance_range_pct": [
+        -1.8278255593417285,
+        1.8783643327054367
+      ],
+      "without_offset_pct": 0.12169107947375135,
+      "all_ratio": 0.567189607631898,
+      "coverage": {
+        "fitted": 0.9692759216356903,
+        "unfitted": 0.9695330025151248
+      },
+      "rain_ratio": {
+        "fitted": 0.8988285928298804,
+        "unfitted": 0.9015215075323364,
+        "high_fitted": 0.8730032091960808,
+        "high_unfitted": 0.7941308165229388
+      },
+      "shared": {
+        "cells": 13,
+        "fitted": 2,
+        "crps_mm": 0.19837697021909662,
+        "v3.2_crps_mm": 0.19785887931825774,
+        "rain_ratio": 0.7591651914721534,
+        "v3.2_rain_ratio": 0.8624465465545654
+      },
+      "fit_health": {
+        "minutes": 67.52915657276657,
+        "max_rhat": 1.011,
+        "worst": "cell_a[1,71]",
+        "min_ess": 1078.22,
+        "divergences": 0,
+        "max_depth": 0
+      }
+    }
+  ],
+  "basin_average": [
+    {
+      "leads": [
+        1,
+        1
+      ],
+      "crps_mm": 0.08880724252371164,
+      "hrrr_crps_mm": 0.13047361264611262,
+      "climatology_crps_mm": 0.18802868805480072,
+      "coverage": 0.9566408032861707,
+      "coverage_when_rain_forecast": 0.9094736842105263,
+      "rain_ratio": 0.8884807623076377
+    },
+    {
+      "leads": [
+        2,
+        2
+      ],
+      "crps_mm": 0.11248958280922765,
+      "hrrr_crps_mm": 0.173434247538071,
+      "climatology_crps_mm": 0.18779794681242107,
+      "coverage": 0.9479689639434048,
+      "coverage_when_rain_forecast": 0.8897485493230174,
+      "rain_ratio": 0.921064830038465
+    },
+    {
+      "leads": [
+        3,
+        3
+      ],
+      "crps_mm": 0.11497252791063732,
+      "hrrr_crps_mm": 0.17207370919387877,
+      "climatology_crps_mm": 0.18788005596751906,
+      "coverage": 0.9493382017343679,
+      "coverage_when_rain_forecast": 0.9058614564831261,
+      "rain_ratio": 0.9884928211439247
+    },
+    {
+      "leads": [
+        4,
+        4
+      ],
+      "crps_mm": 0.11521239055316267,
+      "hrrr_crps_mm": 0.17052037077818982,
+      "climatology_crps_mm": 0.18783622221495316,
+      "coverage": 0.9529895025102693,
+      "coverage_when_rain_forecast": 0.9058614564831261,
+      "rain_ratio": 1.0261467620465927
+    },
+    {
+      "leads": [
+        5,
+        5
+      ],
+      "crps_mm": 0.11954668606796075,
+      "hrrr_crps_mm": 0.18619588839074397,
+      "climatology_crps_mm": 0.18789595708729373,
+      "coverage": 0.9552715654952076,
+      "coverage_when_rain_forecast": 0.9037800687285223,
+      "rain_ratio": 1.0669089474649909
+    },
+    {
+      "leads": [
+        6,
+        6
+      ],
+      "crps_mm": 0.11885902703688601,
+      "hrrr_crps_mm": 0.18993451828425423,
+      "climatology_crps_mm": 0.187896046125238,
+      "coverage": 0.9625741670470105,
+      "coverage_when_rain_forecast": 0.9168053244592346,
+      "rain_ratio": 1.0703245758867992
+    },
+    {
+      "leads": [
+        7,
+        7
+      ],
+      "crps_mm": 0.12263768973328996,
+      "hrrr_crps_mm": 0.20162553111635786,
+      "climatology_crps_mm": 0.18797604870412532,
+      "coverage": 0.9580100410771337,
+      "coverage_when_rain_forecast": 0.9182389937106918,
+      "rain_ratio": 1.0655651053466868
+    },
+    {
+      "leads": [
+        8,
+        8
+      ],
+      "crps_mm": 0.12558506515676748,
+      "hrrr_crps_mm": 0.20150559501230375,
+      "climatology_crps_mm": 0.18794875886939622,
+      "coverage": 0.9566408032861707,
+      "coverage_when_rain_forecast": 0.9193798449612403,
+      "rain_ratio": 1.0885648185004613
+    },
+    {
+      "leads": [
+        9,
+        9
+      ],
+      "crps_mm": 0.1278829297457231,
+      "hrrr_crps_mm": 0.22008719344076455,
+      "climatology_crps_mm": 0.18826455338929168,
+      "coverage": 0.9525330899132816,
+      "coverage_when_rain_forecast": 0.9022082018927445,
+      "rain_ratio": 1.0571282795397359
+    },
+    {
+      "leads": [
+        10,
+        10
+      ],
+      "crps_mm": 0.12949809581487537,
+      "hrrr_crps_mm": 0.21529584327631077,
+      "climatology_crps_mm": 0.1889618312095444,
+      "coverage": 0.9484253765403925,
+      "coverage_when_rain_forecast": 0.8932038834951457,
+      "rain_ratio": 1.0740843265141466
+    },
+    {
+      "leads": [
+        11,
+        11
+      ],
+      "crps_mm": 0.1349134127751315,
+      "hrrr_crps_mm": 0.22263159986196773,
+      "climatology_crps_mm": 0.18986245980731623,
+      "coverage": 0.9452304883614788,
+      "coverage_when_rain_forecast": 0.896774193548387,
+      "rain_ratio": 1.0274226134985238
+    },
+    {
+      "leads": [
+        12,
+        12
+      ],
+      "crps_mm": 0.13608649358107627,
+      "hrrr_crps_mm": 0.22249408760071537,
+      "climatology_crps_mm": 0.19022497578723124,
+      "coverage": 0.9456869009584664,
+      "coverage_when_rain_forecast": 0.9132492113564669,
+      "rain_ratio": 0.9859611632447397
+    },
+    {
+      "leads": [
+        13,
+        13
+      ],
+      "crps_mm": 0.13724877146720768,
+      "hrrr_crps_mm": 0.23203042598666934,
+      "climatology_crps_mm": 0.19035535978880214,
+      "coverage": 0.9461433135554541,
+      "coverage_when_rain_forecast": 0.9023622047244094,
+      "rain_ratio": 0.9287388279661537
+    },
+    {
+      "leads": [
+        14,
+        14
+      ],
+      "crps_mm": 0.13724225311476046,
+      "hrrr_crps_mm": 0.23722485426220127,
+      "climatology_crps_mm": 0.19034325023137877,
+      "coverage": 0.9456869009584664,
+      "coverage_when_rain_forecast": 0.9164086687306502,
+      "rain_ratio": 0.9051928745656284
+    },
+    {
+      "leads": [
+        15,
+        15
+      ],
+      "crps_mm": 0.13582982130601165,
+      "hrrr_crps_mm": 0.23071425771700216,
+      "climatology_crps_mm": 0.190312921740773,
+      "coverage": 0.9443176631675034,
+      "coverage_when_rain_forecast": 0.9028213166144201,
+      "rain_ratio": 0.9111982332583516
+    },
+    {
+      "leads": [
+        16,
+        16
+      ],
+      "crps_mm": 0.14039366835837602,
+      "hrrr_crps_mm": 0.2285582282403938,
+      "climatology_crps_mm": 0.19070541814619396,
+      "coverage": 0.9456869009584664,
+      "coverage_when_rain_forecast": 0.9021084337349398,
+      "rain_ratio": 0.9227481025227531
+    },
+    {
+      "leads": [
+        17,
+        17
+      ],
+      "crps_mm": 0.14516188595675436,
+      "hrrr_crps_mm": 0.24274479337279786,
+      "climatology_crps_mm": 0.19119770680972267,
+      "coverage": 0.9447740757644911,
+      "coverage_when_rain_forecast": 0.8944954128440367,
+      "rain_ratio": 0.9092307638903615
+    },
+    {
+      "leads": [
+        18,
+        18
+      ],
+      "crps_mm": 0.14686511236196179,
+      "hrrr_crps_mm": 0.2370376141154836,
+      "climatology_crps_mm": 0.19130166510741042,
+      "coverage": 0.942035600182565,
+      "coverage_when_rain_forecast": 0.8892261001517451,
+      "rain_ratio": 0.9003403437938567
+    },
+    {
+      "leads": [
+        1,
+        6
+      ],
+      "crps_mm": 0.4825904293271118,
+      "hrrr_crps_mm": 0.7268645682130334,
+      "climatology_crps_mm": 1.0665853430606274,
+      "coverage": 0.9402099497946144,
+      "coverage_when_rain_forecast": 0.8790322580645161,
+      "rain_ratio": 0.9935697831480681
+    },
+    {
+      "leads": [
+        7,
+        12
+      ],
+      "crps_mm": 0.5717507712132464,
+      "hrrr_crps_mm": 0.8576723942424608,
+      "climatology_crps_mm": 1.0748751419798568,
+      "coverage": 0.9210406207211319,
+      "coverage_when_rain_forecast": 0.8483965014577259,
+      "rain_ratio": 1.0496310873997992
+    },
+    {
+      "leads": [
+        13,
+        18
+      ],
+      "crps_mm": 0.637291524738663,
+      "hrrr_crps_mm": 1.058828822422023,
+      "climatology_crps_mm": 1.0830589792094485,
+      "coverage": 0.9023277042446372,
+      "coverage_when_rain_forecast": 0.8063623789764869,
+      "rain_ratio": 0.9128952425494177
+    }
+  ]
+}

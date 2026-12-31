@@ -18,6 +18,7 @@ from pandera.typing.xarray import Dataset
 import results
 import report_v1
 import report_v2
+import report_basin
 import report_v3
 from models.base_model import PrecipitationForecastModel
 from datatypes import ForecastVariables, Observations, Predictions
@@ -1208,6 +1209,11 @@ def main(
         # v1: exact for models with no pooling across leads. v2: a smaller block.
         model.restrict_quick()
         model.is_quick = True
+    if report_basin.uses_basin_report(model.model_dir().name):
+        if use_prior_predictive or quick or test:
+            raise NotImplementedError("The basin version only has the validation workflow")
+        report_basin.run()
+        return
     if report_v3.uses_v3_report(model.model_dir().name):
         if use_prior_predictive:
             raise NotImplementedError("v3 runs have no prior predictive workflow yet")
@@ -1406,6 +1412,11 @@ if __name__ == "__main__":
         raise SystemExit
     if args.model is None:
         parser.error("--model is required unless --index-only is given")
+    if args.report_only and report_basin.uses_basin_report(args.model):
+        if args.test:
+            parser.error("The basin version has no test report")
+        report_basin.write_report()
+        raise SystemExit
     if args.report_only and report_v3.uses_v3_report(args.model):
         report_v3.write_report(args.model, "test" if args.test else "validation")
         raise SystemExit
