@@ -16,7 +16,8 @@ import pandas as pd
 import xarray as xr
 
 import model_config
-from app import models
+from app import model as app_model
+from app import simulate as sim
 from app import watersheds as ws
 from ingestion import constants, hrrr, mrms
 
@@ -103,21 +104,20 @@ def forecast(
     """The storm at `percentile` for one HRRR run, on (lead_hour, y, x) over the basin and a
     margin around it. Only the watershed's cells decide which storm it is. gif_path animates the
     same storm over all lead hours, side by side with raw HRRR and observed rain."""
-    version = models.saved_version()
-    sim = models.module(version, "simulate")  # slow import, so bad arguments fail fast
-    params = models.load_parameters()
+    version = app_model.MODEL_VERSION
+    model, params = app_model.load()
     crs = run.spatial_ref.attrs["crs_wkt"]
-    x, y = sim.map_cells(params)
+    x, y = sim.map_cells(model)
     shares = ws.cell_shares(watersheds.loc[[watershed_id]], crs, x, y)
     cells = np.flatnonzero(shares > 1e-9)
     weights = shares[cells] / shares[cells].sum()
     init_time = pd.Timestamp(run.init_time.values)
-    averages = sim.simulate(run, leads, cells, params) @ weights
+    averages = sim.simulate(model, params, run, leads, cells) @ weights
     i = pick_storm(averages, percentile)
     hourly = averages[i]
     # The chosen storm again, over the whole map
-    map_leads = leads if gif_path is None else range(1, sim.N_LEADS + 1)
-    whole = sim.simulate(run, map_leads, np.arange(len(x)), params, [i])[0]
+    map_leads = leads if gif_path is None else range(1, constants.HRRR_MAX_LEAD_HOURS + 1)
+    whole = sim.simulate(model, params, run, map_leads, np.arange(len(x)), [i])[0]
     storm = whole[leads[0] - map_leads[0] :][: len(leads)]
     if gif_path is not None:
         from app.animate import save_gif
@@ -229,7 +229,7 @@ def main():
                 raise ValueError(f"--gif shows all {constants.HRRR_MAX_LEAD_HOURS} lead hours. {e}")
         path = args.output or OUTPUT_DIR / (
             f"{watershed_id}_{args.analysis_time:%Y%m%dT%H}_f{leads[0]:02d}-{leads[-1]:02d}"
-            f"_p{args.percentile:g}_{models.saved_version()}.nc"
+            f"_p{args.percentile:g}_{app_model.MODEL_VERSION}.nc"
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         gif_path = path.with_suffix(".gif") if args.gif else None

@@ -1,4 +1,3 @@
-import json
 import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -12,11 +11,13 @@ from scipy.special import ndtr
 import model_config
 from ingestion import constants
 from models.base_model import FlatData, PrecipitationForecastModel
+from models.basin_model import BasinModel
 
 # Load v3.2 by path (its directory name isn't a valid package name) for its Stan program and copula
 _v32 = type(PrecipitationForecastModel.from_version("v3.2"))
 _v31 = _v32.__mro__[1]
 _v31_module = sys.modules[_v31.__module__]
+_quantile = sys.modules[_v32.__module__].quantile
 _near_rain = sys.modules[_v31.__mro__[2].__module__]._near_rain
 AMOUNT, MOISTURE = _v31_module.AMOUNT, _v31_module.MOISTURE
 NEAR_RAIN, STORM = _v31_module.NEAR_RAIN, _v31_module.STORM
@@ -24,16 +25,9 @@ NEAR_RAIN, STORM = _v31_module.NEAR_RAIN, _v31_module.STORM
 PREDICTORS = [AMOUNT, MOISTURE, NEAR_RAIN, *STORM]
 
 WATERSHED = "winooski_river_basin"
-CELLS_FILE = Path(__file__).with_name("cells.csv")
 FIT_FRACTION = 0.25  # share of the basin's cells that are fitted
 # Pairs of cells are grouped by these distances when the copula is tuned
 DISTANCE_BANDS_KM = np.r_[0, 7.5, np.arange(12.5, 80, 7.5), 200]
-
-
-def load_cells() -> pd.DataFrame:
-    """Every HRRR cell touching the basin. height_m is HRRR's terrain height, share is how much of
-    the cell is in the basin, inside is whether its centre is, and fitted marks the cells fitted."""
-    return pd.read_csv(CELLS_FILE, float_precision="round_trip")
 
 
 def select_cells(cells: pd.DataFrame, seed: int = model_config.SEED) -> np.ndarray:
@@ -80,7 +74,7 @@ def _features(fields, iy, ix, row, col) -> dict:
     return out
 
 
-class ModelV33(_v32):
+class ModelV33(_v32, BasinModel):
     """v3.2 over the whole Winooski River basin instead of the 5 x 5 block at Ranch Brook.
 
     A quarter of the basin's cells are fitted. The rest use the same coefficients, with a random
@@ -88,11 +82,14 @@ class ModelV33(_v32):
     """
 
     fits_from = None  # refitted, unlike v3.2
+    parameters = [
+        "alpha_hurdle", "alpha_amount", "coef_amount", "beta_hurdle", "beta_amount", "nbhd_hurdle",
+        "nbhd_amount", "spread", "power", "cell_h", "cell_a", "tau_hurdle", "tau_amount", "rho_cell",
+    ]  # fmt: skip
 
     def __init__(self):
         super().__init__()
-        self.cells = load_cells()
-        self.fitted = np.flatnonzero(self.cells.fitted)
+        self.load_cells()
 
     # Data. Rows are ordered by hour then cell
 
@@ -110,25 +107,36 @@ class ModelV33(_v32):
         finally:
             model_config.TARGET_WATERSHED = target
         X = X.sel(lead_time=np.timedelta64(h, "h"))
+        F = self.predictors(X, self.cells.x.values, self.cells.y.values)
+        out = {name: F[..., k] for k, name in enumerate(PREDICTORS)}
+        out["valid"] = X.init_time.values + np.timedelta64(h, "h")
+        obs = y["precipitation_surface"].transpose("time", "y", "x").sel(time=out["valid"])
+        out["obs"] = obs.values[:, *self._grid_index(X, self.cells.x.values, self.cells.y.values)]
+        assert all(np.isfinite(v).all() for k, v in out.items() if k != "valid")
+        return out
+
+    @staticmethod
+    def _grid_index(X, x, y) -> tuple:
+        """Rows and columns of X's grid at the cells centred on x, y."""
+        row = np.abs(X.y.values[:, None] - y).argmin(0)
+        col = np.abs(X.x.values[:, None] - x).argmin(0)
+        if max(np.abs(X.y.values[row] - y).max(), np.abs(X.x.values[col] - x).max()) > 1:
+            raise ValueError("The HRRR data doesn't cover the cells")
+        return row, col
+
+    def predictors(self, X, x, y) -> np.ndarray:
+        row, col = self._grid_index(X, x, y)
         fields = np.nan_to_num(X[AMOUNT].transpose("init_time", "y", "x").values).astype(np.float32)
-        gy = np.abs(X.y.values[:, None] - self.cells.y.values).argmin(0)
-        gx = np.abs(X.x.values[:, None] - self.cells.x.values).argmin(0)
-        assert np.abs(X.y.values[gy] - self.cells.y).max() < 1
-        assert np.abs(X.x.values[gx] - self.cells.x).max() < 1
-        iy, ix = list(range(gy.min(), gy.max() + 1)), list(range(gx.min(), gx.max() + 1))
+        iy, ix = list(range(row.min(), row.max() + 1)), list(range(col.min(), col.max() + 1))
         parts = np.array_split(fields, min(24, len(fields)))
         # Threads, since other processes can't import this file by name
         with ThreadPoolExecutor(4) as pool:
-            done = list(pool.map(_features, parts, *(
-                [v] * len(parts) for v in (iy, ix, gy - gy.min(), gx - gx.min()))))
-        out = {k: np.concatenate([d[k] for d in done]).astype(np.float32) for k in done[0]}
-        out[AMOUNT] = fields[:, gy, gx]
-        out[MOISTURE] = X[MOISTURE].transpose("init_time", "y", "x").values[:, gy, gx]
-        out["valid"] = X.init_time.values + np.timedelta64(h, "h")
-        obs = y["precipitation_surface"].transpose("time", "y", "x")
-        out["obs"] = obs.sel(time=out["valid"]).values[:, gy, gx]
-        assert all(np.isfinite(v).all() for k, v in out.items() if k != "valid")
-        return out
+            done = list(pool.map(
+                lambda f: _features(f, iy, ix, row - row.min(), col - col.min()), parts))
+        out = {k: np.concatenate([d[k] for d in done]) for k in done[0]}
+        out[AMOUNT] = fields[:, row, col]
+        out[MOISTURE] = X[MOISTURE].transpose("init_time", "y", "x").values[:, row, col]
+        return np.stack([out[k] for k in PREDICTORS], -1).astype(np.float32)
 
     def inputs(self, h: int, windows, cells=None):
         """Predictors (runs, cells, PREDICTORS), observed mm and valid times, cached by summer."""
@@ -175,9 +183,30 @@ class ModelV33(_v32):
         """Draws without the copula, enough for scores of single cells and hours."""
         return _v31.simulate(self, params, data, rng)
 
-    def set_dependence(self, path: Path) -> None:
-        d = json.loads(path.read_text())
-        self.range_km, self.power, self.rho = d["range_km"], d["power"], d["rho"]
+    def cell_offsets(self, params, z_hurdle, z_amount) -> dict:
+        out = {}
+        for name, new in zip(("cell_h", "cell_a"), self.new_offsets(params, z_hurdle, z_amount)):
+            new[:, self.fitted] = params[name][:, 0]
+            out[name] = new[:, None]
+        return out
+
+    def rain(self, params, F, scale, u) -> np.ndarray:
+        Z = (F - scale[0]) / scale[1]
+        n = len(F)
+
+        def columns(names):
+            return Z[:, [PREDICTORS.index(v) for v in names]]
+
+        data = dict(lead_idx=np.ones(n, int), cell_idx=np.arange(n) + 1, X=columns([MOISTURE]),
+                    Z_h=columns(_v31_module.HURDLE_FEATURES), Z_a=columns(_v31_module.AMOUNT_FEATURES),
+                    hrrr=F[:, PREDICTORS.index(AMOUNT)])
+        return _quantile(u, *self._marginals(params, data, slice(None)))
+
+    def set_dependence(self, dependence: dict) -> None:
+        self.range_km, self.power, self.rho = (dependence[k] for k in ("range_km", "power", "rho"))
+
+    def correlation(self, km) -> np.ndarray:
+        return np.exp(-((km / self.range_km) ** self.power))
 
     def fit_dependence(self, windows, params_by_lead: dict, scales: dict, n_draws: int = 20) -> dict:
         """Retune v3.2's copula on the fitted cells, so the training draws correlate like the
@@ -187,7 +216,6 @@ class ModelV33(_v32):
         dist = np.hypot(*(km[:, None] - km[None]).transpose(2, 0, 1))
         pairs = np.triu_indices(len(dist), 1)
         band = np.digitize(dist[pairs], DISTANCE_BANDS_KM) - 1
-        quantile = sys.modules[_v32.__module__].quantile
         space_leads = sys.modules[_v32.__module__].SPACE_LEADS_H
 
         def prepare(h):
@@ -200,7 +228,7 @@ class ModelV33(_v32):
 
         def amounts(field, marginals):
             u = ndtr(field.reshape(n_draws, -1).astype(float))
-            return quantile(u, *marginals).reshape(field.shape)
+            return _quantile(u, *marginals).reshape(field.shape)
 
         def by_distance(values):
             """Correlation of log1p amounts by distance, over hours with rain at any fitted cell."""

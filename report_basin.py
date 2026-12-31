@@ -10,7 +10,6 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import cmdstanpy
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -26,6 +25,7 @@ import model_config
 import report_v2
 import results
 from ingestion import constants, watershed_geometries
+from models import basin_model
 from models.base_model import PrecipitationForecastModel
 
 VERSION, COMPARED = "v3.3", "v3.2"
@@ -33,10 +33,6 @@ OUT = results.version_dir(VERSION)
 WET, HEAVY = model_config.RAIN_THRESHOLD_MM, model_config.HEAVY_RAIN_THRESHOLD_MM
 # Unfitted cells may score at most this much worse than fitted ones. Set before the first fit
 MAX_GAP_PCT = 2
-PARAMETERS = [
-    "alpha_hurdle", "alpha_amount", "coef_amount", "beta_hurdle", "beta_amount", "nbhd_hurdle",
-    "nbhd_amount", "spread", "power", "cell_h", "cell_a", "tau_hurdle", "tau_amount", "rho_cell",
-]  # fmt: skip
 WARMUP, DRAWS_PER_CHAIN = 1000, 500
 BASIN_DRAWS, CHUNK = 500, 25  # draws of the basin average, and how many each process makes
 TOTALS_H = [(1, 6), (7, 12), (13, 18)]
@@ -55,17 +51,7 @@ def _model():
 
 
 def _lead_dir(h: int) -> Path:
-    return OUT / "fit" / f"lead{h}"
-
-
-def _params(h: int) -> dict:
-    fit = cmdstanpy.from_csv([str(p) for p in sorted(_lead_dir(h).glob("*_[1-4].csv"))])
-    return {k: fit.stan_variable(k) for k in PARAMETERS}
-
-
-def _scale(h: int) -> tuple:
-    with np.load(_lead_dir(h) / "scale.npz") as s:
-        return s["mu"], s["sd"]
+    return basin_model.lead_dir(VERSION, h)
 
 
 # Fitting and scoring
@@ -109,7 +95,7 @@ def _score_cell(i, F, y, params, scale, as_unfitted) -> dict:
 def score_cells(model, h: int) -> None:
     """Score every cell inside the basin, and the fitted ones again as if they weren't fitted."""
     F, Y, _ = model.inputs(h, model_config.VALIDATION_WINDOWS)
-    params, scale = _params(h), _scale(h)
+    params, scale = model.saved_params(h), model.saved_scale(h)
     inside = np.flatnonzero(model.cells.inside)
     fitted = model.cells.fitted.values
     jobs = [(i, not fitted[i]) for i in inside] + [(i, True) for i in model.fitted]
@@ -128,23 +114,21 @@ def _basin_chunk(k: int) -> np.ndarray:
     """CHUNK linked draws of the basin average, (draws, runs, leads). Each covers every cell
     touching the basin, weighted by its share inside."""
     model = _model()
-    model.set_dependence(OUT / "copula.json")
+    model.set_dependence(model.saved_dependence())
     model.stream = k
     cells = model.cells
     rng = np.random.default_rng([model_config.SEED, k])
     out = []
     for h in model.lead_hours:
         F, Y, _ = model.inputs(h, model_config.VALIDATION_WINDOWS)
-        params = _params(h)
+        params = model.saved_params(h)
         pick = ((k * CHUNK + np.arange(CHUNK) + 0.5) * len(params["spread"]) / BASIN_DRAWS).astype(int)
         params = {name: v[pick] for name, v in params.items()}
         # The third set is unused. Dropping it would change the saved draws
         z = [rng.standard_normal((CHUNK, len(cells))) for _ in range(3)]
-        for name, new in zip(("cell_h", "cell_a"), model.new_offsets(params, *z[:2])):
-            new[:, model.fitted] = params[name][:, 0]
-            params[name] = new[:, None]
+        params.update(model.cell_offsets(params, *z[:2]))
         n_runs = len(Y)
-        data = dict(model.stan_data(F, Y, _scale(h)), lead_h=h, n_runs=n_runs,
+        data = dict(model.stan_data(F, Y, model.saved_scale(h)), lead_h=h, n_runs=n_runs,
                     run_idx=np.repeat(np.arange(n_runs), len(cells)),
                     cell_y_km=cells.y.values / 1000, cell_x_km=cells.x.values / 1000)
         x = model.simulate(params, data, rng).reshape(CHUNK, n_runs, len(cells))
@@ -177,8 +161,8 @@ def run() -> None:
         print(f"Lead {h} h fitted and scored", flush=True)
     if not (OUT / "copula.json").exists():
         leads = model.lead_hours
-        found = model.fit_dependence(model_config.TRAIN_WINDOWS, {h: _params(h) for h in leads},
-                                     {h: _scale(h) for h in leads})
+        found = model.fit_dependence(model_config.TRAIN_WINDOWS, {h: model.saved_params(h) for h in leads},
+                                     {h: model.saved_scale(h) for h in leads})
         (OUT / "copula.json").write_text(json.dumps(found, indent=2) + "\n")
     if not (OUT / "draws_basin_validation.npz").exists():
         score_basin(model)
@@ -411,7 +395,7 @@ def write_report() -> None:
     with np.load(OUT / "draws_basin_validation.npz") as f:
         init = f["init"]
     cells, basin, pick = cell_stats(model, init), basin_stats(model), selection_stats(model)
-    copula = json.loads((OUT / "copula.json").read_text())
+    copula = model.saved_dependence()
     meta = {"version": VERSION, "kind": "validation", "generated": f"{pd.Timestamp.now():%Y-%m-%d %H:%M}",
             "selection": pick, "copula": copula, "by_lead": cells, "basin_average": basin}
     # Not by_lead_validation.json, which report_v3 expects to hold a block's scores
