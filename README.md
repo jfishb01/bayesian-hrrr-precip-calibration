@@ -1,8 +1,8 @@
 # Bayesian HRRR Precipitation Calibration
 
-This project uses Bayesian models to turn NOAA's single-member HRRR precipitation forecast into a calibrated forecast ensemble for a small, flash-flood-prone Vermont watershed (Ranch Brook). Models are fit in Stan against MRMS radar observations and compared with raw HRRR and climatology. The current stage (v2) models a block of grid cells around the watershed at a 12 hour lead time.
+This project uses Bayesian models to turn NOAA's single-member HRRR precipitation forecast into a calibrated forecast ensemble for flash-flood-prone watersheds in Vermont. Models are fit in Stan against MRMS radar observations and compared with raw HRRR and climatology. The project started with a single grid cell at Ranch Brook, a small mountain watershed. The current stage (v3) forecasts every cell in the Winooski River basin, which contains Ranch Brook, at lead times from 1 to 18 hours.
 
-The full write-up (data, model, checks, results, and limitations) is in [report.md](./report.md). The current best model and every version's scores are in the [Model Versions](#model-versions) table below.
+The current model is v3.3, and its results are in [its validation report](results/v3.3/validation.md). Every version is listed in the [Model Versions](#model-versions) table below. [report.md](./report.md) is the write-up of the first stage (v0), which covers one cell at one lead time. To make a forecast with the current model, see [Forecasting a watershed](#forecasting-a-watershed).
 
 # Model Versions
 
