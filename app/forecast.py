@@ -103,9 +103,9 @@ def forecast(
     """The storm at `percentile` for one HRRR run, on (lead_hour, y, x) over the basin and a
     margin around it. Only the watershed's cells decide which storm it is. gif_path animates the
     same storm over all lead hours, side by side with raw HRRR and observed rain."""
-    version = models.saved_version()
-    sim = models.module(version, "simulate")  # slow import, so bad arguments fail fast
+    version = models.MODEL_VERSION
     params = models.load_parameters()
+    sim = models.module(version, "simulate")  # slow import, so bad arguments fail fast
     crs = run.spatial_ref.attrs["crs_wkt"]
     x, y = sim.map_cells(params)
     shares = ws.cell_shares(watersheds.loc[[watershed_id]], crs, x, y)
@@ -229,7 +229,7 @@ def main():
                 raise ValueError(f"--gif shows all {constants.HRRR_MAX_LEAD_HOURS} lead hours. {e}")
         path = args.output or OUTPUT_DIR / (
             f"{watershed_id}_{args.analysis_time:%Y%m%dT%H}_f{leads[0]:02d}-{leads[-1]:02d}"
-            f"_p{args.percentile:g}_{models.saved_version()}.nc"
+            f"_p{args.percentile:g}_{models.MODEL_VERSION}.nc"
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         gif_path = path.with_suffix(".gif") if args.gif else None

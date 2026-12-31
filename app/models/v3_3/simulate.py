@@ -1,4 +1,4 @@
-"""Simulated storms for one HRRR run from the basin fits (v3.1's fits linked by v3.2's copula)."""
+"""Simulated storms for one HRRR run from v3.3, the basin fits linked by a copula."""
 
 import sys
 

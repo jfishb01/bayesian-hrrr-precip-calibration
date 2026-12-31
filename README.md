@@ -152,7 +152,7 @@ python model_harness.py --index-only
 
 ## Forecasting a watershed
 
-`app/` turns one HRRR run into a forecast for the Winooski River basin or one of the 14 USGS-gauged watersheds inside it. It simulates 1,000 storms with the model fitted over the whole basin (v3.2 for now), ranks them by watershed-average rain over the lead hours, and saves the storm at the percentile you ask for.
+`app/` turns one HRRR run into a forecast for the Winooski River basin or one of the 14 USGS-gauged watersheds inside it. It simulates 1,000 storms with the model fitted over the whole basin (v3.3 for now), ranks them by watershed-average rain over the lead hours, and saves the storm at the percentile you ask for.
 
 ```bash
 python -m app.forecast -w "Mad River" -t 2024-07-10T18 -l 1-12 -p 90
@@ -168,13 +168,13 @@ The forecast is saved as a NetCDF file in `outputs/`, or wherever `-o` says. It 
 
 In Claude Code, the `watershed-forecast` skill turns a request in plain words into the command to run.
 
-The app runs one model version at a time, the one whose fits are saved in `app/parameters.npz`. The version is in each forecast's file name, NetCDF attributes and GIF, so forecasts from different versions don't overwrite each other. To move the app to a new version:
+The app runs one model version at a time, set by `MODEL_VERSION` in `app/models/__init__.py`. Its fits are saved in `app/parameters.npz`, and the app stops with an error if they are from another version. The version is in each forecast's file name, NetCDF attributes and GIF, so forecasts from different versions don't overwrite each other. To move the app to a new version:
 
 1. Add a package such as `app/models/v4_0/` with a `simulate.py` and an `export.py`. `app/models/__init__.py` lists what each needs. Leave the older versions' packages as they are.
-2. Run `python -m app.export_parameters v4.0`. This replaces the saved fits, and the app uses v4.0 from then on.
+2. Set `MODEL_VERSION` to `"v4.0"` and run `python -m app.export_parameters`, which replaces the saved fits.
 3. Check that the app's forecasts match the version's own 2024 scoring draws before relying on them.
 
-Running step 2 with an older version switches back, as long as its fits are still on your computer. A refit of the same version keeps its label, so its forecasts replace earlier ones with the same settings.
+Doing step 2 with an older version switches back, as long as its fits are still on your computer. A refit of the same version keeps its label, so its forecasts replace earlier ones with the same settings.
 
 # Data sources
 
