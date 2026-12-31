@@ -168,10 +168,10 @@ The forecast is saved as a NetCDF file in `outputs/`, or wherever `-o` says. It 
 
 In Claude Code, the `watershed-forecast` skill turns a request in plain words into the command to run.
 
-The app runs one model version at a time, set by `MODEL_VERSION` in `app/models/__init__.py`. Its fits are saved in `app/parameters.npz`, and the app stops with an error if they are from another version. The version is in each forecast's file name, NetCDF attributes and GIF, so forecasts from different versions don't overwrite each other. To move the app to a new version:
+The app runs one model version at a time, set by `MODEL_VERSION` in `app/model.py`. Its fits are saved in `app/parameters.npz`, and the app stops with an error if they are from another version. The version is in each forecast's file name, NetCDF attributes and GIF, so forecasts from different versions don't overwrite each other. The app has no code of its own for any version. It works with every model that inherits from `BasinModel` in `models/basin_model.py`. To move the app to a new version:
 
-1. Add a package such as `app/models/v4_0/` with a `simulate.py` and an `export.py`. `app/models/__init__.py` lists what each needs. Leave the older versions' packages as they are.
-2. Set `MODEL_VERSION` to `"v4.0"` and run `python -m app.export_parameters`, which replaces the saved fits.
+1. Make sure the version is a `BasinModel`. One that builds on v3.3 already is, and only overrides what it changes, such as its predictors.
+2. Set `MODEL_VERSION` to the new version and run `python -m app.export_parameters`, which replaces the saved fits.
 3. Check that the app's forecasts match the version's own 2024 scoring draws before relying on them.
 
 Doing step 2 with an older version switches back, as long as its fits are still on your computer. A refit of the same version keeps its label, so its forecasts replace earlier ones with the same settings.
